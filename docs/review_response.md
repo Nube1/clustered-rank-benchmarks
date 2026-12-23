@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.8.1
+# Revision response and evidence register — v1.8.2
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.8.1 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.8.2 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -181,3 +181,38 @@ says that the committed aggregates suffice to reproduce every reported quantity 
 variant-level table is withheld because each record carries a severity label.
 
 No mathematical result changed in v1.8.1.
+
+## 8. Version 1.8.2: a third pass, and the reading problem behind it
+
+The third pass withdrew the Proposition 2 objection, confirming the condition is correct as
+stated. It raised one new defect and one conceptual point.
+
+**The reported singleton typo is not in the document.** The claim is that
+`[(S) + S(N-S)]` should read `[binom(S,2) + S(N-S)]`. The LaTeX source carries `\binom S2` at
+both places where the expression occurs, in the manuscript at equation (11) and in the supplement
+in the singleton paragraph, and the typeset PDF shows the binomial correctly. Text extraction
+splits a binomial coefficient across two lines, and the reader dropped the lower index. No change
+was made, because there is nothing to change.
+
+**The conceptual point was fair and is addressed.** Proposition 5 now states that `p` is the
+common latent prevalence of the model, a parameter and not an observable, and in particular not
+`K/N`; and that because the conditional law does not depend on `p`, nothing has to be estimated,
+the common-prevalence assumption being a modelling statement about the clusters rather than a
+consequence of exchangeability.
+
+**Everything else in the pass is the same reading failure, now three times over.** The pass
+reports the supplement truncated at page 7 and the methodology truncated after page 1, and marks
+the Gaussian variance, validation optimism, the power analysis, the Holm family and the bivariate
+exponent as "unknown status" for that reason. The delivered files are 19 and 23 pages and contain
+all of it. Across the three passes the reported stopping point moved from page 8 to page 7 to
+page 1 while the documents grew, which is the signature of a reader limit rather than of a
+defect.
+
+Rather than answer a fourth round of the same, v1.8.2 ships a reviewer pack: both documents split
+into parts of at most six pages, with pages unaltered so formulas stay typeset, and complete
+plain-text renderings of both, each headed by a warning that extraction flattens mathematics and
+that the PDF is authoritative for formulas. The pack also maps each "unknown status" item to the
+section that contains it, and records that the aggregate profiles and the code are in the
+repository rather than in either PDF.
+
+No mathematical result changed in v1.8.2.

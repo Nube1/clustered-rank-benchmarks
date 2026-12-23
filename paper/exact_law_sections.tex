@@ -167,7 +167,9 @@ test there is a genuinely different test and not a reparameterisation.
 \section{A population estimand and what it identifies}\label{sec:identify}
 \begin{proposition}[The two nulls coincide]\label{prop:twonulls}
 Let labels be drawn independently with $\Prb(y_i=1)=p$ for every item, with $p$
-the same across clusters, and condition on $\sum_i y_i=K$. The resulting law of
+the same across clusters, and condition on $\sum_i y_i=K$. Here $p$ is the common
+latent prevalence of the model, a parameter and not an observable; it is not
+$K/N$, which is the realised fraction. The resulting law of
 the labels is uniform over the $\binom{N}{K}$ assignments, for every
 $p\in(0,1)$, and therefore equals $H_C$.
 \end{proposition}
@@ -177,6 +179,12 @@ Each assignment with exactly $K$ positives has probability $p^K(1-p)^{N-K}$
 before conditioning, the same for all of them; dividing by their total gives the
 uniform law and cancels $p$.
 \end{proof}
+
+Because the conditional law does not depend on $p$, nothing needs to be
+estimated and no value has to be chosen: the common-prevalence assumption is what
+the proposition requires, and the prevalence itself drops out. That assumption is
+a modelling statement about the clusters, not a consequence of exchangeability,
+and it is the content of the phrase ``no residue-level heterogeneity''.
 
 This resolves what would otherwise be a mismatch between the two halves of this
 supplement. The randomisation null of Sections~\ref{sec:moments}

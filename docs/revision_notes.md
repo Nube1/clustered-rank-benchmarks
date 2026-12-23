@@ -72,3 +72,17 @@ Of the seven gaps listed, four described a copy of the methodology PDF truncated
 at page 8 rather than the supplement, one was incorrect (Proposition 2's equality
 condition holds; verified on 53,991 configurations), one was a scope statement
 rather than a gap, and one was addressed as above. No mathematical result changed.
+
+## Version 1.8.2
+Proposition 5 now says what `p` is: the common latent prevalence of the model, a
+parameter and not an observable, and not `K/N`; and that the conditional law's
+independence of `p` means nothing has to be estimated, the common-prevalence
+assumption being a modelling statement rather than a consequence of
+exchangeability.
+
+The reported singleton-formula typo is not in the document: the source carries
+`\binom S2` at both occurrences and the PDF typesets it correctly. It is a
+text-extraction artefact, as is the truncation reported in three successive
+review passes at pages 8, 7 and 1 of documents that are 19 and 23 pages long. A
+reviewer pack of split PDFs and complete plain-text renderings accompanies this
+version. No mathematical result changed.
