@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Exploratory fixed-penalty four-feature logistic model. Point estimates and bracketed 95\% percentile refitting-bootstrap sensitivity intervals (499 draws); global-label permutation null refits 999 times. Pooled and within-fold estimands differ.}
+\label{tab:fit}
+\begin{tabular}{lrr}
+\toprule
+Quantity & F8 & F9 \\
+\midrule
+Fixed AlphaMissense & 0.5944 [0.550, 0.635] & 0.6209 [0.567, 0.675] \\
+Four-score apparent & 0.5892 [0.553, 0.634] & 0.6288 [0.580, 0.692] \\
+Grouped pooled OOF & 0.5659 [0.476, 0.599] & 0.5893 [0.456, 0.653] \\
+Grouped within-fold & 0.5711 [0.503, 0.616] & 0.6217 [0.490, 0.671] \\
+Fixed within-fold & 0.5888 [0.548, 0.635] & 0.6262 [0.563, 0.680] \\
+Apparent minus pooled OOF & 0.0232 [0.023, 0.082] & 0.0395 [0.035, 0.147] \\
+Pooled OOF minus fixed & -0.0285 [-0.081, -0.017] & -0.0316 [-0.135, -0.004] \\
+Within-fold minus fixed within-fold & -0.0177 [-0.054, 0.001] & -0.0045 [-0.095, 0.016] \\
+Refit global-null mean & 0.4811 & 0.4747 \\
+Refit global-null $p$ & 0.002 & 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}

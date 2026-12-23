@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Mathematical supplement\\[3pt]\large Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+This supplement gives additional finite-sample details and checks for the
+revised methods manuscript. All identities concern mathematical models
+defined below; numerical tests are not proofs. The recovered mapped substitution table was reanalysed; no individual patient data or substitution identities are redistributed.
+
+\section{The restricted maximum and attainment}
+Let nonempty clusters have count vectors $(a_r,b_r)$, sizes
+$m_r=a_r+b_r$ and $p_r=a_r/m_r$. Let $N=\sum m_r$,
+$K=\sum a_r$, $T=K(N-K)>0$ and $W=\sum a_rb_r$.
+For scores constant within clusters, each within-cluster opposite-class
+pair ties, and the within numerator equals $W/2$. For each
+unordered pair $r<s$, its between-cluster contribution is maximised
+by the orientation with larger cross-product, $a_rb_s$ versus
+$a_sb_r$. The difference is $m_rm_s(p_r-p_s)$, so simultaneous
+pairwise maximisation follows from sorting real proportions. In
+particular, cycles among strictly preferred orientations cannot occur:
+a cycle would require $p_{r_1}>p_{r_2}>\cdots>p_{r_j}>p_{r_1}$.
+Ties in $p$ do not affect the objective. The exact maximum is
+\begin{equation}
+C=\frac12+\frac{1}{2T}\sum_{r<s}D_{rs},
+\quad D_{rs}=|m_s a_r-m_r a_s|.
+\end{equation}
+This also proves that any score strictly ordered against unequal
+$p$ fails to attain the maximum if the reversed pair has unequal
+cross-products. Equivalently, attainment requires a strict correct
+orientation for every pair of unequal proportions; there are no
+restrictions for equal proportions. For the simple bound
+$1-W/(2T)$, attainment holds if and only if the number of mixed
+clusters is at most one. For two mixed clusters the smaller
+cross-product is positive, yielding strictly positive lost credit;
+for zero or one mixed cluster all other clusters are pure and can
+be oriented correctly.
+
+The within-cluster average over mixed clusters and the within-pair
+average are both $1/2$ for a cluster-constant score under half-credit
+ties, provided at least one mixed cluster exists. They are not
+defined if none exists. Adding an arbitrary deterministic or fitted
+cluster-constant offset to an item-varying score preserves each
+within comparison, including ties. There is no general linear
+mixture formula in terms of fractions of variance: AUROC is
+an order functional, not a linear function of score variance.
+For any item-varying score, partition the pooled numerator into
+within-cluster and between-cluster pairs. When both denominators are
+positive, those two sums are $W\theta_W^*$ and $(T-W)\theta_B$,
+giving $\theta=(W/T)\theta_W^*+(1-W/T)\theta_B$.
+The corresponding term is omitted if its denominator is zero.
+The bound $|\theta-\theta_B|\le W/T$ follows since both AUROCs
+belong to $[0,1]$. Sorting by $p_r$ and maintaining the remaining
+negative-count sum evaluates the restricted maximum in
+$O(R\log R)$ time and $O(R)$ storage.
+
+\section{Exact finite null moments for any size histogram}
+Under global exchangeability, $A_r$ counts positives assigned by a
+uniform subset of size $K$ of $N$ items. For any set $J$ of distinct
+clusters, the joint marginal probability is
+\begin{equation}\label{eq:joint}
+p_J(x)=\frac{\left[\prod_{j\in J}\binom{m_j}{x_j}\right]
+\binom{N-\sum_{j\in J}m_j}{K-\sum_{j\in J}x_j}}{\binom NK}.
+\end{equation}
+It follows simply by counting all ways to pick $x_j$ positives inside
+each named cluster and the remaining positives from its complement.
+Binomial coefficients are zero outside their integer support.
+The expectation of $D_e=|m_sA_r-m_rA_s|$ for $e=\{r,s\}$
+is $\mu_e=\sum_x p_e(x)D_e(x)$, giving the manuscript's formula.
+
+\begin{theorem}[Exact variance]
+Let $\mathcal E$ be the set of unordered distinct cluster pairs.
+Under fixed-margin exchangeability,
+\begin{equation}\label{eq:var}
+\operatorname{Var}_0(C)=\frac{1}{4T^2}
+\sum_{e,f\in\mathcal E}\left[
+\sum_{x} p_{e\cup f}(x)D_e(x)D_f(x)-\mu_e\mu_f\right].
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply bilinearity of covariance to the sum in the exact formula.
+The union $e\cup f$ has two, three or four distinct clusters, so
+\eqref{eq:joint} applies to every term. In particular disjoint pairs
+are not generally independent when the total $K$ is fixed.
+\end{proof}
+This finite formula involves at most four-dimensional sums, although
+direct evaluation over all pairs of edges can be costly.
+The grouping by sizes can reduce repeated calculations; permutation
+simulation is a practical alternative. The main manuscript reports Monte Carlo variances from the actual mapped-cohort null simulations, not exact evaluation of this expression.
+
+\paragraph{Singleton contribution.}
+For a singleton $r$ and a cluster $s$ of size $v$, conditional on
+$A_r=1$ the expectation of $v-A_s$ is $v(N-K)/(N-1)$;
+conditional on $A_r=0$ the expectation of $A_s$ is $vK/(N-1)$.
+Mix using $\Prb(A_r=1)=K/N$. Dividing by $2K(N-K)$ yields
+$v/[N(N-1)]$. There are $\binom S2$ pairs with both singleton,
+and summing $v$ over singleton--nonsingleton pairs gives $S(N-S)$.
+Thus their aggregate excess is exactly
+$[\binom S2+S(N-S)]/[N(N-1)]$.
+The quantity is a contribution to the null excess, not a
+percentage of biological signal.
+
+\paragraph{Heterogeneity.}
+Even two populations with the same $N,R,S,K$ can have different
+expectations because $D_{u,v}$ depends on $u$ and $v$.
+The program computes exact means by grouping equal size pairs;
+for $u\ne v$ the number of pairs is $H_uH_v$, for $u=v$
+it is $\binom{H_u}{2}$, where $H_u$ counts size-$u$ clusters.
+
+\section{Equal-size asymptotic, with the order of limits}
+For independent Bernoulli labels and fixed size $m$,
+let $A_r\stackrel{iid}{\sim}\operatorname{Bin}(m,p)$.
+Writing the relative histogram as $h_R(k)$, the identity
+\[
+ \frac{1}{R^2}\sum_{r<s}|A_r-A_s|
+ =\frac12\sum_{k,\ell=0}^m h_R(k)h_R(\ell)|k-\ell|
+\]
+is exact. The strong law implies $h_R(k)\to \Prb(A=k)$ for all
+$k$ in this finite support and $K/(Rm)\to p$ almost surely.
+For $0<p<1$ and sufficiently large $R$ the denominator is nonzero
+almost surely. Hence
+\[
+ C-\tfrac12\ \longrightarrow\ \frac{\E|A-B|}{4mp(1-p)}
+\]
+with independent binomials $A,B$.
+The subsequent limit $m\to\infty$ uses
+$A-B=\sum_{j=1}^m(U_j-V_j)$ with independent Bernoulli($p$)
+variables. The summands have mean zero, variance $2p(1-p)$.
+By the CLT the standardised sum converges in distribution to
+standard normal; uniform integrability of its modulus follows
+from the second moment being exactly one:
+$\E[|Z_m|\mathbf 1_{|Z_m|>L}]\le1/L$.
+Consequently
+\[
+\E|A-B|=\sqrt{2mp(1-p)}\bigl(\sqrt{2/\pi}+o(1)\bigr).
+\]
+This gives the constant
+$1/(2\sqrt{\pi p(1-p)})$ multiplying $m^{-1/2}$.
+The limits are sequential; no uniform error bound in $R,m,p$ is
+claimed. For small $m$ the exact binomial expression is preferred,
+and for finite fixed-margin heterogeneous cohorts the hypergeometric
+formula is used. The balanced $p=1/2$ constant cannot be assumed
+for arbitrary prevalence.
+
+\section{Why the Gaussian apparent-score law is exact}
+Let $d=\bar X_1-\bar X_0$ be the difference of two means of
+independent $N_q(0,I)$ training observations at fixed labels.
+For an opposite-class training pair, $Z=X_i-X_j$.
+Using independence of different observations, the covariance of
+$X_i$ with $\bar X_1$ is $I/n_1$ and the covariance of $-X_j$
+with $-\bar X_0$ is $I/n_0$. Therefore
+\[
+\operatorname{Cov}(Z,d)=cI,\quad
+\operatorname{Cov}(d)=cI,\quad
+\operatorname{Cov}(Z-d)= (2-c)I,\quad
+\operatorname{Cov}(Z-d,d)=0,
+\]
+where $c=1/n_1+1/n_0$. Joint Gaussianity turns the last zero
+covariance into independence. If $n>2$, $2-c>0$.
+Conditional on the fitted $d$, the training pair difference in
+scores is univariate normal with mean $\|d\|^2$ and variance
+$(2-c)\|d\|^2$. The event $d=0$ has probability zero for $q\ge1$.
+Thus, without assuming independence of different training pairs,
+linearity of expectation of their indicators and symmetry yield
+\[
+\E\theta_{\rm app}
+=\int_{0}^{\infty}
+\Phi\left(\sqrt{cv/(2-c)}\right)
+\frac{v^{q/2-1}e^{-v/2}}{2^{q/2}\Gamma(q/2)}\,dv.
+\]
+Introducing an independent $G\sim N(0,1)$ and dividing the
+inequality by $\sqrt{V/q}>0$ proves that the integral equals
+$F_{t_q}(\sqrt{qc/(2-c)})$ exactly. Independent test scores
+have equal distributions conditional on the fitted rule and
+therefore tie-aware ranking expectation one half. This second
+result does not require normality if the opposite-label test
+features have the same distribution and are independent of fitting.
+
+\paragraph{Approximation.}
+$V/q\to1$ in probability as $q\to\infty$ because its variance
+is $2/q$. For $c\to0$ with bounded $qc$,
+$\sqrt{cV/(2-c)}-\sqrt{qc/2}\to0$ in probability. The bounded
+continuous normal CDF implies convergence of the expectations
+to the proxy along this regime. If $q$ is fixed, replacing
+$\sqrt V$ by $\sqrt q$ is not exact even as $c\to0$:
+the leading small-$c$ coefficient involves
+$\E\sqrt V=\sqrt2\,\Gamma((q+1)/2)/\Gamma(q/2)$.
+Indeed expansion of $\Phi$ at zero yields
+$1/2+\sqrt{c/(2-c)}\E\sqrt V/\sqrt{2\pi}+O(c^{3/2})$
+for fixed $q$. This is why we retain the exact Student-$t$ form.
+No extension to unknown covariance, logistic MLE, penalisation,
+or clustered features follows from this proof.
+
+\section{Distinct validation nulls and uncertainty}
+For a fixed score under uniform exchangeable labels, the expectation
+of pooled AUROC is one half: for each unordered pair, either
+orientation has the same probability of assigning opposite labels,
+and $h(s_i,s_j)+h(s_j,s_i)=1$. Normalising by the fixed $T$ gives
+the result. This is a different statistic and test from the maximum
+over label-adaptive scores. Under conditional within-cluster
+exchangeability the identical argument holds separately in each
+mixed cluster with its class counts fixed; both within averages
+have expectation one half.
+For fitted pipelines, an exchangeable-label randomisation must
+repeat training, preprocessing and tuning on each draw if those
+steps used labels. The expectation of independent test AUROC is
+one half under identical class-conditional feature distributions;
+pooled OOF predictions need not obey the same independent-pair
+symmetry because two items in distinct folds can enter one another's
+training sets. Pair-weighted within-fold AUROC compares scores
+from the same trained rule but changes the estimand. These issues
+cannot be resolved with a naive test treating the $N^+N^-$ pairs
+as independent.
+
+The benchmark reports newly calculated percentile cluster-bootstrap intervals for the fixed score. These are valid only insofar as the residue
+sampling and resampling approximation are appropriate. A confidence
+interval excluding one half supplies nominal evidence for ranking
+under those assumptions. It is not a permutation $p$-value.
+The mapped-score randomisation results appear in the main manuscript. No raw-source remapping is claimed.
+
+\section{Verification protocol}
+The software checks the maximum against all 120 strict orderings
+for 160 randomly generated five-cluster configurations with
+nonzero class counts; random tied orders and the direct absolute
+formula are additionally checked. The exact conditional mean
+and singleton contribution are compared with exhaustive enumeration
+of assignments for size vectors $(1,1,1,1)$, $(1,2,3)$,
+$(1,1,2,4)$ and $(3,3,3)$ across all admissible $K$.
+Independent chi-square quadrature checks the Student-$t$ law.
+The pair decomposition and additive offset invariance are
+checked using a separate direct-pair calculation. Aggregate
+identities and simulation output consistency are also tested.
+These finite checks detect implementation errors, not mathematical
+validity beyond the proven assumptions.
+\end{document}

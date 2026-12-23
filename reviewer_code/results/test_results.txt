@@ -1,0 +1,15 @@
+test_aggregate_consistency (__main__.Checks.test_aggregate_consistency) ... ok
+test_ceiling_all_orders_and_ties (__main__.Checks.test_ceiling_all_orders_and_ties) ... ok
+test_decomposition (__main__.Checks.test_decomposition) ... ok
+test_equal_limit (__main__.Checks.test_equal_limit) ... ok
+test_exact_null_enumeration (__main__.Checks.test_exact_null_enumeration) ... ok
+test_lda (__main__.Checks.test_lda) ... ok
+test_new_simulation (__main__.Checks.test_new_simulation) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.904s
+
+OK
+
+F8 aggregate checks passed
+F9 aggregate checks passed

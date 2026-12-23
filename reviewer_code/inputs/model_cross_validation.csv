@@ -1,0 +1,7 @@
+gene,feature_set,n_features,CV_AUROC,lo,hi,repeat_spread,in_sample,analysis,tenfold_CV,leave_one_residue_out,permuted_label_CV
+F8,published 4 scores,4,0.572,0.533,0.612,0.563-0.581,0.589,nested residue-grouped CV,0.6,0.601,0.521 (range 0.498-0.534)
+F8,structural only,13,0.591,0.554,0.63,0.575-0.599,0.634,nested residue-grouped CV,0.6,0.601,0.521 (range 0.498-0.534)
+F8,combined,17,0.6,0.563,0.638,0.588-0.611,0.652,nested residue-grouped CV,0.6,0.601,0.521 (range 0.498-0.534)
+F9,published 4 scores,4,0.59,0.534,0.648,0.582-0.597,0.629,nested residue-grouped CV,0.544,0.56,0.492 (range 0.456-0.517)
+F9,structural only,13,0.514,0.448,0.58,0.501-0.535,0.631,nested residue-grouped CV,0.544,0.56,0.492 (range 0.456-0.517)
+F9,combined,17,0.544,0.483,0.608,0.518-0.566,0.665,nested residue-grouped CV,0.544,0.56,0.492 (range 0.456-0.517)

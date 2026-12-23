@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\small
+\caption{AlphaMissense fixed-score estimates; 4,999 cluster bootstrap draws and 19,999 permutations. Pooled test uses global exchangeability; within tests condition on every residue class count. Nominal exploratory inference.}
+\label{tab:score}
+\begin{tabular}{lrr}
+\toprule
+Quantity & F8 & F9 \\
+\midrule
+Pooled & 0.5944 & 0.6209 \\
+\quad 95\% residue-bootstrap CI & [0.556, 0.634] & [0.559, 0.679] \\
+\quad permutation $p$ & 0.00005 & 0.00010 \\
+Within: equal residue & 0.5458 & 0.6220 \\
+\quad 95\% residue-bootstrap CI & [0.467, 0.625] & [0.510, 0.726] \\
+\quad permutation $p$ & 0.13910 & 0.01195 \\
+Within: pair weighted & 0.5385 & 0.6250 \\
+\quad 95\% residue-bootstrap CI & [0.462, 0.617] & [0.526, 0.724] \\
+\quad permutation $p$ & 0.19120 & 0.01085 \\
+Between residues & 0.5945 & 0.6209 \\
+\quad 95\% residue-bootstrap CI & [0.556, 0.634] & [0.559, 0.679] \\
+\bottomrule
+\end{tabular}
+\end{table}

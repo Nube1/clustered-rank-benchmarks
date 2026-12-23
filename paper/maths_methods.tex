@@ -1,0 +1,583 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype}
+\usepackage[super,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\renewcommand\bibnumfmt[1]{#1.}
+\setcitestyle{citesep={,}}
+\usepackage{array}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\input{numbers}
+\title{Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism}
+\author{}
+\date{}
+\hypersetup{pdftitle={Clustered rank benchmarks},pdfauthor={}}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.75}
+\begin{document}
+\maketitle
+\begin{abstract}
+Clustered rank benchmarks can conflate label-dependent maxima, fixed-score discrimination and fitted-model generalisation. We study the finite-sample maximum of tie-aware area under the receiver operating characteristic curve (AUROC) restricted to cluster-constant scores, derive its exact conditional expectation for arbitrary cluster sizes under fixed-margin exchangeability, and isolate the singleton contribution. We also derive an exact apparent-AUROC expectation for a known-covariance Gaussian mean-difference rule. In two historical haemophilia substitution benchmarks (855 F8 and 386 F9 substitutions), restricted maxima exceed their exact null means by 0.01384 and 0.00823, with permutation $p$-values 0.00975 and 0.25275. Fixed AlphaMissense pooled AUROCs are 0.594 and 0.621; within-residue permutation inference addresses a separate null. An exploratory four-feature logistic rule yields grouped out-of-fold AUROCs 0.566 and 0.589, below the corresponding fixed-score estimates. Simulations show dependence of bootstrap coverage on cluster count and correlation, and demonstrate leakage even with size-two clusters. We distinguish association, fixed-score ranking, training optimism and generalisation, and provide reproducible diagnostics. The medical example is a secondary mapped-substitution analysis, not patient-level or prospective validation.
+\end{abstract}
+\noindent\textbf{Keywords:} AUROC; clustered data; permutation tests; bootstrap; internal validation; haemophilia; prediction models
+
+\section{Introduction}
+Rank-based evaluations are used for variants within residues, cells within donors
+and lesions within patients. The pooled area under the receiver operating
+characteristic curve (AUROC) is a normalised Mann--Whitney statistic.\cite{mannwhitney,bamber,hanley} Cluster-dependent sampling motivates clustered
+inference,\cite{obuchowski,beam,rosner,fieldwelsh} while grouped validation is needed when
+deployment concerns new groups.\cite{roberts,kaufman} Neither practice, on its
+own, establishes useful prediction. The AUROC itself measures ranking rather
+than calibration or utility.\cite{hand}
+
+We separate four questions: (i) what can a score restricted to the observed
+clusters attain if fit to the labels; (ii) how much does that label-dependent
+maximum exceed an exchangeable-label reference; (iii) how well does a
+specified item-varying score rank the endpoint, with what uncertainty; and
+(iv) what performance survives fitting and evaluation on new groups?
+These questions have distinct estimands and nulls. We do not subtract an
+item-level AUROC from a cluster-restricted maximum, which would compare
+different function classes. Fixed published scores are not fitted in these
+benchmark labels; training overlap with their original development data is
+nevertheless not established.
+
+The optimal posterior-probability ordering and the absolute-difference
+representation of maximal AUROC are established results in bipartite
+ranking.\cite{clemencon08,clemencon09} The cluster-restricted maximum
+below is their empirical, tie-aware specialization with an explicit
+count representation. The contribution here is to unite this identity
+with a fixed-margin heterogeneous-size reference, its singleton
+decomposition, and an exact Gaussian apparent-score expectation,
+and to show how the resulting diagnostics differ from fixed-score
+inference and grouped prediction validation. Earlier clustered ROC
+methods address inference for discrimination rather than calibration
+of an outcome-adaptive maximum. The proposed framework extends
+these distinctions rather than claiming that the rank statistic,
+posterior ordering, or grouped validation itself is new.
+Proofs and computational checks are in the mathematical supplement.
+
+\section{Estimands and scope}\label{sec:setup}
+Let $i=1,\ldots,N$ index items in nonempty disjoint clusters
+$r=1,\ldots,R$. Write $r(i)$ for membership, $y_i\in\{0,1\}$ for the
+endpoint, $a_r=n_r^+$, $b_r=n_r^-$, $m_r=a_r+b_r\ge1$,
+$K=N^+=\sum_r a_r$, $N^-=N-K=\sum_r b_r$, and assume $0<K<N$.
+Put $T=K(N-K)$, $w_r=a_rb_r$, $W=\sum_r w_r$,
+$M=\{r:w_r>0\}$, and $\bar m=N/R$. Define
+$h(u,v)=\ind\{u>v\}+\frac12\ind\{u=v\}$.
+Only opposite-class pairs enter any estimand here. The pooled rank statistic is
+\begin{equation}\label{eq:pooled}
+\theta(s)=T^{-1}\sum_{i:y_i=1}\sum_{j:y_j=0}h(s_i,s_j).
+\end{equation}
+For $r\in M$, define $A_r(s)=w_r^{-1}\sum_{i:y_i=1,r(i)=r}
+\sum_{j:y_j=0,r(j)=r}h(s_i,s_j)$. Two distinct within-cluster statistics are
+\begin{equation}\label{eq:within}
+\theta_W(s)=\frac1{|M|}\sum_{r\in M} A_r(s),\qquad
+\theta_W^*(s)=\frac1W\sum_{r\in M} w_rA_r(s).
+\end{equation}
+The first weights mixed clusters equally; the second weights their pairs equally.
+Both are undefined when $W=0$. Pure clusters are excluded from these
+within-cluster targets, not treated as failures. The between-cluster statistic
+$\theta_B(s)$ divides the sum of $h$ over opposite-class pairs in distinct
+clusters by $T-W$, and is undefined if $T=W$.
+
+A cluster-level score has $s_i=c_{r(i)}$, including residue-constant
+features such as reference-structure confidence. An item-varying score
+may differ across substitution, cell or lesion even at a shared position.
+A fitted model is classified by its predictions, not merely its input list.
+For an additive score $s_i=c_{r(i)}+v_i$, the cluster offset cancels inside
+each cluster; for nonadditive interactions, the within-cluster ranking can
+depend on both components. An unrestricted item-level oracle can attain
+one by assigning $s_i=y_i$; this is not a predictor.
+
+\section{Finite-sample mathematics}\label{sec:props}
+\begin{proposition}[Within-cluster degeneracy]\label{prop:degen}
+Whenever $M\ne\varnothing$, every cluster-level score gives
+$\theta_W=\theta_W^*=1/2$. More generally, additive cluster offsets
+leave both within-cluster estimands unchanged.
+\end{proposition}
+
+If ties receive another fixed credit, the degenerate value is that credit,
+rather than one half. The result is a structural identity, not a negative
+control with statistical power. In finite data a varying score can also
+score one half, so the converse fails.
+
+\begin{proposition}[Simple restricted bound]\label{prop:bound}
+For cluster-constant scores, $\theta(s)\le 1-W/(2T)$.
+Equality is attainable if and only if at most one cluster is mixed.
+\end{proposition}
+
+The bound is useful as a quick check, especially when $W/T$ is large.
+It is loose in the present cohorts.
+
+\begin{proposition}[Exact attainable cluster maximum]\label{prop:max}
+Write $p_r=a_r/m_r$. Order clusters by nonincreasing $p_r$ (equivalently
+$a_r/b_r$, with positive pure clusters ordered first and negative pure
+clusters last). For any such total order $\prec$,
+\begin{align}
+C_{\max}&:=\max_{s\ \mathrm{cluster\text{-}level}}\theta(s)
+=\frac{W/2+\sum_{r\prec s}a_rb_s}{T}\label{eq:sort}\\
+&=\frac12+\frac{1}{2T}\sum_{r<s}|a_rm_s-a_sm_r|.\label{eq:abs}
+\end{align}
+The statistic is computable in $O(R\log R)$ time and $O(R)$ storage.
+\end{proposition}
+
+
+\begin{proposition}[Pair decomposition]\label{prop:decomp}
+For $0<W<T$,
+\begin{equation}\label{eq:decomp}
+\theta(s)=\frac WT\theta_W^*(s)+\frac{T-W}{T}\theta_B(s).
+\end{equation}
+At $W=0$ the first term is absent, and at $W=T$ the second term is absent.
+\end{proposition}
+
+In particular $|\theta-\theta_B|\le W/T$ whenever $T>W$, but this
+does not translate into a bound involving the equal-cluster average
+$\theta_W$. The latter describes a selected population of mixed clusters.
+
+\section{Calibration under fixed-margin exchangeability}\label{sec:null}
+Let $H_C$ be uniform assignment of $K$ positive labels among $N$
+items with the entire cluster-size vector held fixed. This is an exchangeability
+hypothesis, not a generic consequence of zero correlation or of no
+causal cluster effect. If ascertainment, dependence or stratification
+invalidates item exchangeability, a restricted randomisation or a
+prespecified generative null is needed. Under $H_C$ the counts have
+a multivariate hypergeometric distribution,
+\[
+\Prb(A_1=x_1,\ldots,A_R=x_R)
+=\frac{\prod_r\binom{m_r}{x_r}}{\binom NK},\quad \sum_r x_r=K.
+\]
+The maximum $C_{\max}$ is label-dependent even under $H_C$; it is
+not centred at one half. In particular if all clusters are singletons,
+it equals one for every admissible label assignment.
+
+\begin{theorem}[Exact heterogeneous-size null mean]\label{thm:hetero}
+Under $H_C$, define
+\begin{align}
+D_{u,v}(N,K)
+=\sum_{x=0}^{u}\sum_{z=0}^{v}|vx-uz|
+\frac{\binom ux\binom vz\binom{N-u-v}{K-x-z}}{\binom NK},
+\end{align}
+where out-of-support binomial coefficients are zero. Then
+\begin{equation}\label{eq:hetero}
+\mu_C=\E_0 C_{\max}=\frac12+\frac{\sum_{r<s}D_{m_r,m_s}(N,K)}{2K(N-K)}.
+\end{equation}
+If $S=\#\{r:m_r=1\}$, the contribution to $\mu_C-1/2$
+of unordered pairs involving at least one singleton is exactly
+\begin{equation}\label{eq:single}
+L_S=\frac{\binom S2+S(N-S)}{N(N-1)}.
+\end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:hetero} depends on the full histogram, not just
+mean size or singleton fraction. Grouping terms by equal sizes makes
+evaluation efficient. Exact variance and further details are in the
+mathematical supplement; a Monte Carlo null also estimates variance.
+
+\begin{corollary}[Equal-size limit]\label{cor:equal}
+For independent Bernoulli($p$) labels, $0<p<1$, equal size $m$ and
+$R\to\infty$ with $m$ fixed,
+\[
+ C_{\max}\xrightarrow{a.s.}\frac12+
+ \frac{\E|A-B|}{4mp(1-p)},\qquad A,B\stackrel{iid}{\sim}\mathrm{Bin}(m,p).
+\]
+Taking $m\to\infty$ subsequently, the excess is
+$[2\sqrt{\pi m p(1-p)}]^{-1}+o(m^{-1/2})$.
+Only at $p=1/2$ does this become $1/\sqrt{\pi m}$.
+\end{corollary}
+
+The large-$m$ expansion is not a small-$m$ bound; for $m=1$ use the
+exact expression, equal to one. Fixed-margin finite-$N$ means use
+Theorem~\ref{thm:hetero}, not the equal-size asymptote.
+
+\paragraph{Inference.}
+Compute $C_{\max}$ on each of $B$ uniform permutations of all item
+labels, keeping cluster sizes and $K$ fixed. The one-sided Monte Carlo
+$p$-value is $(1+b)/(B+1)$ where $b$ counts permuted maxima at least
+as large as observed.\cite{phipson} Ties count against rejection.
+The central 95\% permutation interval describes null variability,
+not a confidence interval for the excess $C_{\max}-\mu_C$.
+Monte Carlo binomial intervals for the tail probability quantify
+simulation precision only. The permutation test is calibrated under
+$H_C$; it tests the magnitude of empirical cluster concentration,
+not an effect size with established clinical relevance. The full
+permutation procedure costs $O(B(N+R\log R))$ using label draws.
+A separate fixed-score null $H_S$ must concern scores and labels;
+for globally exchangeable labels its statistic is \eqref{eq:pooled}
+with the score held fixed. A within-cluster label shuffle instead
+conditions on each cluster's class count and tests within-cluster
+ranking. These are different null hypotheses, requiring different
+assumptions.
+
+\section{An exact apparent-AUROC null for a specified learner}\label{sec:lda}
+\begin{theorem}[Known-covariance Gaussian mean-difference rule]\label{thm:lda}
+Let $X_i\stackrel{iid}{\sim}N_q(0,I_q)$, with fixed
+class counts $n_1,n_0\ge1$, $n=n_1+n_0>2$, $q\ge1$.
+Fit $d=\bar X_1-\bar X_0$ to the same data, and score $s_i=d^\top X_i$.
+With $c=1/n_1+1/n_0$, the exact expectation of the apparent AUROC is
+\begin{equation}\label{eq:lda}
+\E_0\theta_{\rm app}
+=\E_{V\sim\chi_q^2}\Phi\!\left(\sqrt{\frac{cV}{2-c}}\right)
+=F_{t_q}\!\left(\sqrt{\frac{qc}{2-c}}\right).
+\end{equation}
+For an independent test pair under the same null, the expected
+tie-aware AUROC is $1/2$, conditional on the fitted rule.
+\end{theorem}
+
+For $n=2$, $d=Z$ yields apparent AUROC one almost surely.
+A classical approximation is
+\begin{equation}\label{eq:approx}
+\Phi\left(\sqrt{qc/2}\right).
+\end{equation}
+This uses $\|d\|^2\approx qc$ and $2-c\approx2$;
+it is justified in a regime $q\to\infty$, $c\to0$, $qc$ bounded,
+using concentration of $V/q$ and continuity of $\Phi$.
+For balanced classes $n_1=n_0=n/2$ and $q/n\to0$, the expansion of
+\eqref{eq:approx} is $1/2+\sqrt{q/(\pi n)}+O((q/n)^{3/2})$.
+It is an expansion of the proxy, not an exact finite-sample law.
+
+Theorem~\ref{thm:lda} is for the Gaussian mean-difference rule with
+\emph{known} covariance. Estimating covariance, training a logistic
+classifier, regularising, tuning, or using clustered covariates changes
+the problem. Equation~\eqref{eq:approx} is a heuristic scale, not a
+significance threshold, and is not applicable to fixed scores or to
+out-of-fold predictions. Even an apparent value near its null expectation
+does not establish absence of signal. An appropriate null for a fitted
+pipeline repeats all fitting and model selection under an admissible
+randomisation. An independent test population supports a direct
+estimate of generalisation.
+
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.64\textwidth]{Figure2_LDA.pdf}
+\caption{New Gaussian-null simulations (100 independent datasets per
+design). Known-covariance discriminant and near-unpenalised logistic
+regression are shown separately. Bars are Monte Carlo standard errors
+multiplied by 1.96, not intervals for individual datasets.}
+\label{fig:lda}
+\end{figure}
+In Figure~\ref{fig:lda}, across the 13 designs the largest absolute mean discrepancy between
+the simulated logistic AUROC and the exact mean-difference result is
+\LogErr{} (logistic higher in that design). The maximum absolute
+difference for the simulated mean-difference rule is \LdaErr{}.
+At the F9 class counts (250/136, 17 features), the exact mean is
+\Nlda{}; the normal proxy is \Nproxy{}. This is a synthetic
+independent-noise design with those counts, not AlphaMissense's null
+and not a fitted model analysis of the F9 trace.
+
+\section{Medical worked example: haemophilia substitution benchmarks}\label{sec:cohorts}
+The CDC CHAMP/CHBMP mutation projects \cite{payne,li,cdc} record
+historically classified haemophilia-associated substitutions in F8 and F9,
+encoding coagulation factors VIII and IX. Standard severity categories
+are based on residual factor activity.\cite{isth,wfh}
+The primary contrast uses single-category severe versus moderate
+missense substitutions; mild and ambiguous or conflicting categories
+are excluded. The unit is a collapsed substitution, not a patient;
+the protein residue is the cluster. The previously matched substitution
+table from the benchmark archive was recovered and reanalysed, retaining
+CDC entries, excluding mild entries and requiring four complete mapped
+scores. The four columns are AlphaMissense, REVEL, a BLOSUM-derived
+damage score and reference-residue pLDDT.\cite{alphamissense,revel,blosum,alphafold}
+We checked the mapping of substitution position to the recorded residue,
+unique substitutions, class counts and original pooled/between pair
+totals. We did not reconstruct the raw CDC extraction, score-version
+matching, or ascertainment process from source workbooks. AlphaMissense
+is evaluated as a fixed substitution-varying score, not trained here
+on severity. Original development-data overlap is unknown.
+Historical severity is not a prospective outcome or a clinical decision rule.
+\input{cohort_table}
+
+\paragraph{Cluster-label association.}
+For the actual size histograms, equation~\eqref{eq:hetero} gives exact
+null means 0.938086 and 0.905387. The observed maxima 0.951926
+and 0.913618 therefore exceed expectation by 0.013840 and 0.008231.
+The 19,999 global label permutations confirm the high null means and
+yield nominal one-sided $p$-values 0.00975 and 0.25275.
+F8 rejects the specified global exchangeability hypothesis at 5\%;
+F9 does not. Neither finding demonstrates a causal cluster effect or
+the absence of signal. The exact singleton contribution accounts for
+approximately 66.9\% and 48.9\% of these null excesses over one half.
+The simple bounds and restricted maxima are not ceilings on an
+item-varying score.
+
+\paragraph{Actual-histogram synthetic power sensitivity.}
+Holding the observed histograms and class counts fixed, generate
+$L_i=\sqrt\rho U_{r(i)}+\sqrt{1-\rho}\epsilon_i$ with
+independent standard normal random effects and errors; the $K$ highest
+latent values are designated positive. This fixes prevalence and recovers
+exchangeability at $\rho=0$. For each gene, 4,000 null simulations
+form the reference distribution and 600 independent datasets per
+$\rho$ provide rejection rates at add-one $p\le .05$.
+Table~\ref{tab:power} and Figure~\ref{fig:cluster} report sensitivity
+to this artificial latent correlation, not the empirical binary-label
+ICC, biological effect, or actual study power. Null rejection rates
+0.037 and 0.035 reflect simulation precision and the discrete,
+estimated reference; Monte Carlo intervals are conditional on the
+reference.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{Figure1_Null_and_power.pdf}
+\caption{A: observed restricted maxima (open diamonds), exact
+fixed-margin means (circles) and central 95\% permutation null
+intervals. B: rejection rates under synthetic latent correlation
+at the actual size histograms; bars are 95\% Monte Carlo binomial
+intervals.}
+\label{fig:cluster}
+\end{figure}
+\input{power_table}
+
+\paragraph{Fixed item-level discrimination.}
+Table~\ref{tab:score} reports pooled, within and between AlphaMissense
+AUROCs, using 4,999 independently resampled residues (sampled cluster
+copies treated as distinct) and nominal percentile intervals.
+We hold scores fixed and globally permute labels for marginal
+exchangeability, or permute labels independently within mixed
+residues for conditional exchangeability; each uses 19,999 draws.
+The marginal AUROCs 0.594 and 0.621 have residue-bootstrap intervals
+excluding one half. The global permutation $p$-values are 0.00005 and
+0.00010, but global label exchangeability may be violated by cluster
+association or ascertainment. For equal-residue within-cluster AUROC,
+conditional permutation $p$-values are 0.13910 and 0.01195.
+Pair-weighted within-residue results are consistent with this contrast.
+The tests address different nulls; results are exploratory,
+not multiplicity-adjusted. In both cohorts $W/T$ is small and pooled
+and between-residue estimates differ by less than 0.001. The identity
+at 0.5 for a residue-constant score is structural, not a negative
+control with evidential power.
+\input{score_table}
+
+\paragraph{Fitted model discrimination.}
+We refit a new exploratory four-feature logistic classifier using
+the mapped scores specified above. Standardisation is learned inside
+each training fold and a fixed $C=1$ L2 penalty is used throughout
+(the full-data apparent and grouped 10-fold procedures use the same
+learning rule; training sizes differ). No tuning or selection occurs.
+We report pooled out-of-fold (OOF) AUROC, same-rule pair-weighted
+within-fold AUROC, and paired differences against AlphaMissense
+evaluated on matching pair populations. For full-pipeline permutation
+inference, we permute global labels and refit all folds 999 times;
+this relies on global exchangeability. To assess sampling/refitting
+sensitivity, 499 bootstrap datasets sample residues with replacement
+and refit all models; duplicate copies of the same original residue
+remain grouped to avoid leakage. These percentile intervals are
+approximate, not guaranteed calibrated for CV and may be shifted
+because the resampled training sets have fewer unique residues.
+The pooled OOF estimates are 0.566 (F8) and 0.589 (F9), compared
+with fixed values 0.594 and 0.621. Same-fold comparisons are less
+negative and both paired within-fold sensitivity intervals contain
+zero. The apparent--OOF gap is 0.0232 and 0.0395. The OOF
+permutation reference is not centred exactly at one half; its
+means are 0.481 and 0.475. We do not infer superiority or formal
+inferiority from the approximate refitting intervals.
+An archived exploratory 17-feature model used differing fitting
+procedures for apparent and CV estimates and could not be fully
+refit because its complete structural-feature matrix was unavailable.
+It is not the four-feature learner reported here and is not used to
+support the main conclusions. Independent clinical validation remains
+necessary.
+\input{fit_table}
+
+\section{Bootstrap coverage is conditional on the design}\label{sec:boot}
+To isolate sampling uncertainty for a fixed score, generate $R$
+independent clusters with sizes $m_r=1+\mathrm{Poisson}(\bar m-1)$;
+$R=\operatorname{round}(400/\bar m)$, $\bar m\in\{2,8,32\}$.
+Generate $X_{ri}=\sqrt\tau U_r+\sqrt{1-\tau}\epsilon_{ri}$,
+independent standard normal random effects and errors, with
+$\tau\in\{0,.6,.9\}$ controlling the score ICC. Conditional on
+$X$, $Y_{ri}\sim\mathrm{Bernoulli}(\operatorname{expit}(X_{ri}))$
+independently. The target is the marginal item AUROC for two
+independent population draws from opposite classes, not a
+cluster-weighted average. Because size is independent of the
+effects and $X\sim N(0,1)$ marginally, it is common to all designs.
+Numerical quadrature gives \BootTrue{}:
+\[
+ \theta_0=4\int_{-\infty}^{\infty}\phi(x)\operatorname{expit}(x)
+ \int_{-\infty}^{x}\phi(z)\operatorname{expit}(-z)\,dz\,dx.
+\]
+For each cell 400 independent datasets are generated; 499
+bootstrap draws of each type resample either items or whole clusters
+with replacement and take the percentile interval.\cite{davison,fieldwelsh} Resampled duplicate observations retain
+their multiplicity; invalid one-class resamples are excluded.
+A dataset with fewer than 95\% valid draws counts as a coverage
+failure and is separately flagged. The Monte Carlo uncertainty for each
+coverage rate is a binomial interval over datasets; comparisons use
+paired coverage indicators. The simulation targets marginal score
+ICC, not the correlation of binary labels or the F8/F9 cohort
+dependence structure.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{Figure3_Coverage.pdf}
+\caption{New factorial coverage simulation. Each panel fixes score
+ICC; circles: item bootstrap; squares: cluster bootstrap. Bars are
+95\% Monte Carlo intervals for empirical coverage; dashed line:
+nominal 95\%.}
+\label{fig:coverage}
+\end{figure}
+\input{coverage_table}
+At a fixed expected total sample size, increasing $\bar m$ decreases
+$R$; the design therefore varies two quantities together. With very
+few independent clusters, the percentile cluster bootstrap can
+undercover as well. The data do not support a universal eight-item
+rule; coverage also depends on ICC, imbalance, score/label
+dependence, the chosen sampling target and cluster count. A
+cluster bootstrap is reasonable when independently sampled clusters
+are the unit of inference, but not automatically adequate;
+other cluster-aware inference may be preferable for a small number
+of clusters. An independent-item bootstrap assumes independent items.
+
+\section{Fitting, grouping and generalisation}\label{sec:cv}
+We distinguish apparent performance, grouped and ungrouped validation,
+and independent test performance. Apparent minus grouped CV is an
+operational gap; ungrouped minus grouped CV is a split-dependent
+contrast, not automatically a causal measure of leakage. Each CV
+target depends on the sample, training fraction and validation scheme.\cite{efron,steyerberg,roberts,varma} Hyperparameter tuning and all
+learned preprocessing belong inside training folds.
+
+Our new factorial simulation uses $R=200$, $m_r=1+\mathrm{Poisson}(1)$,
+$n\approx400$, and $q\in\{4,17,80\}$ standard-normal features.
+The first $\max(2,\lfloor q/2\rfloor)$ are constant within a cluster;
+the rest vary independently by item. Conditional probabilities are
+$\operatorname{expit}\{\beta(X_1+X_2)\}$ for shared features
+1 and 2, $\beta\in\{0,.1,.9\}$. The oracle marginal AUROC follows the
+quadrature in Section~\ref{sec:boot} with slope $\sqrt2\beta$.
+Each cell has 48 independently simulated datasets, standardisation
+inside the folds, and a fixed $C=1$ logistic penalty; there is no
+tuning or variable selection in this simulation. Ten folds are
+either randomly assigned at item level or entirely grouped by
+cluster. The horizontal scale $q/n$ uses the mean of realised
+ratios, not the last replicate's sample size. We also fit on the
+whole training data and evaluate on an independently generated
+1,200-cluster sample per replicate. This distinguishes population
+oracle discrimination from the generalisation of a noisy estimate.
+
+The independent-test null under independent exchangeable features
+and labels is centred at one half (Theorem~\ref{thm:lda}, symmetry
+applies to any fixed trained rule). Pooled out-of-fold scores
+compare predictions from different fitted rules and need not share
+that exact expectation; class proportions, fold-specific offsets
+and cross-fold dependencies can change ranks. Cross-validation AUC estimation has previously been examined in detail.\cite{airola} As a sensitivity
+measure we also compute the pair-count-weighted within-fold AUROC,
+which compares only items predicted by the same rule. It targets
+a different pair population. For fully independent held-out
+opposite-class features of identical null distribution, within-fold
+pair comparisons have conditional expectation one half given the
+training data and held-out counts. No analogous universal assertion
+is made for ungrouped dependent observations or pooled OOF rankings.
+\input{cv_table}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{Figure4_CV.pdf}
+\caption{New factorial fitting experiment. Each panel fixes the signal
+coefficient; solid: apparent and grouped pooled OOF; dashed:
+ungrouped pooled OOF and independent-test AUROC. The oracle
+marginal AUROC is dotted. Bars are 1.96 Monte Carlo SE across datasets.}
+\label{fig:cv}
+\end{figure}
+At weak signal, the fitted rule can have little test discrimination
+even while the oracle ranks above chance; no inconsistency follows
+if a finite-sample pooled OOF mean is slightly below 0.5.
+The apparent--grouped gap varies jointly with dimensionality and signal;
+all four reported quantities refer to the same replicate set.
+We do not equate a synthetic mean with the F9 observed gap.
+The uncertainty of differences is computed from paired replicate
+contrasts, not by assuming independent means.
+
+\paragraph{A size-two counterexample.}
+Group leakage can matter even with exactly two observations per
+cluster. Assign a random Bernoulli label to each cluster and copy it
+to both items; a memorisation learner returns the label of a seen
+cluster, otherwise $1/2$. With grouped folds, every test cluster is
+unseen, so all predictions tie and AUROC is 0.5. In a random
+item-level $k$-fold split, a pair shares a test fold with probability
+approximately $1/k$ (exactly $(a-1)/(N-1)$ for equal fold size $a$).
+Thus most test items have the other item available in training.
+In 200 simulations of 200 size-two clusters and ten folds the
+ungrouped pooled mean AUROC is \LeakDemo{} versus
+\GroupDemo{} grouped. This deliberately extreme design does not
+describe the clinical scores; it refutes a universal size threshold.
+
+\section{What the benchmark can establish}\label{sec:workflow}
+\begin{enumerate}
+\item Define the endpoint, intended population, unit, class counts,
+cluster-size histogram, score provenance, ties and score class.
+Specify whether any training or tuning used benchmark labels.
+\item For cluster-constant scores the within-cluster statistic is
+degenerate. For item-varying scores report pooled, equal-cluster
+within, pair-weighted within and between estimates as appropriate,
+with uncertainty and the number of mixed clusters.
+\item Report an oracle cluster maximum only as a label-dependent
+restricted diagnostic. Calibrate it by a justified null preserving
+cluster sizes and prevalence. Include the effect relative to null,
+null spread, permutation count and Monte Carlo error; distinguish
+statistical detectability from practical importance.
+\item For fixed-score discrimination use a prespecified score and
+sampling- or randomisation-valid inference for that score.
+A fixed external score is not necessarily an independent external
+validation. For fitted score discrimination use nested grouped CV
+when deployment is to unseen clusters; if deployment is to known
+clusters, choose a matching design. Prefer independent validation
+when feasible. Repeat the full pipeline under an appropriate null
+if testing performance; compare competing scores using paired
+differences, not overlap of separate intervals.
+\item For clustered inference choose a method consistent with the
+sampling target, independent cluster count and dependence.
+Stress-test coverage and leakage under plausible designs; no
+cluster-size threshold guarantees either.
+\end{enumerate}
+A positive calibrated result can establish ranking or evidence
+against a specified association null under its assumptions.
+It cannot establish mechanism, treatment selection, clinical benefit,
+or predictive independence from the original training corpus.
+The mathematical distinctions are general; the clinical example
+illustrates them but does not validate any clinical deployment.
+
+\section{Discussion}
+The fixed-margin benchmark provides a design-calibrated reference
+for a label-adaptive oracle, not for a specified predictor. In
+sparse clusters the attainable maximum can approach one under
+exchangeability alone. Conversely, failure to reject the maximum's
+null does not preclude item-level discrimination, as the F9
+example illustrates. Both the exact finite Gaussian result and
+simulation results show why an apparent score must be interpreted
+relative to its actual learning rule and validation procedure.
+
+Limitations include assumptions of global or within-cluster
+exchangeability, independent-cluster bootstrap approximation,
+and the sensitivity of pooled OOF ranking to fold-specific offsets.
+The simulations span selected configurations rather than proving
+universal bootstrap validity. The four-feature refit is exploratory,
+with approximate refitting intervals; no independent test cohort
+is available. The matched substitution archive does not contain
+the original raw CDC workbooks or complete structural matrices,
+and development-training overlap is unknown. Hence the data do
+not establish prospective prediction, causal effects, calibration,
+or clinical utility. For patient-level applications, clustering
+and the target population should be prespecified and prospective
+validation should address both discrimination and calibration.
+
+\section*{Data and code availability}
+The anonymous reproducibility archive includes aggregate results,
+simulation code, exact null calculations, finite enumeration tests,
+tables, vector figures and the mathematical supplement. The source
+CDC CHAMP/CHBMP datasets are publicly available subject to their
+data use restrictions.\cite{cdc} The original mapped substitution
+table is not redistributed. The two mapped-data scripts reproduce
+the analyses for authorised access to that table; the source hash
+and required input schema are documented. Reconstruction of the
+mapping from the original data has not been independently verified.
+No individual patient records were used or released.
+
+\section*{AI use disclosure}
+ChatGPT (OpenAI) assisted with mathematical exposition and derivations,
+literature discovery, statistical programming, simulation, analysis,
+tables and figures, and manuscript editing. The reproducibility
+archive includes computational checks; these do not substitute for
+independent author verification of the mathematics, code, results,
+references and text.
+
+\input{references}
+\end{document}
