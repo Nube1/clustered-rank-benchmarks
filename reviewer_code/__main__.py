@@ -33,6 +33,7 @@ def verify(_):
     script("test_mapped_outputs.py")
     script("test_repository.py")
     script("test_extensions.py")
+    script("test_exact_distribution.py")
 
 def doctor(_):
     print("Python:",sys.version.split()[0])
@@ -97,8 +98,11 @@ def render(args):
     out=args.output_dir.resolve()
     if out==PAPER.resolve(): raise ValueError("Render to a build folder, not the committed paper directory.")
     out.mkdir(parents=True,exist_ok=True)
-    for name in ["maths_methods.tex","Mathematical_Supplement.tex","references.tex"]:
-        shutil.copy2(PAPER/name,out/name)
+    # Copy every committed .tex source; build_smmr.py then overwrites the generated
+    # tables and number macros in place, so --check-tables still compares regenerated
+    # output against the committed copy.
+    for src in sorted(PAPER.glob("*.tex")):
+        shutil.copy2(src,out/src.name)
     script("build_smmr.py","--results-dir",args.results_dir.resolve(),"--output-dir",out)
     if args.check_tables:
         generated=sorted(out.glob("*_table.tex"))+[out/"numbers.tex"]

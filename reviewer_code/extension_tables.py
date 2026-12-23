@@ -1,6 +1,7 @@
 """Render additional audited aggregate results into LaTeX tables."""
 def emit(table,load,fmt,ci):
     ext=load('extensions'); design=load('extended_designs'); cover=load('extended_coverage'); lda=load('lda')
+    ident=load('identification')
     z=[ext['cohorts'][g] for g in ('F8','F9')];genes=('F8','F9')
     def row(label,fn):return [label,*[fn(x) for x in z]]
     rows=[row('Exact null SD',lambda x:fmt(x['moments']['sd'],5)),row('Standardised excess (null SD)',lambda x:fmt(x['standardized_excess'],3)),row('Mixed-cluster upper bound',lambda x:fmt(x['bounds']['mixed_bound'],5)),
@@ -36,6 +37,13 @@ def emit(table,load,fmt,ci):
     table('within_coverage_table',r'Within-residue bootstrap simulation, 400 datasets and 399 cluster resamples each. Coverage of nominal 95\% intervals with binomial Monte Carlo intervals. Truths differ when signal depends on size.','tab:withincoverage','llrrll',['Gene profile','Design','Equal truth','Pair truth','Equal coverage','Pair coverage'],rows)
     rows=[[r['q'],r['n1'],r['n0'],fmt(r['exact'],4),fmt(r['lda'],4),fmt(r['logistic'],4)] for r in lda]
     table('gaussian_design_table','Original 13 Gaussian null designs, 100 independent replicates per design; exact and Monte Carlo apparent AUROC. Full Monte Carlo SEs in lda.json.','tab:gaussiangrid','rrrrrr',['$q$','$n_1$','$n_0$','Exact','Mean diff.','Logistic'],rows)
+    sizes=sorted({int(k) for g in ('F8','F9') for k in ident[g]['per_size']})
+    rows=[[str(m),*[(lambda d: f"{d['R']} / {fmt(d['Ep'],4)} / {fmt(d['var'],4)}" if d else '--')(ident[g]['per_size'].get(str(m))) for g in genes]] for m in sizes]
+    rows.append([r'Within-size component',*[fmt(ident[g]['within'],4)+' '+ci(ident[g]['within_ci'],4) for g in genes]])
+    rows.append([r'Between-size component',*[fmt(ident[g]['between'],4)+' '+ci(ident[g]['between_ci'],4) for g in genes]])
+    rows.append([r'Identified total',*[fmt(ident[g]['total'],4) for g in genes]])
+    rows.append([r'Resample share with within-size $\le 0$',*[fmt(ident[g]['p_within_nonpositive'],3) for g in genes]])
+    table('identification_table',r'Identified prevalence dispersion from size strata $m\ge2$, by the binomial factorial moment. Cells give clusters / $\widehat{\mathbb E}[p]$ / $\widehat{\mathrm{Var}}(p\mid m)$; a negative entry means counts under-dispersed relative to binomial and is not truncated. Components follow the law of total variance with 4,000 within-stratum cluster resamples. Singletons identify $\mathbb E[p]$ only and are excluded.','tab:identification','lll',['Size $m$','F8','F9'],rows)
     rows=[[r['q'],r['n1'],r['n0'],fmt(r['exact'],4),*[fmt(v,4)+' ('+fmt(se,4)+')' for v,se in zip(r['mean'],r['se'])]] for r in design['covariance']]
     table('covariance_table','Covariance estimation sensitivity, 100 independent Gaussian-null replicates per design. Monte Carlo mean apparent AUROC (SE); known covariance, estimated pooled covariance, and 10 percent identity shrinkage.','tab:covariance','rrrrlll',['$q$','$n_1$','$n_0$','Exact','Known','Estimated','Shrinkage'],rows)
     rows=[[l,*[fmt(x['gap'][k],5) for x in z]] for l,k in [('App. pooled minus app. WF','apparent_to_apparent_wf'),('App. WF minus OOF WF','apparent_wf_to_oof_wf'),('OOF WF minus OOF pooled','oof_wf_to_oof_pooled')]]

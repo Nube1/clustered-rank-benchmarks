@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Identified prevalence dispersion from size strata $m\ge2$, by the binomial factorial moment. Cells give clusters / $\widehat{\mathbb E}[p]$ / $\widehat{\mathrm{Var}}(p\mid m)$; a negative entry means counts under-dispersed relative to binomial and is not truncated. Components follow the law of total variance with 4,000 within-stratum cluster resamples. Singletons identify $\mathbb E[p]$ only and are excluded.}
+\label{tab:identification}
+\begin{tabular}{lll}
+\toprule
+Size $m$ & F8 & F9 \\
+\midrule
+2 & 123 / 0.6667 / 0.0352 & 44 / 0.5682 / 0.0408 \\
+3 & 55 / 0.6000 / -0.0024 & 43 / 0.6977 / -0.0216 \\
+4 & 23 / 0.6630 / -0.0048 & 13 / 0.7115 / 0.0194 \\
+5 & 7 / 0.8000 / -0.0114 & 5 / 0.7600 / -0.0176 \\
+6 & 2 / 0.8333 / 0.0056 & 1 / 0.5000 / -0.0500 \\
+Within-size component & 0.0191 [-0.0080, 0.0430] & 0.0092 [-0.0267, 0.0396] \\
+Between-size component & 0.0019 [0.0006, 0.0069] & 0.0049 [0.0009, 0.0187] \\
+Identified total & 0.0210 & 0.0142 \\
+Resample share with within-size $\le 0$ & 0.090 & 0.350 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -25,7 +25,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Clustered rank benchmarks can conflate outcome-adaptive maxima, fixed-score discrimination and fitted-model generalisation. We derive finite-sample attainable AUROC for cluster-constant scores, exact fixed-margin moments for arbitrary size histograms, a sharper mixing bound, and an exact within-cluster rank-test distribution. An analytical result characterises apparent AUROC for a known-covariance Gaussian mean-difference learner; a separate result explains why same-fold and pooled out-of-fold null references can differ. Two historical haemophilia substitution profiles illustrate the estimands. Their restricted maxima exceed exact global null means by 0.01384 (F8) and 0.00823 (F9); conditioning on size-specific label counts weakens the former nominal association. The exact pair-weighted within-residue test gives nominal $p=0.01071$ for F9, but no finding in a six-test Holm sensitivity family rejects at 5\%. Simulations quantify design-specific power, covariance estimation, bootstrap coverage and validation optimism. A grouped refit illustrates pair decomposition and non-centred pooled nulls. The framework identifies distinct statistical questions and their assumptions without interpreting historical substitutions as clinical outcomes. All numerical experiments are reproducible from documented aggregate inputs or the authorised mapped archive.
+Clustered rank benchmarks can conflate outcome-adaptive maxima, fixed-score discrimination and fitted-model generalisation. We derive finite-sample attainable AUROC for cluster-constant scores and its full finite-sample distribution at an arbitrary size histogram, under a global and an exact-size label margin, together with exact fixed-margin moments, a sharper mixing bound, and an exact within-cluster rank-test distribution. The singleton contribution cancels once size-specific margins are fixed, and the observable excess is separated from the latent prevalence dispersion it is often read as measuring, which bounded cluster sizes do not identify. An analytical result characterises apparent AUROC for a known-covariance Gaussian mean-difference learner; a separate result explains why same-fold and pooled out-of-fold null references can differ. Two historical haemophilia substitution profiles illustrate the estimands. Their restricted maxima exceed exact global null means by 0.01384 (F8) and 0.00823 (F9); conditioning on size-specific label counts weakens the former nominal association. The exact pair-weighted within-residue test gives nominal $p=0.01071$ for F9, but no finding in a six-test Holm sensitivity family rejects at 5\%. Simulations quantify design-specific power, covariance estimation, bootstrap coverage and validation optimism. A grouped refit illustrates pair decomposition and non-centred pooled nulls. The framework identifies distinct statistical questions and their assumptions without interpreting historical substitutions as clinical outcomes. All numerical experiments are reproducible from documented aggregate inputs or the authorised mapped archive.
 \end{abstract}
 \noindent\textbf{Keywords:} AUROC; clustered data; permutation tests; bootstrap; internal validation; haemophilia; prediction models
 
@@ -57,10 +57,14 @@ representation of maximal AUROC are established results in bipartite
 ranking.\cite{clemencon08,clemencon09,menon} The cluster-restricted maximum
 below is their empirical, tie-aware specialization with an explicit
 count representation. The contribution here is to unite this identity
-with a fixed-margin heterogeneous-size reference, its singleton
-decomposition, and an exact Gaussian apparent-score expectation,
-and to show how the resulting diagnostics differ from fixed-score
-inference and grouped prediction validation. The objects of study are
+with the full finite-sample distribution of the empirical maximum at an
+arbitrary size histogram, under both a global and an exact-size label
+margin; the cancellation of the singleton contribution once size-specific
+margins are fixed; the separation of the observable excess from the latent
+prevalence dispersion it is often read as measuring; and an exact Gaussian
+apparent-score expectation with its gap variance. We then show how the
+resulting diagnostics differ from fixed-score inference and grouped
+prediction validation. The objects of study are
 rank statistics, their null distributions and resampling behaviour;
 haemophilia substitution data provide a worked example rather than a
 clinical prediction-model development or validation study. Earlier clustered ROC
@@ -230,6 +234,36 @@ grouping by two-, three- and four-cluster size multisets. This
 makes exact null SDs feasible at the observed histograms without
 assuming disjoint pairs are independent.
 
+\paragraph{The whole law, not only its moments.}
+$C_{\max}$ depends on the labels only through the occupancy table
+$n[m,a]=\#\{r:m_r=m,\ a_r=a\}$, because every term of
+$D=\sum_{r<s}|m_sa_r-m_ra_s|$ is a function of the two clusters' sizes
+and counts and two clusters of the same type contribute nothing. Counting
+the labellings that realise a table gives the integer weight
+$w(n)=\prod_m\binom{H_m}{n[m,0],\dots,n[m,m]}\prod_a\binom{m}{a}^{n[m,a]}$,
+and hence the exact law
+\begin{equation}\label{eq:S1main}
+ P(z)=\frac{\sum_{n\in\mathcal A}w(n)z^{D(n)}}
+            {\sum_{n\in\mathcal A}w(n)},\qquad
+ C_{\max}=\tfrac12+\frac{D}{2K(N-K)} ,
+\end{equation}
+whose coefficient of $z^d$ is $\Prb_0(D=d)$; the exact upper-tail $p$-value
+sums the coefficients with $d$ at least the observed contrast, ties
+included. Two admissible sets $\mathcal A$ answer different questions: a
+global margin fixing only $K$, which is $H_C$, and exact-size margins
+fixing a positive total $K_m$ inside each size stratum, which deliberately
+discards size-specific prevalence information. Under exact-size margins the
+entire singleton contribution to $D$ is a constant, so the test computed on
+all clusters and the test computed on nonsingletons alone return the same
+$p$-value provided the nonsingleton size-specific margins are retained;
+under the global margin they do not, and the nonsingleton shuffle is a
+different test. Enumeration is exact only for small designs: at the
+histograms below it would visit more than $10^{18}$ tables, so what we
+report there is the exact mean, the exact variance and a Monte Carlo tail,
+which is an estimate of the exact tail and carries its own simulation
+error. Proofs, the recurrence ordered by $a/m$, worked polynomials and the
+enumeration limits are in the supplement.
+
 \begin{corollary}[Equal-size limit]\label{cor:equal}
 For independent Bernoulli($p$) labels, $0<p<1$, equal size $m$ and
 $R\to\infty$ with $m$ fixed,
@@ -287,7 +321,13 @@ on all counts, the coefficient of $z^t$ in $\prod_{r\in M}P_r(z)$
 is the exact probability that $2W\theta_W^*=t$. The one-sided tail
 sum uses integer multiplicity convolution, including ties; equal
 cluster weighting uses a distinct statistic (and is here calibrated
-by permutation). This conditional null does not require exchangeability
+by permutation). A bivariate version of the same polynomial, given in the
+supplement, returns the exact \emph{joint} law of the pair-weighted and
+equal-cluster statistics under this common null. Both marginals are centred
+at one half, but the two are dependent, so reporting them together does not
+supply two independent tests; the supplement also gives the sharp range of
+the equal-cluster average attainable at a fixed pair-weighted value, which
+is wide whenever pair weights are uneven. This conditional null does not require exchangeability
 of labels across residues. It still requires a fixed score and a
 justified conditional assignment mechanism.
 
@@ -307,6 +347,19 @@ tie-aware AUROC is $1/2$, conditional on the fitted rule.
 \end{theorem}
 
 For $n=2$, $d=Z$ yields apparent AUROC one almost surely.
+The variance of the apparent AUROC follows from the same conditional
+argument, decomposed over identical training pairs, pairs sharing one
+observation and disjoint pairs, with counts $T$, $n_1n_0(n_1+n_0-2)$ and
+$n_1n_0(n_1-1)(n_0-1)$; the supplement gives the decomposition and the
+bivariate orthant probabilities it requires, and we do not assert a closed
+form for the latter. The apparent-to-test gap is simpler. Because the null
+test expectation is $1/2$ whatever the fitted rule, it is uncorrelated with
+anything measurable from the training data, so
+$\operatorname{Cov}(\theta_{\mathrm{app}},\theta_{\mathrm{test}})=0$ and
+the gap variance is the sum of the two variances. That identity is a
+null-case statement: under an alternative the test expectation varies with
+the fitted rule and the covariance is generally nonzero.
+
 A classical approximation is
 \begin{equation}\label{eq:approx}
 \Phi\left(\sqrt{qc/2}\right).
@@ -413,10 +466,43 @@ the nonsingleton tests give 0.07620 and 0.34430
 (Supplementary Table S9). A size--label randomisation diagnostic
 gives 0.00035 and 0.16435. These post-review sensitivities show
 dependence of the F8 nominal global result on the global null;
-they do not identify the cause. The singleton shares of null
-excess are 66.9\% and 48.9\%, an arithmetic property of the size
-histogram. Mean sizes 1.66 and 2.01 lie outside the large-size
-regime. The sharper mixed-cluster upper bounds are 0.95702 and
+they do not identify the cause. Each gene's excess is measured against its
+own design-specific reference: the two null means above are evaluated at
+the two histograms separately, so the excesses 0.013840 and 0.008231 are
+not on a common scale and should not be compared with each other as effect
+sizes. The two sensitivity analyses are also distinct tests, not a strong
+and a weak version of one. The exact-size-conditioned test fixes a positive
+total within every size stratum, under which the singleton contribution to
+the statistic is constant; the nonsingleton analysis shuffles globally
+after deleting singletons, which fixes only the restricted total. The
+singleton shares of null excess are 66.9\% and 48.9\%, an arithmetic
+property of the size histogram. Mean sizes 1.66 and 2.01 lie outside the large-size
+regime.
+
+\paragraph{What the excess does and does not identify.}
+The restricted maximum converges to a functional of the observable joint
+law of size and positive count, so its excess is not an estimate of
+nothing; but it is also not an estimate of how much true prevalence varies
+between residues. Bounded cluster sizes do not identify that dispersion:
+singletons fix only $\E[p]$, and clusters of size $m$ constrain only the
+first $m$ moments of the prevalence law. What is identified, for $m\ge2$
+under binomial sampling within a residue, is
+$\E[a(a-1)]/\{m(m-1)\}=\E[p^2]$, hence $\operatorname{Var}(p\mid m)$.
+Reported by the law of total variance with cluster resampling inside each
+stratum (Supplementary Table S14), the within-size
+component is $0.0191$ $[-0.0080,0.0430]$ for F8 and $0.0092$
+$[-0.0267,0.0396]$ for F9, and the between-size component, which is the
+size--prevalence trend, is $0.0019$ $[0.0006,0.0069]$ and $0.0049$
+$[0.0009,0.0187]$. The trend is the smaller of the two point estimates in
+both genes and the only one whose interval excludes zero; the larger
+within-size component is not distinguishable from zero, being non-positive
+in 9\% and 35\% of resamples. Residue-level heterogeneity beyond the size
+trend is therefore the bigger estimate and the one these data cannot
+establish. Negative stratum estimates indicate counts under-dispersed
+relative to binomial and are not truncated, since truncating them would
+bias the decomposition upward. This estimand presumes binomial sampling
+within a residue, which is a modelling assumption rather than a
+consequence of exchangeability. The sharper mixed-cluster upper bounds are 0.95702 and
 0.92726; the exact maxima remain label-adaptive oracles, not
 predictive ceilings for item-varying scores.
 

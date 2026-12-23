@@ -1,0 +1,240 @@
+"""Verification of the exact occupancy-table law in `exact_distribution`.
+
+Every check here is independent of the code it tests: the small cases are compared against
+exhaustive enumeration of item-level labellings, and the published null means are recomputed
+from the pairwise hypergeometric rather than read from `moment_hist`.
+"""
+from collections import Counter
+from fractions import Fraction
+from itertools import combinations, combinations_with_replacement
+from math import comb
+import unittest
+
+import numpy as np
+
+from exact_distribution import (
+    contrast, cmax_from_contrast, enumerate_tables, exact_polynomial, exact_tail,
+    sampled_tail, singleton_contrast, table_count,
+)
+
+F8_SIZES = [1] * 305 + [2] * 123 + [3] * 55 + [4] * 23 + [5] * 7 + [6] * 2
+F9_SIZES = [1] * 86 + [2] * 44 + [3] * 43 + [4] * 13 + [5] * 5 + [6] * 1
+F8_K, F9_K = 521, 250
+
+
+# ------------------------------------------------------------------ reference implementations
+def brute_polynomial(sizes, K):
+    """Exact law by enumerating every item-level labelling, with no table algebra."""
+    N = sum(sizes)
+    bounds = np.cumsum([0] + list(sizes))
+    weights = Counter()
+    for positives in combinations(range(N), K):
+        chosen = set(positives)
+        counts = [sum(1 for i in range(bounds[r], bounds[r + 1]) if i in chosen)
+                  for r in range(len(sizes))]
+        D = 0
+        for r, s in combinations(range(len(sizes)), 2):
+            D += abs(sizes[s] * counts[r] - sizes[r] * counts[s])
+        weights[D] += 1
+    return dict(weights)
+
+
+def brute_polynomial_size(sizes, size_positives):
+    """The same, restricted to labellings with a fixed positive total in each size stratum."""
+    N = sum(sizes)
+    bounds = np.cumsum([0] + list(sizes))
+    K = sum(size_positives.values())
+    weights = Counter()
+    for positives in combinations(range(N), K):
+        chosen = set(positives)
+        counts = [sum(1 for i in range(bounds[r], bounds[r + 1]) if i in chosen)
+                  for r in range(len(sizes))]
+        per_size = Counter()
+        for m, a in zip(sizes, counts):
+            per_size[m] += a
+        if any(per_size[m] != t for m, t in size_positives.items()):
+            continue
+        D = 0
+        for r, s in combinations(range(len(sizes)), 2):
+            D += abs(sizes[s] * counts[r] - sizes[r] * counts[s])
+        weights[D] += 1
+    return dict(weights)
+
+
+def pair_expectation(u, v, N, K):
+    """E|v A_u - u A_v| for two clusters of sizes u and v under the global margin."""
+    total = Fraction(0)
+    denom = comb(N, K)
+    for x in range(min(u, K) + 1):
+        for z in range(min(v, K - x) + 1):
+            rest = comb(N - u - v, K - x - z)
+            if not rest:
+                continue
+            total += Fraction(abs(v * x - u * z) * comb(u, x) * comb(v, z) * rest, denom)
+    return total
+
+
+def null_mean_from_histogram(sizes, K):
+    """Exact E[C_max], recomputed from the pairwise hypergeometric and size-pair counts."""
+    h = Counter(int(m) for m in sizes)
+    N, T = sum(sizes), K * (sum(sizes) - K)
+    total = Fraction(0)
+    for u, v in combinations_with_replacement(sorted(h), 2):
+        pairs = h[u] * h[v] if u != v else comb(h[u], 2)
+        if not pairs:
+            continue
+        total += pairs * pair_expectation(u, v, N, K)
+    return Fraction(1, 2) + total / (2 * T)
+
+
+# ------------------------------------------------------------------------------- tests
+class ExactDistributionTests(unittest.TestCase):
+
+    def test_worked_polynomials(self):
+        """The handover's worked example, under both margin schemes."""
+        weights, total = exact_polynomial([1, 2, 2], 2, scheme="global")
+        self.assertEqual(total, 10)
+        self.assertEqual(weights, {2: 4, 5: 4, 6: 2})
+
+        weights, total = exact_polynomial(
+            [1, 2, 2], 2, scheme="size", size_positives={1: 0, 2: 2})
+        self.assertEqual(total, 6)
+        self.assertEqual(weights, {2: 4, 6: 2})
+
+    def test_against_exhaustive_global(self):
+        """Table algebra must match item-level enumeration, global margin."""
+        cases = 0
+        for sizes in self._small_designs():
+            N = sum(sizes)
+            for K in range(1, N):
+                if comb(N, K) > 200000:
+                    continue
+                want = brute_polynomial(sizes, K)
+                got, total = exact_polynomial(sizes, K, scheme="global")
+                self.assertEqual(got, want, (sizes, K))
+                self.assertEqual(total, comb(N, K), (sizes, K))
+                cases += 1
+        self.assertGreaterEqual(cases, 190)
+        print(f"    global margin: {cases} designs matched exhaustive enumeration")
+
+    def test_against_exhaustive_size_conditioned(self):
+        """The same, with a positive total fixed inside each size stratum."""
+        cases = 0
+        for sizes in self._small_designs():
+            N = sum(sizes)
+            h = Counter(sizes)
+            caps = {m: m * c for m, c in h.items()}
+            for totals in self._strata_totals(caps):
+                K = sum(totals.values())
+                if K == 0 or K == N or comb(N, K) > 200000:
+                    continue
+                want = brute_polynomial_size(sizes, totals)
+                if not want:
+                    continue
+                got, _ = exact_polynomial(sizes, K, scheme="size", size_positives=totals)
+                self.assertEqual(got, want, (sizes, totals))
+                cases += 1
+        self.assertGreaterEqual(cases, 640)
+        print(f"    size-conditioned margin: {cases} designs matched exhaustive enumeration")
+
+    def test_published_null_means(self):
+        """Theorem 1's means at the two reported histograms, to ten decimal places."""
+        for sizes, K, want in ((F8_SIZES, F8_K, "0.9380862199"),
+                               (F9_SIZES, F9_K, "0.9053867300")):
+            mu = null_mean_from_histogram(sizes, K)
+            self.assertEqual(f"{float(mu):.10f}", want, (len(sizes), K, float(mu)))
+
+    def test_singleton_contribution_is_constant_under_size_margins(self):
+        """S2-S3: the singleton part of D is fixed once each size stratum's total is fixed."""
+        for sizes, totals in (([1, 1, 2, 3], {1: 1, 2: 1, 3: 2}),
+                              ([1, 1, 1, 2, 2, 4], {1: 2, 2: 2, 4: 1}),
+                              ([1, 2, 2, 3, 3], {1: 1, 2: 2, 3: 3})):
+            N, K = sum(sizes), sum(totals.values())
+            seen = {singleton_contrast(t, N, K)
+                    for t, _ in enumerate_tables(sizes, K, "size", totals)}
+            self.assertEqual(len(seen), 1, (sizes, totals, seen))
+
+        # ...and it is not constant under the global margin, or the result would be vacuous.
+        seen = {singleton_contrast(t, 7, 3)
+                for t, _ in enumerate_tables([1, 1, 2, 3], 3, "global")}
+        self.assertGreater(len(seen), 1)
+
+    def test_nonsingleton_test_is_equivalent_under_size_margins(self):
+        """The constant shift means the full and nonsingleton-only tails agree exactly."""
+        sizes, totals = [1, 1, 1, 2, 2, 3], {1: 2, 2: 2, 3: 1}
+        K = sum(totals.values())
+        full = [(contrast(t), w) for t, w in enumerate_tables(sizes, K, "size", totals)]
+        shift = {singleton_contrast(t, sum(sizes), K)
+                 for t, _ in enumerate_tables(sizes, K, "size", totals)}.pop()
+        inner = [(D - shift, w) for D, w in full]
+
+        sub = [m for m in sizes if m > 1]
+        sub_totals = {m: t for m, t in totals.items() if m > 1}
+        sub_K = sum(sub_totals.values())
+        want = Counter()
+        for t, w in enumerate_tables(sub, sub_K, "size", sub_totals):
+            want[contrast(t)] += w
+        got = Counter()
+        for D, w in inner:
+            got[D] += w
+        # The singleton labellings are a constant multiplicity, so the laws agree exactly
+        # as probabilities even though the integer weights differ by that factor.
+        gt, wt = sum(got.values()), sum(want.values())
+        self.assertEqual({d: Fraction(w, gt) for d, w in got.items()},
+                         {d: Fraction(w, wt) for d, w in want.items()})
+        self.assertEqual(gt % wt, 0)
+
+    def test_all_singletons(self):
+        """With every cluster a singleton the statistic is constant and the tail is one."""
+        for R in (3, 5, 8):
+            sizes = [1] * R
+            for K in range(1, R):
+                weights, total = exact_polynomial(sizes, K, scheme="global")
+                self.assertEqual(len(weights), 1, (R, K))
+                D = next(iter(weights))
+                self.assertEqual(D, K * (R - K))
+                self.assertEqual(cmax_from_contrast(D, R, K), 1)
+                self.assertEqual(exact_tail(sizes, K, D, scheme="global"), 1)
+
+    def test_tail_convention_and_sampling(self):
+        """Ties count against rejection, and the sampler tracks the exact tail."""
+        sizes, K = [1, 2, 2, 3], 4
+        weights, total = exact_polynomial(sizes, K, scheme="global")
+        D0 = sorted(weights)[len(weights) // 2]
+        exact = exact_tail(sizes, K, D0, scheme="global")
+        self.assertEqual(exact, Fraction(sum(w for d, w in weights.items() if d >= D0), total))
+        p, mean_D, draws = sampled_tail(sizes, K, D0, draws=20000, seed=11)
+        self.assertLess(abs(p - float(exact)), 0.02, (p, float(exact)))
+
+    def test_enumeration_cap_is_reported_not_silently_approximated(self):
+        self.assertGreater(table_count(F8_SIZES), 1e18)
+        with self.assertRaises(ValueError):
+            exact_polynomial(F8_SIZES, F8_K, scheme="global")
+
+    # ------------------------------------------------------------------ helpers
+    @staticmethod
+    def _small_designs():
+        designs = []
+        for R in (3, 4, 5):
+            for combo in combinations_with_replacement((1, 2, 3, 4), R):
+                if 6 <= sum(combo) <= 13:
+                    designs.append(list(combo))
+        designs += [[1, 1, 2, 4], [2, 2, 3, 3], [3, 3, 3], [1, 2, 3, 4], [2, 3, 4],
+                    [1, 1, 1, 2, 2, 2], [1, 1, 2, 2, 3], [5, 5], [1, 5, 6]]
+        return designs
+
+    @staticmethod
+    def _strata_totals(caps):
+        keys = sorted(caps)
+        def walk(i, acc):
+            if i == len(keys):
+                yield dict(acc)
+                return
+            for t in range(caps[keys[i]] + 1):
+                acc[keys[i]] = t
+                yield from walk(i + 1, acc)
+        yield from walk(0, {})
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

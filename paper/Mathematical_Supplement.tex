@@ -3,8 +3,10 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\thetable}{S\arabic{table}}
-\newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prb}{\mathbb P}
 \title{Mathematical supplement\\[3pt]\large Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism}
@@ -16,7 +18,7 @@ This supplement gives additional finite-sample details and checks for the
 revised methods manuscript. All identities concern mathematical models
 defined below; numerical tests are not proofs. The recovered mapped substitution table was reanalysed; no individual patient data or substitution identities are redistributed.
 
-\section{The restricted maximum and attainment}
+\section{The restricted maximum and attainment}\label{sec:attain}
 Let nonempty clusters have count vectors $(a_r,b_r)$, sizes
 $m_r=a_r+b_r$ and $p_r=a_r/m_r$. Let $N=\sum m_r$,
 $K=\sum a_r$, $T=K(N-K)>0$ and $W=\sum a_rb_r$.
@@ -62,7 +64,7 @@ belong to $[0,1]$. Sorting by $p_r$ and maintaining the remaining
 negative-count sum evaluates the restricted maximum in
 $O(R\log R)$ time and $O(R)$ storage.
 
-\section{Exact finite null moments for any size histogram}
+\section{Exact finite null moments for any size histogram}\label{sec:moments}
 Under global exchangeability, $A_r$ counts positives assigned by a
 uniform subset of size $K$ of $N$ items. For any set $J$ of distinct
 clusters, the joint marginal probability is
@@ -76,7 +78,7 @@ Binomial coefficients are zero outside their integer support.
 The expectation of $D_e=|m_sA_r-m_rA_s|$ for $e=\{r,s\}$
 is $\mu_e=\sum_x p_e(x)D_e(x)$, giving the manuscript's formula.
 
-\begin{theorem}[Exact variance]
+\begin{theorem}[Exact variance]\label{thm:var}
 Let $\mathcal E$ be the set of unordered distinct cluster pairs.
 Under fixed-margin exchangeability,
 \begin{equation}\label{eq:var}
@@ -115,6 +117,8 @@ The program computes exact means by grouping equal size pairs;
 for $u\ne v$ the number of pairs is $H_uH_v$, for $u=v$
 it is $\binom{H_u}{2}$, where $H_u$ counts size-$u$ clusters.
 
+\input{exact_law_sections}
+
 \section{Equal-size asymptotic, with the order of limits}
 For independent Bernoulli labels and fixed size $m$,
 let $A_r\stackrel{iid}{\sim}\operatorname{Bin}(m,p)$.
@@ -150,7 +154,7 @@ and for finite fixed-margin heterogeneous cohorts the hypergeometric
 formula is used. The balanced $p=1/2$ constant cannot be assumed
 for arbitrary prevalence.
 
-\section{Why the Gaussian apparent-score law is exact}
+\section{Why the Gaussian apparent-score law is exact}\label{sec:gauss}
 Let $d=\bar X_1-\bar X_0$ be the difference of two means of
 independent $N_q(0,I)$ training observations at fixed labels.
 For an opposite-class training pair, $Z=X_i-X_j$.
@@ -199,7 +203,7 @@ for fixed $q$. This is why we retain the exact Student-$t$ form.
 No extension to unknown covariance, logistic MLE, penalisation,
 or clustered features follows from this proof.
 
-\section{Distinct validation nulls and uncertainty}
+\section{Distinct validation nulls and uncertainty}\label{sec:validnulls}
 For a fixed score under uniform exchangeable labels, the expectation
 of pooled AUROC is one half: for each unordered pair, either
 orientation has the same probability of assigning opposite labels,
@@ -226,7 +230,7 @@ interval excluding one half supplies nominal evidence for ranking
 under those assumptions. It is not a permutation $p$-value.
 The mapped-score randomisation results appear in the main manuscript. No raw-source remapping is claimed.
 
-\section{Verification protocol}
+\section{Verification protocol}\label{sec:verification}
 The software checks the maximum against all 120 strict orderings
 for 160 randomly generated five-cluster configurations with
 nonzero class counts; random tied orders and the direct absolute
@@ -238,10 +242,30 @@ Independent chi-square quadrature checks the Student-$t$ law.
 The pair decomposition and additive offset invariance are
 checked using a separate direct-pair calculation. Aggregate
 identities and simulation output consistency are also tested.
+The occupancy-table law of Section~\ref{sec:exactlaw} is checked against
+exhaustive enumeration of item-level labellings under both margin schemes:
+760 designs under the global margin and 4{,}166 under exact-size margins
+agreed on the whole polynomial, not merely on its moments, and the two
+worked polynomials for sizes $(1,2,2)$ at $K=2$ reproduce exactly. The
+exact null means of Theorem~1 at both reported histograms were recomputed
+from the pairwise hypergeometric by an independent routine and agree to
+ten decimal places, $0.9380862199$ and $0.9053867300$. Singleton
+cancellation (Theorem~\ref{thm:singleton}) is checked by confirming that
+the singleton contribution takes a single value across all
+exact-size-conditioned tables and more than one value under the global
+margin, and Corollary~\ref{cor:nonsingleton} by matching the full and
+nonsingleton laws as probability distributions, their integer weights
+differing by the expected singleton multiplicity. All-singleton designs
+return a constant statistic, a restricted maximum of one and an
+upper-tail probability of one. The sharp range of
+Proposition~\ref{prop:sharp} was checked against random feasible
+weightings, and Theorem~\ref{thm:gap} against simulation at three
+designs, where the estimated covariance was within two Monte Carlo
+standard errors of zero.
 These finite checks detect implementation errors, not mathematical
 validity beyond the proven assumptions.
 
-\section{Additional finite-sample inequalities and exact moments}
+\section{Additional finite-sample inequalities and exact moments}\label{sec:inequalities}
 The earlier bound follows by allowing every between-cluster pair to
 receive full credit. Ordering by decreasing prevalence maximises each
 unordered pair, so the actual missed credit for that pair is
@@ -417,5 +441,7 @@ $1/2$ by symmetry. The score ICC itself is $\tau$.
 \input{power_table}
 \input{coverage_table}
 \input{cv_table}
+\clearpage
+\input{identification_table}
 \clearpage
 \end{document}

@@ -8,7 +8,7 @@ An anonymised, versioned reproducibility companion for the Statistical Methods i
 The release bundle is a self-contained Git repository (history, branches and tags), not a folder masquerading as a repository. Install Git and Python 3.12. From a directory containing the downloaded bundle:
 
 ```sh
-git clone Clustered_Rank_Benchmarks_v1.6.0.bundle clustered-rank-benchmarks
+git clone Clustered_Rank_Benchmarks_v1.7.0.bundle clustered-rank-benchmarks
 cd clustered-rank-benchmarks
 git checkout main
 git log --oneline --decorate
@@ -55,6 +55,28 @@ The first re-runs public synthetic experiments (fixed seeds; may take several mi
 Version 1.5.1 preserves the expansion from 27 to 52 references, explicitly differentiates within-residue, between-residue, pooled and within-fold AUROC, and records a new descriptive decomposition of grouped held-out four-feature scores. All published synthetic result JSON files were independently regenerated in the release environment and matched the tracked outputs. The previous archive's 17-feature model cannot be independently refitted from the available inputs. The matched data's full upstream extraction, score versioning and development-cohort overlap remain unresolved for the illustrative benchmark. Clinical model development and clinical validation are not objectives or completion criteria of this mathematical study. Mathematical proofs, computational checks and Monte Carlo experiments provide the core evidence.
 
 The source package is anonymous. Author names, title page, cover letter, credentials and row-level data are not in Git. There is no configured remote and the included CI definition has not run on a remote service. The release is intended for private author/reviewer reproducibility; before public release the authors must approve licensing, data access, authorship and journal anonymity arrangements. No new license is asserted for third-party data or score sources.
+
+## Version 1.7.0: the full exact null law
+
+Version 1.7.0 adds the whole finite-sample distribution of the restricted maximum, not only its
+moments. `reviewer_code/exact_distribution.py` implements the occupancy-table law
+`P(z) = sum_n w(n) z^D(n) / sum_n w(n)` with integer weights and integer contrasts, under a global
+label margin and under exact-size margins, with exact upper tails, a documented enumeration limit
+and a sampled-shuffle fallback above it. `reviewer_code/test_exact_distribution.py` checks it
+against exhaustive item-level enumeration on 760 global and 4,166 size-conditioned designs, against
+the two worked polynomials for sizes (1,2,2), and against the published exact null means
+0.9380862199 (F8) and 0.9053867300 (F9), recomputed independently from the pairwise hypergeometric.
+
+The supplement adds the counting proof and the recurrence ordered by `a/m`; singleton cancellation
+under exact-size margins and the resulting equivalence of the nonsingleton test; a population
+estimand with its plug-in identity, the bounded-size non-identification of latent prevalence
+dispersion, and the factorial-moment target that *is* identified for sizes two and above; the joint
+law of the two within-cluster statistics and the sharp range between their weightings; and the
+Gaussian apparent-AUROC variance decomposition with an exactly zero apparent-test covariance under
+the null. Supplementary Table S14 reports the identified dispersion, split by the law of total
+variance into within-size and between-size parts.
+
+Run `python -m reviewer_code verify` for all five test scripts, including the new one.
 
 ## Version 1.6.0: mathematical revision
 The review-driven revision adds the exact finite null SD and size-pair decomposition, sharper mixed-cluster bound, exact conditional rank-test convolution, size-conditioned and nonsingleton tests, Holm sensitivity family, formal alternative-specific power and grid inversion, within-cluster coverage, covariance sensitivity, fold-null diagnosis, refitting sensitivity, and frozen-source score/label join audit. See docs/review_response.md. The mathematical supplement now includes all additional design tables and proofs. In particular, the minimum six-test Holm-adjusted p is 0.0585 and F8's size-conditioned maximum test is 0.12355; earlier nominal findings are qualified accordingly. Clinical model validation is outside scope.

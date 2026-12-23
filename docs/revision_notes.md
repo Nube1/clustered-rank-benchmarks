@@ -25,3 +25,20 @@ The new inferential results qualify the nominal F8/F9 findings.
 The frozen archive's normalized-label and score joins reproduce all
 855/386 rows; original raw CDC extraction and score training independence
 are still unresolved. No clinical validation is a study objective.
+
+## Version 1.7.0
+The full finite-sample distribution of the restricted maximum, under a global
+and an exact-size label margin, together with the proofs and checks listed in
+review_response.md. New files: `reviewer_code/exact_distribution.py`,
+`reviewer_code/test_exact_distribution.py`,
+`reviewer_code/results/identification.json`,
+`paper/exact_law_sections.tex`, `paper/identification_table.tex`.
+
+Two corrections of substance were made during this revision, both against
+earlier drafting rather than against v1.6.0 results. The equivalence of the
+nonsingleton and full tests under exact-size margins holds for the normalised
+laws, not for the integer polynomials, which differ by the singleton
+labelling multiplicity; and the identified prevalence dispersion must be
+reported through the law of total variance, because pooling factorial moments
+across size strata attributes the size-prevalence trend to residue-level
+heterogeneity. No v1.6.0 number changed.
