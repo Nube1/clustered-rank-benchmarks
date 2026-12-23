@@ -204,10 +204,17 @@ def leakage_demo():
             row.append(auc(y,o))
         out.append(row)
     a=np.array(out); return dict(ungrouped=float(a[:,0].mean()),grouped=float(a[:,1].mean()),reps=len(a))
-def dump(name,x):
-    (P/'results'/f'{name}.json').write_text(json.dumps(x,indent=2,allow_nan=False))
-def run():
+def dump(name,x,output):
+    (output/f'{name}.json').write_text(json.dumps(x,indent=2,allow_nan=False))
+def run(output=P/'results'):
+    output=Path(output)
+    output.mkdir(parents=True,exist_ok=True)
     for name,func in [('cohorts',aggregates),('lda',simulate_lda),('coverage',simulate_coverage),('cv',simulate_cv),('leakage',leakage_demo)]:
-        print(name,flush=True); dump(name,func())
+        print(name,flush=True); dump(name,func(),output)
     print('done',flush=True)
-if __name__=='__main__':run()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir',type=Path,default=P/'results')
+    args=parser.parse_args()
+    run(args.output_dir)

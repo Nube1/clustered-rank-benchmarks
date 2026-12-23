@@ -1,45 +1,30 @@
-# Anonymous reproducibility companion
-**Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism**
+# Statistical analysis and reproducibility
 
-## Contents and verification boundaries
-- `results/actual_cohort_audit.json`: actual matched-substitution cohort aggregates; includes sizes, exact null means, 19,999 global and conditional permutations, 4,999 residue bootstrap draws, and fixed-histogram synthetic power analysis.
-- `results/actual_model_audit.json`: new four-feature logistic refit, grouped CV and paired comparisons, 999 whole-pipeline global permutations, 499 cluster bootstrap refits.
-- `results/{lda,coverage,cv,leakage}.json`: synthetic simulation results, not clinical data.
-- `results/cohorts.json` and `inputs/`: archived aggregate benchmark results and historical synthetic profiles; included for regression checks, not the primary new cohort analysis. The archival 17-feature fit is not the independently refitted four-feature model.
-- `analysis.py` and `test_analysis.py`: simulation generation, exact statistical calculations and independent checks.
-- `mapped_audit.py` and `mapped_model.py`: executable cohort analyses requiring an authorised copy of the previously matched substitution table. No substitution-level data are included.
-- `build_smmr.py`: reconstructs the paper's monochrome vector figures, tables and numerical macros from aggregate JSON.
+Run from the repository root. See the main README for installation and PDF compilation.
 
-## Run
-Requires Python 3 and the pinned packages in requirements.txt. From this directory:
 ```sh
-python -m pip install -r requirements.txt
-python test_analysis.py
-python test_mapped_outputs.py
-# Re-run synthetic experiments (can take considerable time)
-python analysis.py
-# With authorised source table only:
-python mapped_audit.py /path/to/matched_benchmark_variants.csv results/actual_cohort_audit.json
-python mapped_model.py /path/to/matched_benchmark_variants.csv results/actual_model_audit.json
-# Regenerate paper tables, macros and figures; sibling paper/ folder required:
-python build_smmr.py
-```
-The output includes only aggregate results. Never put the matched source table in the review archive. The original CDC workbook extraction, full structural feature matrix, score-version matching and original development-cohort overlap have not been independently reconstructed. The archived 17-feature nested model cannot be independently refitted with the available input.
-
-## Data source
-CDC CHAMP/CHBMP public-use source: https://www.cdc.gov/hemophilia/mutation-project/
-The actual source is a previously matched substitution table in the archived benchmark package, not the raw CDC source files. It has SHA-256:
-`5733affd44dce789cbc365caa84bf2ddf8d217efdb88419b3960620dd8c56fc2`.
-Required input columns: `dataset`, `gene`, `mutation`, `pos`, `label`, `mild_flag`, `AlphaMissense`, `REVEL`, `BLOSUM_damage`, `pLDDT`. Severe=1; moderate=0. Restrict to CDC rows, exclude mild rows, require four complete mapped scores. Unique substitutions, class counts, residue mapping, restricted maximum and fixed AUROC are cross-checked against archived aggregates. Use only in accordance with source data restrictions. No patient-level data or identifiable records were used. Resampling is at the residue level, not patient level.
-
-## Compile
-Use a standard LaTeX distribution (pdfLaTeX with amsmath, amssymb, amsthm, graphicx, booktabs, microtype, natbib, hyperref and geometry). In sibling paper/:
-```sh
-pdflatex maths_methods.tex
-pdflatex maths_methods.tex
-pdflatex Mathematical_Supplement.tex
-pdflatex Mathematical_Supplement.tex
+python -m reviewer_code verify
+python -m reviewer_code simulate --compare
+python -m reviewer_code mapped "/path/to/matched_benchmark_variants.csv" --compare
+python -m reviewer_code render --check-tables --pdf
 ```
 
-## Interpretation
-Global and within-residue permutation tests target different exchangeability hypotheses. The refitting bootstrap is a sensitivity analysis, not proof of calibrated confidence intervals for cross-validation. Synthetic simulations do not validate clinical performance. Mathematical proofs and assumptions are in the supplement.
+## Analysis inventory
+- `analysis.py`: simulation generation, finite-sample statistics, bootstrap coverage and cross-validation experiments.
+- `mapped_audit.py`: actual matched-substitution cohort aggregates, exact null means, 19,999 global and conditional permutations, 4,999 residue bootstrap draws and fixed-histogram synthetic power analysis.
+- `mapped_model.py`: four-feature fixed-penalty logistic refit, grouped CV, paired comparisons, 999 whole-pipeline global permutations, 499 cluster bootstrap refits.
+- `decomposition.py`: fixed and fitted point estimates decomposed into pooled, residue-equal and pair-weighted within-residue, and between-residue AUROC. Fitted grouped scores are out-of-fold; the within-residue pairs share a held-out fold. Between-fold comparisons are descriptive.
+- `source_contract.py`: exact SHA-256 source check and structural/cohort validation.
+- `build_smmr.py`: generates monochrome vector figures, LaTeX tables and macros from JSON.
+- `compare_results.py`: numerical regression comparison (exact integers, float tolerance 1e-7 relative / 1e-9 absolute).
+- `test_*.py`: deterministic estimator, cohort aggregate and republication safeguards.
+- `results/cohorts.json` and `inputs/`: archival aggregate benchmark/history and synthetic profiles used for regression checks, not the primary new cohort analysis.
+
+## Data source restrictions
+CDC CHAMP/CHBMP source: https://www.cdc.gov/hemophilia/mutation-project/
+
+The mapped source is an archived, previously matched substitution table, not the original CDC workbooks. Its SHA-256 is `5733affd44dce789cbc365caa84bf2ddf8d217efdb88419b3960620dd8c56fc2`. Required columns: dataset, gene, mutation, pos, label, mild_flag, AlphaMissense, REVEL, BLOSUM_damage, pLDDT. Severe=1, moderate=0; restrict to CDC rows, exclude mild, require all four scores. F8: 855 substitutions, 521 severe, 515 residues; F9: 386 substitutions, 250 severe, 192 residues. No row-level source file is redistributed.
+
+Do not substitute arbitrary data while claiming exact reproduction. The original CDC extraction, full structural feature matrix, score-version matching and predictor development-cohort overlap have not been independently reconstructed. The archived 17-feature fit is not the four-feature model. No patient-level records were used; clustering is by residue.
+
+All new JSON outputs default to ignored `build/` subfolders. Global and within-residue permutations test different hypotheses of exchangeability. Refitting bootstrap intervals are sensitivity analyses, not a guarantee of calibrated cross-validation inference. Synthetic results do not establish clinical validity. Proofs and assumptions are in the manuscript and supplement.

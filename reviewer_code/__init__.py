@@ -1,0 +1,2 @@
+"""Anonymous clustered-rank reproducibility companion."""
+__version__ = "1.5.0"

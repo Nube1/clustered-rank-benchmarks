@@ -1,0 +1,27 @@
+# Local Python and generated build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+# Author-only, credentials, and restricted row-level data
+private/
+data/raw/
+data/private/
+matched_benchmark_variants.csv
+*variant_annotation_private*
+*statistical_row_trace*
+.env
+.env.*
+*.key
+*.pem
+.DS_Store

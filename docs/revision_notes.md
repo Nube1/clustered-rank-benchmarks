@@ -1,0 +1,19 @@
+# Revision record — v1.5.0
+
+## Changes
+- Expanded 27 references to 52, adding 25 works with verified metadata and relevance documented in new_reference_audit.csv. Added in-text links, not an uncited bibliography. Removed an unverified DOI from the ISTH severity-definition entry (retained verified PMID).
+- Added literature on clustered ROC, paired versus clustered inference, permutation exchangeability, simulation design, generalisation under grouping, selection optimism, prediction calibration and reporting, haemophilia laboratory context, variant interpretation, circularity and selective reporting.
+- Added aggregate fitted-score decompositions independently computed from the archived source. The held-out four-feature within-residue pair-weighted AUROC is 0.520 (F8) and 0.581 (F9). The point estimates do not claim an improvement over AlphaMissense or a new significance test; no exact historical 17-feature refit is claimed.
+- Built a versioned Git-native companion with a real history, tag, portable CLI, dependency pins, GitHub Actions workflow, tests, deterministic regeneration and exclusion of sensitive/raw files.
+
+## Verified locally
+- Existing mathematical and cohort aggregate checks and eight added repository tests.
+- Full public synthetic simulation rerun: cohorts.json, lda.json, coverage.json, cv.json and leakage.json reproduce the committed aggregate numbers within the numeric comparison contract.
+- Mapped source SHA and exact cohort margins verified; fresh fitted descriptive decomposition run on that source. The earlier full permutation/refit audit results are retained, not presented as a new independent full refit run.
+- Numerical LaTeX tables regenerated and checked, references cited, main paper and supplementary proofs compiled. Direct package versions pinned in requirements-lock.txt; environment-observed.txt records observed transitive versions (not a cross-platform resolved lock).
+- Remote GitHub Actions is configured but has not executed. No remote has been configured and no public release has been made.
+
+## Outstanding before journal submission
+- Author approval and declaration confirmations remain editor-only.
+- Original CDC extraction, version and score-provenance audit; training-set overlap, access/licensing confirmation for matched rows and an independent external clinical cohort. The 17-feature matrix and its exact nested-fit provenance are unavailable.
+- Decomposition and finite-sample structural ceilings do not alone establish clinically valid predictions. No patient-level inference or clinical validation is claimed.
