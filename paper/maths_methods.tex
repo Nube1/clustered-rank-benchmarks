@@ -127,7 +127,17 @@ Equality is attainable if and only if at most one cluster is mixed.
 \end{proposition}
 
 The bound is useful as a quick check; it ignores discordant label
-cross-products between mixed clusters. A refinement is given below.
+cross-products between mixed clusters. Since
+$|m_sa_r-m_ra_s|=|a_rb_s-a_sb_r|$ while the pair supplies $a_rb_s+a_sb_r$
+between-cluster comparisons, the deficit from the bound is exactly
+$\sum_{r<s}\min(a_rb_s,a_sb_r)/T$, and equality requires that minimum to vanish
+for every pair. Both cross-products are positive precisely when both clusters
+are mixed, which gives the stated condition. The condition is not weakened when
+two mixed clusters share a proportion: $p_r=p_s$ makes $|m_sa_r-m_ra_s|=0$, so
+the \emph{orientation} of that pair is immaterial, but the pair then forfeits
+its whole contribution rather than none of it. Two clusters with
+$(a_r,b_r)=(1,1)$ each give $C_{\max}=1/2$ against a bound of $3/4$. A
+refinement is given below.
 
 \begin{proposition}[Exact attainable cluster maximum]\label{prop:max}
 Write $p_r=a_r/m_r$. Order clusters by nonincreasing $p_r$ (equivalently
@@ -378,7 +388,11 @@ Theorem~\ref{thm:lda} extends by whitening to any common,
 known positive-definite covariance $\Sigma$ and common Gaussian
 mean under the null, when the score is
 $(\bar X_1-\bar X_0)^\top\Sigma^{-1}X_i$.
-It is for this mean-difference rule with \emph{known} covariance. Estimating covariance, training a logistic
+It is for this mean-difference rule with \emph{known} covariance, and that
+scope is unchanged by the variance result above: the expectation and the
+variance are both exact for this stylised rule and for no other. Each is a
+reference point against which a real learner's apparent value can be read, not
+a law obeyed by that learner. Estimating covariance, training a logistic
 classifier, regularising, tuning, or using clustered covariates changes
 the problem. Equation~\eqref{eq:approx} is a heuristic scale, not a
 significance threshold, and is not applicable to fixed scores or to
@@ -435,7 +449,15 @@ are excluded. The unit is a collapsed substitution, not a patient;
 the protein residue is the cluster. The previously matched substitution
 table from the benchmark archive was recovered and reanalysed, retaining
 CDC entries, excluding mild entries and requiring four complete mapped
-scores. The four columns are AlphaMissense, REVEL, a BLOSUM-derived
+scores. By recovered we mean read back from the authors' own frozen archive of
+the earlier analysis, hash-verified against it, rather than re-extracted from
+the CDC workbooks, which the archive does not contain; the raw extraction and
+score-version matching were therefore not repeated. Table~\ref{tab:cluster}
+gives the resulting dimensions in full --- class counts, residue counts and the
+complete size histogram --- and those aggregates, which are committed with the
+code, are sufficient to reproduce every quantity reported here. The
+variant-level table itself is not redistributed, because it carries a severity
+label for each record under the source data-use restrictions. The four columns are AlphaMissense, REVEL, a BLOSUM-derived
 damage score and reference-residue pLDDT.\cite{alphamissense,revel,blosum,alphafold}
 We checked the mapping of substitution position to the recorded residue,
 unique substitutions, class counts and original pooled/between pair

@@ -59,3 +59,16 @@ The critique's proposed counterexample to the simple bound's attainment
 characterisation does not hold, and the statement stands with its reasoning now
 explicit. Its findings about truncation describe a partial copy of the document,
 not the delivered one. No earlier numerical result changed.
+
+## Version 1.8.1
+Three clarifications to the methodology manuscript, prompted by a second pass of
+the supplement critique: the deficit formula behind Proposition 2's equality
+condition, with the equal-proportion case spelled out; what "recovered" means for
+the matched substitution table, with a pointer to Table 1 for the dimensions; and
+an explicit statement that Theorem 2's expectation and its variance are exact for
+the known-covariance mean-difference rule and for no other.
+
+Of the seven gaps listed, four described a copy of the methodology PDF truncated
+at page 8 rather than the supplement, one was incorrect (Proposition 2's equality
+condition holds; verified on 53,991 configurations), one was a scope statement
+rather than a gap, and one was addressed as above. No mathematical result changed.

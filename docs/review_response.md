@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.8.0
+# Revision response and evidence register — v1.8.1
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.8.0 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.8.1 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -138,3 +138,46 @@ statement that conditions on realised margins and averages over them, with the a
 exactness is confined to designs smaller than those the test is applied to.
 
 Six new tests cover these claims, bringing `test_exact_distribution.py` to 15.
+
+## 7. Version 1.8.1: a second pass of the same critique
+
+A further list of seven unresolved gaps was supplied. It was checked against the delivered files
+before any change was made.
+
+**Four of the seven describe a different document.** The list reports the file as truncated
+"mid-sentence at the end of Section 6 (...the bigger estimate and the one)". That sentence is on
+**page 8 of 19 of the methodology PDF**, not in the supplement at all; the phrase does not occur
+in the supplement. The sections reported missing — validation optimism, the grouped refit,
+bootstrap coverage — are Sections 7 to 10 of that same methodology PDF, on pages 9 onward. The
+supplement is 23 pages and contains "Distinct validation nulls", "Verification protocol", "Fold
+partitions" and "Additional simulation and reporting tables", together with **Tables S1 to S14**,
+all fourteen. Items 1, 2, 5 and 7 therefore do not apply: the bivariate exponent was corrected in
+v1.8.0 and "validation optimism" is connected to the gap variance in the supplement, in text the
+truncated copy did not reach.
+
+**Item 3 is incorrect and the proposition stands.** The claim is that Proposition 2's equality
+condition fails for two mixed clusters with equal proportions, because `D_rs = 0` there. The
+inference does not follow. Writing the pair contrast as `|m_s a_r - m_r a_s| = |a_r b_s - a_s b_r|`
+while the same pair supplies `a_r b_s + a_s b_r` between-cluster comparisons, the deficit from the
+bound is exactly `sum_{r<s} min(a_r b_s, a_s b_r) / T`. Equality requires that minimum to vanish
+for every pair, and both cross-products are positive precisely when both clusters are mixed.
+Equal proportions make the pair's *orientation* immaterial, not its forfeited credit zero: such a
+pair forfeits its entire contribution rather than none of it. Two clusters with counts `(1,1)`
+each give `C_max = 1/2` against a bound of `3/4`. An exhaustive sweep of **53,991** configurations
+with two to four clusters found **no** case attaining the bound with more than one mixed cluster
+and no disagreement with the stated condition. The manuscript now carries the deficit formula and
+the equal-proportion case explicitly, so the point need not be raised a third time.
+
+**Item 6 is a scope statement, not a gap.** The exact expectation is for the known-covariance
+mean-difference rule, deliberately. v1.8.0 added the matching variance, in closed form, for the
+same rule. The manuscript now says plainly that expectation and variance are both exact for that
+stylised rule and for no other, and that each is a reference point rather than a law obeyed by a
+real learner.
+
+**Item 4 was partly fair and is addressed.** The manuscript now states what "recovered" means —
+read back from the authors' frozen archive and hash-verified, not re-extracted from the CDC
+workbooks, which the archive does not contain — points to Table 1 for the full dimensions, and
+says that the committed aggregates suffice to reproduce every reported quantity while the
+variant-level table is withheld because each record carries a severity label.
+
+No mathematical result changed in v1.8.1.
