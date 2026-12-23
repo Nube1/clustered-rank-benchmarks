@@ -3,9 +3,16 @@ import json, numpy as np
 from pathlib import Path
 import matplotlib.pyplot as plt
 from math import comb
-R=Path(__file__).resolve().parent/'results'; O=R.parent.parent/'paper'
+import argparse
+BASE=Path(__file__).resolve().parent
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--results-dir',type=Path,default=BASE/'results')
+parser.add_argument('--output-dir',type=Path,default=BASE.parent/'paper')
+args=parser.parse_args()
+R=args.results_dir.resolve(); O=args.output_dir.resolve()
+O.mkdir(parents=True,exist_ok=True)
 def load(n):return json.loads((R/(n+'.json')).read_text())
-a=load('actual_cohort_audit'); f=load('actual_model_audit'); lda=load('lda'); cov=load('coverage'); cv=load('cv'); leak=load('leakage')
+a=load('actual_cohort_audit'); f=load('actual_model_audit'); decomp=load('fitted_decomposition')['cohorts']; lda=load('lda'); cov=load('coverage'); cv=load('cv'); leak=load('leakage')
 g=[a[k] for k in ('F8','F9')]; fits=[f[k] for k in ('F8','F9')]
 fmt=lambda x,d=3:f'{x:.{d}f}'
 ci=lambda x,d=3: '['+', '.join(fmt(z,d) for z in x)+']'
@@ -16,7 +23,7 @@ def table(n,cap,lab,cols,headers,rows):
 def row(lbl,fn):return [lbl,*[fn(x) for x in g]]
 def single(x):
     S=x['sizes']['1'];N=x['N'];return (comb(S,2)+S*(N-S))/(N*(N-1))
-rows=[row('Severe / moderate',lambda x:f"{x['K']} / {x['N']-x['K']}"),row('Residues / mixed residues',lambda x:f"{x['R']} / {x['mixed']}"),row('Cluster sizes 1--6 (counts)',lambda x:', '.join(str(x['sizes'][str(i)]) for i in range(1,7))),row('Opposite-class pairs $T$',lambda x:x['K']*(x['N']-x['K'])),row('Within-residue pairs $W$',lambda x:x['W']),row(r'$100W/T$ (\%)',lambda x:fmt(100*x['W']/(x['K']*(x['N']-x['K'])),3)),row('Simple bound',lambda x:fmt(1-x['W']/(2*x['K']*(x['N']-x['K'])),5)),row(r'Restricted maximum $C_{\max}$',lambda x:fmt(x['ceiling']['observed'],5)),row('Exact null mean',lambda x:fmt(x['exact_null_mean'],5)),row('Monte Carlo null mean',lambda x:fmt(x['ceiling']['mean'],5)),row('Null SD (Monte Carlo)',lambda x:fmt(x['ceiling']['sd'],5)),row(r'Central 95\% null interval',lambda x:ci(x['ceiling']['interval'],4)),row('Excess over exact null mean',lambda x:fmt(x['ceiling']['observed']-x['exact_null_mean'],5)),row('Singleton contribution to null excess',lambda x:fmt(single(x),5)),row('Exceedances / 19,999',lambda x:x['ceiling']['hits']),row('Monte Carlo $p$',lambda x:fmt(x['ceiling']['p'],5)),row(r'95\% MC tail-probability interval',lambda x:ci(x['ceiling']['mc_ci'],4))]
+rows=[row('Severe / moderate',lambda x:f"{x['K']} / {x['N']-x['K']}"),row('Residues / mixed residues',lambda x:f"{x['R']} / {x['mixed']}"),row('Cluster sizes 1--6 (counts)',lambda x:', '.join(str(x['sizes'][str(i)]) for i in range(1,7))),row('Opposite-class pairs $T$',lambda x:x['K']*(x['N']-x['K'])),row('Within-residue pairs $W$',lambda x:x['W']),row(r'$100W/T$ (\%)',lambda x:fmt(100*x['W']/(x['K']*(x['N']-x['K'])),3)),row('Label-adaptive bound',lambda x:fmt(1-x['W']/(2*x['K']*(x['N']-x['K'])),5)),row(r'Label-adaptive maximum $C_{\max}$',lambda x:fmt(x['ceiling']['observed'],5)),row('Exact null mean',lambda x:fmt(x['exact_null_mean'],5)),row('Monte Carlo null mean',lambda x:fmt(x['ceiling']['mean'],5)),row('Null SD (Monte Carlo)',lambda x:fmt(x['ceiling']['sd'],5)),row(r'Central 95\% null interval',lambda x:ci(x['ceiling']['interval'],4)),row('Excess over exact null mean',lambda x:fmt(x['ceiling']['observed']-x['exact_null_mean'],5)),row('Singleton contribution to null excess',lambda x:fmt(single(x),5)),row('Exceedances / 19,999',lambda x:x['ceiling']['hits']),row('Monte Carlo $p$',lambda x:fmt(x['ceiling']['p'],5)),row(r'95\% MC tail-probability interval',lambda x:ci(x['ceiling']['mc_ci'],4))]
 table('cohort_table','Restricted cluster-level statistics from mapped substitutions. The exact null mean is evaluated at the actual histogram; permutation intervals describe null variability.','tab:cluster','lrr',['Quantity','F8','F9'],rows)
 rows=[]
 for label,k,pk in [('Pooled','pooled','score_global'),('Within: equal residue','within_equal','score_within_equal'),('Within: pair weighted','within_pair','score_within_pair'),('Between residues','between',None)]:
@@ -41,6 +48,12 @@ m={'Nlda':fmt(n['exact'],4),'Nproxy':fmt(n['approx'],4),
    'LdaErr':fmt(max(abs(x['lda']-x['exact']) for x in lda),4),
    'BootTrue':fmt(cov[0]['true'],4),'LeakDemo':fmt(leak['ungrouped'],3),
    'GroupDemo':fmt(leak['grouped'],3)}
+for gene,prefix in [('F8','F'),('F9','N')]:
+    z=decomp[gene]['grouped_four_feature']
+    m.update({prefix+'FitWithinPair':fmt(z['within_pair'],4),
+              prefix+'FitWithinEqual':fmt(z['within_equal'],4),
+              prefix+'FitBetween':fmt(z['between'],4),
+              prefix+'FitMixed':str(z['mixed_residues'])})
 (O/'numbers.tex').write_text('% Generated simulation summaries\n'+''.join('\\newcommand{\\'+k+'}{'+v+'}\n' for k,v in m.items()))
 plt.rcParams.update({'font.size':9,'axes.labelsize':9,'legend.fontsize':8,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42,'savefig.bbox':'tight'})
 colors=['#111111','#666666','#999999','#333333']

@@ -7,6 +7,7 @@ from collections import Counter
 import numpy as np,pandas as pd
 from scipy.stats import rankdata
 from analysis import ceiling,auc,exact_null,mc_interval,draw_power,SEED
+from source_contract import read_archive, digest
 def summarize(x,obs):
     x=np.asarray(x);b=int(np.count_nonzero(x>=obs-1e-12)); B=len(x)
     return dict(observed=float(obs),mean=float(x.mean()),sd=float(x.std(ddof=1)),interval=np.quantile(x,[.025,.975]).tolist(),B=B,hits=b,p=(1+b)/(1+B),mc_ci=mc_interval(b,B))
@@ -63,9 +64,8 @@ def run(d,gene,B,bootB):
                 bootstrap=boot,power=draw_power(sizes,K,SEED+800+int(gene[1:])))
 def main():
     a=argparse.ArgumentParser();a.add_argument('mapped_csv');a.add_argument('output');a.add_argument('--permutations',type=int,default=19999);a.add_argument('--bootstrap',type=int,default=4999);args=a.parse_args()
-    path=Path(args.mapped_csv);d=pd.read_csv(path)
-    d=d[(d.dataset=='CDC')&~d.mild_flag.eq(True)].dropna(subset=['AlphaMissense','REVEL','pLDDT','BLOSUM_damage']).copy()
-    out=dict(source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),source='archived v1.0.0 matched substitution table')
+    path=Path(args.mapped_csv);d=read_archive(path)
+    out=dict(source_sha256=digest(path),source='archived v1.0.0 matched substitution table')
     archived=json.loads((Path(__file__).parent/'inputs/maths_numbers.json').read_text())
     for gene in ['F8','F9']:
         print('Running',gene,flush=True)
@@ -75,5 +75,5 @@ def main():
         assert abs(r['point']['between']-c['between'])<1e-12
         assert abs(r['ceiling']['observed']-c['exactmax'])<1e-12
         out[gene]=r
-    Path(args.output).write_text(json.dumps(out,indent=2))
+    Path(args.output).write_text(json.dumps(out,indent=2,allow_nan=False))
 if __name__=='__main__':main()

@@ -32,11 +32,14 @@ Clustered rank benchmarks can conflate label-dependent maxima, fixed-score discr
 \section{Introduction}
 Rank-based evaluations are used for variants within residues, cells within donors
 and lesions within patients. The pooled area under the receiver operating
-characteristic curve (AUROC) is a normalised Mann--Whitney statistic.\cite{mannwhitney,bamber,hanley} Cluster-dependent sampling motivates clustered
-inference,\cite{obuchowski,beam,rosner,fieldwelsh} while grouped validation is needed when
+characteristic curve (AUROC) is a normalised Mann--Whitney statistic.\cite{mannwhitney,bamber,hanley,pepe} Cluster-dependent sampling motivates clustered
+inference,\cite{obuchowski,beam,rosner,fieldwelsh,to2022} while grouped validation is needed when
 deployment concerns new groups.\cite{roberts,kaufman} Neither practice, on its
 own, establishes useful prediction. The AUROC itself measures ranking rather
-than calibration or utility.\cite{hand}
+than calibration or utility.\cite{hand,steyerberg2010,vancalster}
+Paired ROC methods account for evaluation of multiple scores on
+the same observations, but pairing is not itself a solution to
+dependence among observations in the same cluster.\cite{delong,obuchowski}
 
 We separate four questions: (i) what can a score restricted to the observed
 clusters attain if fit to the labels; (ii) how much does that label-dependent
@@ -51,7 +54,7 @@ nevertheless not established.
 
 The optimal posterior-probability ordering and the absolute-difference
 representation of maximal AUROC are established results in bipartite
-ranking.\cite{clemencon08,clemencon09} The cluster-restricted maximum
+ranking.\cite{clemencon08,clemencon09,menon} The cluster-restricted maximum
 below is their empirical, tie-aware specialization with an explicit
 count representation. The contribution here is to unite this identity
 with a fixed-margin heterogeneous-size reference, its singleton
@@ -83,7 +86,9 @@ For $r\in M$, define $A_r(s)=w_r^{-1}\sum_{i:y_i=1,r(i)=r}
 \theta_W^*(s)=\frac1W\sum_{r\in M} w_rA_r(s).
 \end{equation}
 The first weights mixed clusters equally; the second weights their pairs equally.
-Both are undefined when $W=0$. Pure clusters are excluded from these
+As in marginal analyses with informative cluster size, changing
+the sampling weights changes the target rather than merely the
+uncertainty calculation.\cite{williamson} Both are undefined when $W=0$. Pure clusters are excluded from these
 within-cluster targets, not treated as failures. The between-cluster statistic
 $\theta_B(s)$ divides the sum of $h$ over opposite-class pairs in distinct
 clusters by $T-W$, and is undefined if $T=W$.
@@ -148,7 +153,9 @@ items with the entire cluster-size vector held fixed. This is an exchangeability
 hypothesis, not a generic consequence of zero correlation or of no
 causal cluster effect. If ascertainment, dependence or stratification
 invalidates item exchangeability, a restricted randomisation or a
-prespecified generative null is needed. Under $H_C$ the counts have
+prespecified generative null is needed. Block-permutation methods
+provide precedent for preserving justified dependence structures,
+but blocks must reflect the actual randomisation or sampling mechanism.\cite{winkler} Under $H_C$ the counts have
 a multivariate hypergeometric distribution,
 \[
 \Prb(A_1=x_1,\ldots,A_R=x_R)
@@ -201,7 +208,7 @@ Theorem~\ref{thm:hetero}, not the equal-size asymptote.
 Compute $C_{\max}$ on each of $B$ uniform permutations of all item
 labels, keeping cluster sizes and $K$ fixed. The one-sided Monte Carlo
 $p$-value is $(1+b)/(B+1)$ where $b$ counts permuted maxima at least
-as large as observed.\cite{phipson} Ties count against rejection.
+as large as observed.\cite{phipson,hemerik} Ties count against rejection.
 The central 95\% permutation interval describes null variability,
 not a confidence interval for the excess $C_{\max}-\mu_C$.
 Monte Carlo binomial intervals for the tail probability quantify
@@ -253,7 +260,13 @@ does not establish absence of signal. An appropriate null for a fitted
 pipeline repeats all fitting and model selection under an admissible
 randomisation. An independent test population supports a direct
 estimate of generalisation.
-
+For the 13 Gaussian-null designs, each replicate has fixed class
+counts and independent standard-normal features. Across 100
+replicates per design we compare the mean-difference rule with
+standardised logistic regression (L-BFGS, $C=10^6$, maximum
+3,000 iterations); both apparent AUROCs are measured on their own
+training observations. The near-unpenalised logistic fit is an empirical
+comparison rather than an instance of Theorem~\ref{thm:lda}.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=.64\textwidth]{Figure2_LDA.pdf}
@@ -277,6 +290,13 @@ The CDC CHAMP/CHBMP mutation projects \cite{payne,li,cdc} record
 historically classified haemophilia-associated substitutions in F8 and F9,
 encoding coagulation factors VIII and IX. Standard severity categories
 are based on residual factor activity.\cite{isth,wfh}
+The EAHAD databases provide additional genotype--phenotype resources;
+a published comparison with the PedNet population-based registry
+demonstrates that selective reporting can alter the distribution of
+recorded variants.\cite{mcvey,labarque}
+Assay-dependent factor VIII activity in some nonsevere haemophilia A
+cases is another reason not to regard historical categories as
+error-free.\cite{bowyer}
 The primary contrast uses single-category severe versus moderate
 missense substitutions; mild and ambiguous or conflicting categories
 are excluded. The unit is a collapsed substitution, not a patient;
@@ -290,7 +310,13 @@ unique substitutions, class counts and original pooled/between pair
 totals. We did not reconstruct the raw CDC extraction, score-version
 matching, or ascertainment process from source workbooks. AlphaMissense
 is evaluated as a fixed substitution-varying score, not trained here
-on severity. Original development-data overlap is unknown.
+on severity. Original development-data overlap is unknown. Variant-level and
+gene-level circularity have been documented as challenges in assessing
+missense predictors.\cite{grimm} ACMG/AMP and more recent ClinGen
+calibration studies concern evidence for pathogenicity, including
+calibration of AlphaMissense; severity ranking among already associated
+variants has a different endpoint and cannot inherit those
+calibrations.\cite{richards,pejaver,bergquist}
 Historical severity is not a prospective outcome or a clinical decision rule.
 \input{cohort_table}
 
@@ -302,7 +328,10 @@ The 19,999 global label permutations confirm the high null means and
 yield nominal one-sided $p$-values 0.00975 and 0.25275.
 F8 rejects the specified global exchangeability hypothesis at 5\%;
 F9 does not. Neither finding demonstrates a causal cluster effect or
-the absence of signal. The exact singleton contribution accounts for
+the absence of signal. More heterogeneous residue proportions can
+arise from biological constraint, variant availability, selective
+deposition or structured measurement error; the global shuffle
+cannot distinguish these mechanisms. The exact singleton contribution accounts for
 approximately 66.9\% and 48.9\% of these null excesses over one half.
 The simple bounds and restricted maxima are not ceilings on an
 item-varying score.
@@ -315,6 +344,12 @@ latent values are designated positive. This fixes prevalence and recovers
 exchangeability at $\rho=0$. For each gene, 4,000 null simulations
 form the reference distribution and 600 independent datasets per
 $\rho$ provide rejection rates at add-one $p\le .05$.
+A common 4,000-draw reference is reused within each gene across
+correlation levels, with independent datasets for estimating sensitivity.
+The largest binomial Monte Carlo standard error at 600 replicates
+is approximately 0.020. Simulation aims, generating mechanisms,
+estimands, methods and performance summaries are documented in
+accordance with the ADEMP design principles.\cite{morris}
 Table~\ref{tab:power} and Figure~\ref{fig:cluster} report sensitivity
 to this artificial latent correlation, not the empirical binary-label
 ICC, biological effect, or actual study power. Null rejection rates
@@ -349,7 +384,12 @@ The tests address different nulls; results are exploratory,
 not multiplicity-adjusted. In both cohorts $W/T$ is small and pooled
 and between-residue estimates differ by less than 0.001. The identity
 at 0.5 for a residue-constant score is structural, not a negative
-control with evidential power.
+control with evidential power. For the incremental ranking question
+within a residue, any residue-constant baseline has AUROC one half
+by Proposition~\ref{prop:degen}. Conditional permutation evaluates
+whether the fixed substitution-varying score ranks beyond that
+baseline among mixed residues. This is not a test of incremental
+clinical utility over a fitted multivariable model.
 \input{score_table}
 
 \paragraph{Fitted model discrimination.}
@@ -358,6 +398,8 @@ the mapped scores specified above. Standardisation is learned inside
 each training fold and a fixed $C=1$ L2 penalty is used throughout
 (the full-data apparent and grouped 10-fold procedures use the same
 learning rule; training sizes differ). No tuning or selection occurs.
+The solver is L-BFGS (maximum 1,000 iterations); features are
+standardised within training folds.
 We report pooled out-of-fold (OOF) AUROC, same-rule pair-weighted
 within-fold AUROC, and paired differences against AlphaMissense
 evaluated on matching pair populations. For full-pipeline permutation
@@ -371,7 +413,15 @@ because the resampled training sets have fewer unique residues.
 The pooled OOF estimates are 0.566 (F8) and 0.589 (F9), compared
 with fixed values 0.594 and 0.621. Same-fold comparisons are less
 negative and both paired within-fold sensitivity intervals contain
-zero. The apparent--OOF gap is 0.0232 and 0.0395. The OOF
+zero. The apparent--OOF gap is 0.0232 and 0.0395.
+A separate decomposition of the same grouped OOF predictions
+finds pair-weighted within-residue AUROCs of \FFitWithinPair{} and \NFitWithinPair{}
+(F8 and F9) and equal-residue values of \FFitWithinEqual{} and \NFitWithinEqual{}.
+Predictions vary in all \FFitMixed{} and \NFitMixed{} mixed residues, respectively;
+the between-residue AUROCs are \FFitBetween{} and \NFitBetween{}.
+These results are descriptive, not new inference; within-residue
+comparisons differ from the within-fold comparisons above, which
+include between-residue pairs within a fold. The OOF
 permutation reference is not centred exactly at one half; its
 means are 0.481 and 0.475. We do not infer superiority or formal
 inferiority from the approximate refitting intervals.
@@ -435,8 +485,11 @@ We distinguish apparent performance, grouped and ungrouped validation,
 and independent test performance. Apparent minus grouped CV is an
 operational gap; ungrouped minus grouped CV is a split-dependent
 contrast, not automatically a causal measure of leakage. Each CV
-target depends on the sample, training fraction and validation scheme.\cite{efron,steyerberg,roberts,varma} Hyperparameter tuning and all
-learned preprocessing belong inside training folds.
+target depends on the sample, training fraction and validation scheme.\cite{efron,steyerberg,roberts,varma,bates} Hyperparameter tuning and all
+learned preprocessing belong inside training folds.\cite{cawley}
+Internal--external validation across meaningful clinical groups
+can investigate heterogeneity; it is not equivalent to validation
+on an independent population.\cite{takada,debray}
 
 Our new factorial simulation uses $R=200$, $m_r=1+\mathrm{Poisson}(1)$,
 $n\approx400$, and $q\in\{4,17,80\}$ standard-normal features.
@@ -460,7 +513,7 @@ and labels is centred at one half (Theorem~\ref{thm:lda}, symmetry
 applies to any fixed trained rule). Pooled out-of-fold scores
 compare predictions from different fitted rules and need not share
 that exact expectation; class proportions, fold-specific offsets
-and cross-fold dependencies can change ranks. Cross-validation AUC estimation has previously been examined in detail.\cite{airola} As a sensitivity
+and cross-fold dependencies can change ranks. Cross-validation AUC estimation has previously been examined in detail, including influence-curve methods for uncertainty under their own assumptions.\cite{airola,ledell} As a sensitivity
 measure we also compute the pair-count-weighted within-fold AUROC,
 which compares only items predicted by the same rule. It targets
 a different pair population. For fully independent held-out
@@ -520,7 +573,7 @@ A fixed external score is not necessarily an independent external
 validation. For fitted score discrimination use nested grouped CV
 when deployment is to unseen clusters; if deployment is to known
 clusters, choose a matching design. Prefer independent validation
-when feasible. Repeat the full pipeline under an appropriate null
+when feasible.\cite{riley} Repeat the full pipeline under an appropriate null
 if testing performance; compare competing scores using paired
 differences, not overlap of separate intervals.
 \item For clustered inference choose a method consistent with the
@@ -558,11 +611,19 @@ not establish prospective prediction, causal effects, calibration,
 or clinical utility. For patient-level applications, clustering
 and the target population should be prespecified and prospective
 validation should address both discrimination and calibration.
+TRIPOD+AI and PROBAST+AI support transparent reporting and
+assessment of risk of bias in clinical prediction research.\cite{tripodai,probastai}
+Here they motivate disclosure of the target, source, leakage controls
+and limits; we do not claim clinical prediction-model validation
+or completed risk-of-bias assessment.
 
 \section*{Data and code availability}
 The anonymous reproducibility archive includes aggregate results,
 simulation code, exact null calculations, finite enumeration tests,
-tables, vector figures and the mathematical supplement. The source
+tables, vector figures and the mathematical supplement. The
+versioned Git companion separates checked-in aggregate evidence
+from generated outputs and provides reproducibility commands and
+automated integrity checks. The source
 CDC CHAMP/CHBMP datasets are publicly available subject to their
 data use restrictions.\cite{cdc} The original mapped substitution
 table is not redistributed. The two mapped-data scripts reproduce

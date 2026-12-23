@@ -8,6 +8,7 @@ import json,argparse
 import pandas as pd,numpy as np
 from sklearn.model_selection import GroupKFold
 from analysis import model,auc,SEED,mc_interval
+from source_contract import read_archive
 COLS=['AlphaMissense','REVEL','BLOSUM_damage','pLDDT']
 def eval_model(X,y,g,full=True):
     o=np.full(len(y),np.nan);fixed=X[:,0];num=den=base=0.
@@ -40,9 +41,9 @@ def run(d,seed,B,Bboot):
                 null=dict(B=B,hits=hit,mean=float(np.mean(null)),sd=float(np.std(null,ddof=1)),interval=np.quantile(null,[.025,.975]).tolist(),p=(1+hit)/(1+B),mc_ci=mc_interval(hit,B)))
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('mapped_csv');ap.add_argument('output');ap.add_argument('--permutations',type=int,default=999);ap.add_argument('--bootstrap',type=int,default=499);a=ap.parse_args()
-    p=pd.read_csv(a.mapped_csv);p=p[(p.dataset=='CDC')&~p.mild_flag.eq(True)].dropna(subset=COLS)
+    p=read_archive(a.mapped_csv)
     out={}
     for gene in ['F8','F9']:
         print('run',gene,flush=True);out[gene]=run(p[p.gene==gene],SEED+int(gene[1:]),a.permutations,a.bootstrap)
-    Path(a.output).write_text(json.dumps(out,indent=2))
+    Path(a.output).write_text(json.dumps(out,indent=2,allow_nan=False))
 if __name__=='__main__':main()

@@ -1,0 +1,98 @@
+{
+  "source_sha256": "5733affd44dce789cbc365caa84bf2ddf8d217efdb88419b3960620dd8c56fc2",
+  "interpretation": "Descriptive point estimates; no new hypothesis test or uncertainty interval.",
+  "cohorts": {
+    "F8": {
+      "fixed_alpha_missense": {
+        "pooled": 0.5943918305423701,
+        "within_equal": 0.5458333333333333,
+        "within_pair": 0.5384615384615384,
+        "between": 0.594462953053345,
+        "T": 174014,
+        "W": 221,
+        "mixed_residues": 110,
+        "varying_residues": 210,
+        "varying_mixed_residues": 110
+      },
+      "grouped_four_feature": {
+        "pooled": 0.5659314767777305,
+        "within_equal": 0.518560606060606,
+        "within_pair": 0.5203619909502263,
+        "between": 0.565989424200054,
+        "T": 174014,
+        "W": 221,
+        "mixed_residues": 110,
+        "varying_residues": 210,
+        "varying_mixed_residues": 110
+      },
+      "apparent_four_feature": {
+        "pooled": 0.5891537462503017,
+        "within_equal": 0.5541666666666667,
+        "within_pair": 0.5384615384615384,
+        "between": 0.5892182078679808,
+        "T": 174014,
+        "W": 221,
+        "mixed_residues": 110,
+        "varying_residues": 210,
+        "varying_mixed_residues": 110
+      },
+      "residue_constant_reference": {
+        "pooled": 0.5,
+        "within_equal": 0.5,
+        "within_pair": 0.5,
+        "between": 0.5,
+        "T": 174014,
+        "W": 221,
+        "mixed_residues": 110,
+        "varying_residues": 0,
+        "varying_mixed_residues": 0
+      }
+    },
+    "F9": {
+      "fixed_alpha_missense": {
+        "pooled": 0.6208970588235294,
+        "within_equal": 0.6220400728597449,
+        "within_pair": 0.625,
+        "between": 0.620880581148122,
+        "T": 34000,
+        "W": 136,
+        "mixed_residues": 61,
+        "varying_residues": 106,
+        "varying_mixed_residues": 61
+      },
+      "grouped_four_feature": {
+        "pooled": 0.5892647058823529,
+        "within_equal": 0.6079234972677595,
+        "within_pair": 0.5808823529411765,
+        "between": 0.5892983699503898,
+        "T": 34000,
+        "W": 136,
+        "mixed_residues": 61,
+        "varying_residues": 106,
+        "varying_mixed_residues": 61
+      },
+      "apparent_four_feature": {
+        "pooled": 0.6287647058823529,
+        "within_equal": 0.6061020036429873,
+        "within_pair": 0.5735294117647058,
+        "between": 0.6289865343727853,
+        "T": 34000,
+        "W": 136,
+        "mixed_residues": 61,
+        "varying_residues": 106,
+        "varying_mixed_residues": 61
+      },
+      "residue_constant_reference": {
+        "pooled": 0.5,
+        "within_equal": 0.5,
+        "within_pair": 0.5,
+        "between": 0.5,
+        "T": 34000,
+        "W": 136,
+        "mixed_residues": 61,
+        "varying_residues": 0,
+        "varying_mixed_residues": 0
+      }
+    }
+  }
+}
