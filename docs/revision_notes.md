@@ -1,6 +1,7 @@
-# Revision record — v1.5.0
+# Revision record — v1.5.1
 
 ## Changes
+- Clarified article scope: mathematical/statistical methodology supported by proofs, enumeration, Monte Carlo checks and a medical worked example. Clinical model development and clinical validation are not study objectives or conditions of completion.
 - Expanded 27 references to 52, adding 25 works with verified metadata and relevance documented in new_reference_audit.csv. Added in-text links, not an uncited bibliography. Removed an unverified DOI from the ISTH severity-definition entry (retained verified PMID).
 - Added literature on clustered ROC, paired versus clustered inference, permutation exchangeability, simulation design, generalisation under grouping, selection optimism, prediction calibration and reporting, haemophilia laboratory context, variant interpretation, circularity and selective reporting.
 - Added aggregate fitted-score decompositions independently computed from the archived source. The held-out four-feature within-residue pair-weighted AUROC is 0.520 (F8) and 0.581 (F9). The point estimates do not claim an improvement over AlphaMissense or a new significance test; no exact historical 17-feature refit is claimed.
@@ -15,5 +16,5 @@
 
 ## Outstanding before journal submission
 - Author approval and declaration confirmations remain editor-only.
-- Original CDC extraction, version and score-provenance audit; training-set overlap, access/licensing confirmation for matched rows and an independent external clinical cohort. The 17-feature matrix and its exact nested-fit provenance are unavailable.
-- Decomposition and finite-sample structural ceilings do not alone establish clinically valid predictions. No patient-level inference or clinical validation is claimed.
+- Original CDC extraction, version and score-provenance audit; training-set overlap, access/licensing confirmation for matched rows. The 17-feature matrix and its exact nested-fit provenance are unavailable.
+- Clinical model development and clinical validation are outside the remit of the article. The benchmark provenance audit qualifies interpretation of the worked example; it does not alter the mathematical proofs.

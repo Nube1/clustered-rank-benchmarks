@@ -25,7 +25,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Clustered rank benchmarks can conflate label-dependent maxima, fixed-score discrimination and fitted-model generalisation. We study the finite-sample maximum of tie-aware area under the receiver operating characteristic curve (AUROC) restricted to cluster-constant scores, derive its exact conditional expectation for arbitrary cluster sizes under fixed-margin exchangeability, and isolate the singleton contribution. We also derive an exact apparent-AUROC expectation for a known-covariance Gaussian mean-difference rule. In two historical haemophilia substitution benchmarks (855 F8 and 386 F9 substitutions), restricted maxima exceed their exact null means by 0.01384 and 0.00823, with permutation $p$-values 0.00975 and 0.25275. Fixed AlphaMissense pooled AUROCs are 0.594 and 0.621; within-residue permutation inference addresses a separate null. An exploratory four-feature logistic rule yields grouped out-of-fold AUROCs 0.566 and 0.589, below the corresponding fixed-score estimates. Simulations show dependence of bootstrap coverage on cluster count and correlation, and demonstrate leakage even with size-two clusters. We distinguish association, fixed-score ranking, training optimism and generalisation, and provide reproducible diagnostics. The medical example is a secondary mapped-substitution analysis, not patient-level or prospective validation.
+We develop a mathematical framework for clustered rank benchmarks, which can conflate label-dependent maxima, fixed-score discrimination and fitted-model generalisation. We study the finite-sample maximum of tie-aware area under the receiver operating characteristic curve (AUROC) restricted to cluster-constant scores, derive its exact conditional expectation for arbitrary cluster sizes under fixed-margin exchangeability, and isolate the singleton contribution. We also derive an exact apparent-AUROC expectation for a known-covariance Gaussian mean-difference rule. In two historical haemophilia substitution benchmarks (855 F8 and 386 F9 substitutions), restricted maxima exceed their exact null means by 0.01384 and 0.00823, with permutation $p$-values 0.00975 and 0.25275. Fixed AlphaMissense pooled AUROCs are 0.594 and 0.621; within-residue permutation inference addresses a separate null. An exploratory four-feature logistic rule yields grouped out-of-fold AUROCs 0.566 and 0.589, below the corresponding fixed-score estimates. Simulations show dependence of bootstrap coverage on cluster count and correlation, and demonstrate leakage even with size-two clusters. We distinguish association, fixed-score ranking, training optimism and generalisation, and provide reproducible diagnostics. The substitution benchmarks serve solely as worked examples of the mathematical and statistical results.
 \end{abstract}
 \noindent\textbf{Keywords:} AUROC; clustered data; permutation tests; bootstrap; internal validation; haemophilia; prediction models
 
@@ -60,7 +60,10 @@ count representation. The contribution here is to unite this identity
 with a fixed-margin heterogeneous-size reference, its singleton
 decomposition, and an exact Gaussian apparent-score expectation,
 and to show how the resulting diagnostics differ from fixed-score
-inference and grouped prediction validation. Earlier clustered ROC
+inference and grouped prediction validation. The objects of study are
+rank statistics, their null distributions and resampling behaviour;
+haemophilia substitution data provide a worked example rather than a
+clinical prediction-model development or validation study. Earlier clustered ROC
 methods address inference for discrimination rather than calibration
 of an outcome-adaptive maximum. The proposed framework extends
 these distinctions rather than claiming that the rank statistic,
@@ -285,7 +288,7 @@ At the F9 class counts (250/136, 17 features), the exact mean is
 independent-noise design with those counts, not AlphaMissense's null
 and not a fitted model analysis of the F9 trace.
 
-\section{Medical worked example: haemophilia substitution benchmarks}\label{sec:cohorts}
+\section{Mathematical worked example: haemophilia substitution benchmarks}\label{sec:cohorts}
 The CDC CHAMP/CHBMP mutation projects \cite{payne,li,cdc} record
 historically classified haemophilia-associated substitutions in F8 and F9,
 encoding coagulation factors VIII and IX. Standard severity categories
@@ -317,7 +320,8 @@ calibration studies concern evidence for pathogenicity, including
 calibration of AlphaMissense; severity ranking among already associated
 variants has a different endpoint and cannot inherit those
 calibrations.\cite{richards,pejaver,bergquist}
-Historical severity is not a prospective outcome or a clinical decision rule.
+The historical severity labels provide a binary endpoint for illustrating
+the rank statistics, not a prospective outcome or clinical decision rule.
 \input{cohort_table}
 
 \paragraph{Cluster-label association.}
@@ -388,8 +392,8 @@ control with evidential power. For the incremental ranking question
 within a residue, any residue-constant baseline has AUROC one half
 by Proposition~\ref{prop:degen}. Conditional permutation evaluates
 whether the fixed substitution-varying score ranks beyond that
-baseline among mixed residues. This is not a test of incremental
-clinical utility over a fitted multivariable model.
+baseline among mixed residues. This is a conditional rank-discrimination question, not a comparison
+of clinical decision rules.
 \input{score_table}
 
 \paragraph{Fitted model discrimination.}
@@ -429,8 +433,8 @@ An archived exploratory 17-feature model used differing fitting
 procedures for apparent and CV estimates and could not be fully
 refit because its complete structural-feature matrix was unavailable.
 It is not the four-feature learner reported here and is not used to
-support the main conclusions. Independent clinical validation remains
-necessary.
+support the main conclusions. The empirical refit illustrates the
+mathematical distinction between apparent and held-out ranking.
 \input{fit_table}
 
 \section{Bootstrap coverage is conditional on the design}\label{sec:boot}
@@ -603,19 +607,19 @@ exchangeability, independent-cluster bootstrap approximation,
 and the sensitivity of pooled OOF ranking to fold-specific offsets.
 The simulations span selected configurations rather than proving
 universal bootstrap validity. The four-feature refit is exploratory,
-with approximate refitting intervals; no independent test cohort
-is available. The matched substitution archive does not contain
-the original raw CDC workbooks or complete structural matrices,
-and development-training overlap is unknown. Hence the data do
-not establish prospective prediction, causal effects, calibration,
-or clinical utility. For patient-level applications, clustering
-and the target population should be prespecified and prospective
-validation should address both discrimination and calibration.
-TRIPOD+AI and PROBAST+AI support transparent reporting and
-assessment of risk of bias in clinical prediction research.\cite{tripodai,probastai}
-Here they motivate disclosure of the target, source, leakage controls
-and limits; we do not claim clinical prediction-model validation
-or completed risk-of-bias assessment.
+with approximate refitting intervals. The matched substitution archive
+does not contain the original raw CDC workbooks or complete structural
+matrices, and development-training overlap is unknown. These limitations
+qualify the illustrative benchmark, not the finite-sample identities
+derived under their stated mathematical assumptions. We make no
+patient-level, causal or clinical decision claim.
+TRIPOD+AI and PROBAST+AI inform the distinction between descriptive
+benchmarking and clinical prediction research.\cite{tripodai,probastai}
+This article is a mathematical and statistical methodology study;
+clinical model development, clinical validation and clinical deployment
+are outside its objectives. Its evidence consists of analytical
+derivations, finite enumeration checks, Monte Carlo experiments
+and a worked example demonstrating the estimands.
 
 \section*{Data and code availability}
 The anonymous reproducibility archive includes aggregate results,
