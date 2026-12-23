@@ -25,7 +25,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We develop a mathematical framework for clustered rank benchmarks, which can conflate label-dependent maxima, fixed-score discrimination and fitted-model generalisation. We study the finite-sample maximum of tie-aware area under the receiver operating characteristic curve (AUROC) restricted to cluster-constant scores, derive its exact conditional expectation for arbitrary cluster sizes under fixed-margin exchangeability, and isolate the singleton contribution. We also derive an exact apparent-AUROC expectation for a known-covariance Gaussian mean-difference rule. In two historical haemophilia substitution benchmarks (855 F8 and 386 F9 substitutions), restricted maxima exceed their exact null means by 0.01384 and 0.00823, with permutation $p$-values 0.00975 and 0.25275. Fixed AlphaMissense pooled AUROCs are 0.594 and 0.621; within-residue permutation inference addresses a separate null. An exploratory four-feature logistic rule yields grouped out-of-fold AUROCs 0.566 and 0.589, below the corresponding fixed-score estimates. Simulations show dependence of bootstrap coverage on cluster count and correlation, and demonstrate leakage even with size-two clusters. We distinguish association, fixed-score ranking, training optimism and generalisation, and provide reproducible diagnostics. The substitution benchmarks serve solely as worked examples of the mathematical and statistical results.
+Clustered rank benchmarks can conflate outcome-adaptive maxima, fixed-score discrimination and fitted-model generalisation. We derive finite-sample attainable AUROC for cluster-constant scores, exact fixed-margin moments for arbitrary size histograms, a sharper mixing bound, and an exact within-cluster rank-test distribution. An analytical result characterises apparent AUROC for a known-covariance Gaussian mean-difference learner; a separate result explains why same-fold and pooled out-of-fold null references can differ. Two historical haemophilia substitution profiles illustrate the estimands. Their restricted maxima exceed exact global null means by 0.01384 (F8) and 0.00823 (F9); conditioning on size-specific label counts weakens the former nominal association. The exact pair-weighted within-residue test gives nominal $p=0.01071$ for F9, but no finding in a six-test Holm sensitivity family rejects at 5\%. Simulations quantify design-specific power, covariance estimation, bootstrap coverage and validation optimism. A grouped refit illustrates pair decomposition and non-centred pooled nulls. The framework identifies distinct statistical questions and their assumptions without interpreting historical substitutions as clinical outcomes. All numerical experiments are reproducible from documented aggregate inputs or the authorised mapped archive.
 \end{abstract}
 \noindent\textbf{Keywords:} AUROC; clustered data; permutation tests; bootstrap; internal validation; haemophilia; prediction models
 
@@ -122,8 +122,8 @@ For cluster-constant scores, $\theta(s)\le 1-W/(2T)$.
 Equality is attainable if and only if at most one cluster is mixed.
 \end{proposition}
 
-The bound is useful as a quick check, especially when $W/T$ is large.
-It is loose in the present cohorts.
+The bound is useful as a quick check; it ignores discordant label
+cross-products between mixed clusters. A refinement is given below.
 
 \begin{proposition}[Exact attainable cluster maximum]\label{prop:max}
 Write $p_r=a_r/m_r$. Order clusters by nonincreasing $p_r$ (equivalently
@@ -137,6 +137,20 @@ C_{\max}&:=\max_{s\ \mathrm{cluster\text{-}level}}\theta(s)
 The statistic is computable in $O(R\log R)$ time and $O(R)$ storage.
 \end{proposition}
 
+The exact deficit from the simple bound is
+$\sum_{r<s}\min(a_rb_s,a_sb_r)/T$. Thus with $c_r=\min(a_r,b_r)$,
+\begin{equation}\label{eq:mixbound}
+ C_{\max}\le 1-\frac{W}{2T}-
+ \frac{(\sum_r c_r)^2-\sum_r c_r^2}{2T}.
+\end{equation}
+Each minimum is at least $c_rc_s$, proving the inequality. This
+uses label counts, not available predictors. Equivalently, the exact
+maximum is a size-weighted Gini mean difference of empirical
+cluster prevalences. It should not be identified with the Bayes
+AUROC for features available at prediction time: the empirical
+oracle knows the benchmark labels. An attainable optimum for a
+specified feature class or new population is a different target.
+
 
 \begin{proposition}[Pair decomposition]\label{prop:decomp}
 For $0<W<T$,
@@ -146,9 +160,22 @@ For $0<W<T$,
 At $W=0$ the first term is absent, and at $W=T$ the second term is absent.
 \end{proposition}
 
-In particular $|\theta-\theta_B|\le W/T$ whenever $T>W$, but this
-does not translate into a bound involving the equal-cluster average
-$\theta_W$. The latter describes a selected population of mixed clusters.
+In particular $|\theta-\theta_B|\le W/T$ whenever $T>W$.
+For $W>0$ let $\pi_r=w_r/W$ and $u_r=1/|M|$ on $M$. Then
+\begin{align}
+|\theta_W^*-\theta_W|&\le\tfrac12\sum_{r\in M}|\pi_r-u_r|,\\
+|\theta-\theta_W|&\le 1-\sum_{r\in M}\min(w_r/T,u_r).
+\end{align}
+These follow from total variation between averaging measures on
+quantities in $[0,1]$, with between-cluster pairs assigned their own
+mass in the second inequality. The first difference also equals
+$\operatorname{Cov}_M(w_r,A_r)/\bar w_M$ before taking absolute
+values. Equal-cluster weighting targets a typical mixed cluster;
+pair weighting targets a typical within-cluster opposite-class pair.
+Report both where scientifically useful, and never impute one half
+to absent comparisons. The Kish weight index
+$(\sum w_r)^2/\sum w_r^2$ describes concentration of weights,
+not an independent-pair sample size or variance estimate.
 
 \section{Calibration under fixed-margin exchangeability}\label{sec:null}
 Let $H_C$ be uniform assignment of $K$ positive labels among $N$
@@ -187,9 +214,21 @@ L_S=\frac{\binom S2+S(N-S)}{N(N-1)}.
 \end{theorem}
 
 Equation~\eqref{eq:hetero} depends on the full histogram, not just
-mean size or singleton fraction. Grouping terms by equal sizes makes
-evaluation efficient. Exact variance and further details are in the
-mathematical supplement; a Monte Carlo null also estimates variance.
+mean size or singleton fraction. With $H_u$ clusters of size $u$,
+the contribution of size pair $(u,v)$ is
+$H_uH_vD_{u,v}/(2T)$ for $u<v$ and
+$\binom{H_u}{2}D_{u,u}/(2T)$ for $u=v$.
+For edges $e=\{r,s\}$ write $Q_e=|m_sA_r-m_rA_s|$.
+The exact variance is
+\begin{equation}\label{eq:varmain}
+ \operatorname{Var}_0(C_{\max})=\frac{1}{4T^2}
+ \sum_{e,f}\left(\E_0[Q_eQ_f]-\E_0[Q_e]\E_0[Q_f]\right).
+\end{equation}
+Joint moments use the multivariate hypergeometric marginal on at
+most four distinct clusters. The supplement derives an efficient
+grouping by two-, three- and four-cluster size multisets. This
+makes exact null SDs feasible at the observed histograms without
+assuming disjoint pairs are independent.
 
 \begin{corollary}[Equal-size limit]\label{cor:equal}
 For independent Bernoulli($p$) labels, $0<p<1$, equal size $m$ and
@@ -224,7 +263,33 @@ for globally exchangeable labels its statistic is \eqref{eq:pooled}
 with the score held fixed. A within-cluster label shuffle instead
 conditions on each cluster's class count and tests within-cluster
 ranking. These are different null hypotheses, requiring different
-assumptions.
+assumptions. Label exchangeability cannot be established from a
+single realised dataset by a diagnostic test. Check the sampling
+mechanism first; then test label allocation across size strata,
+restrict shuffles to equal sizes conditional on the stratum totals,
+and repeat after omitting singletons and conditioning on the
+remaining total. Such sensitivity tests target distinct hypotheses:
+they cannot certify exchangeability or separate all mechanisms.
+Size-conditioned tests deliberately remove size-specific prevalence
+information; their interpretation differs from the global test.
+
+\paragraph{Exact conditional within-cluster inference.}
+For fixed score midranks $R_{ri}$ in a mixed cluster, let $U_r$
+be the Mann--Whitney numerator. Under a uniform allocation of
+$a_r$ positives, $2U_r=2\sum_{i:y_i=1}R_{ri}-a_r(a_r+1)$
+is integer-valued. Define
+\[
+ P_r(z)=\binom{m_r}{a_r}^{-1}
+ \sum_{I:|I|=a_r}z^{2\sum_{i\in I}R_{ri}-a_r(a_r+1)}.
+\]
+If labels are independently exchangeable within residues conditional
+on all counts, the coefficient of $z^t$ in $\prod_{r\in M}P_r(z)$
+is the exact probability that $2W\theta_W^*=t$. The one-sided tail
+sum uses integer multiplicity convolution, including ties; equal
+cluster weighting uses a distinct statistic (and is here calibrated
+by permutation). This conditional null does not require exchangeability
+of labels across residues. It still requires a fixed score and a
+justified conditional assignment mechanism.
 
 \section{An exact apparent-AUROC null for a specified learner}\label{sec:lda}
 \begin{theorem}[Known-covariance Gaussian mean-difference rule]\label{thm:lda}
@@ -253,8 +318,11 @@ For balanced classes $n_1=n_0=n/2$ and $q/n\to0$, the expansion of
 \eqref{eq:approx} is $1/2+\sqrt{q/(\pi n)}+O((q/n)^{3/2})$.
 It is an expansion of the proxy, not an exact finite-sample law.
 
-Theorem~\ref{thm:lda} is for the Gaussian mean-difference rule with
-\emph{known} covariance. Estimating covariance, training a logistic
+Theorem~\ref{thm:lda} extends by whitening to any common,
+known positive-definite covariance $\Sigma$ and common Gaussian
+mean under the null, when the score is
+$(\bar X_1-\bar X_0)^\top\Sigma^{-1}X_i$.
+It is for this mean-difference rule with \emph{known} covariance. Estimating covariance, training a logistic
 classifier, regularising, tuning, or using clustered covariates changes
 the problem. Equation~\eqref{eq:approx} is a heuristic scale, not a
 significance threshold, and is not applicable to fixed scores or to
@@ -286,7 +354,12 @@ difference for the simulated mean-difference rule is \LdaErr{}.
 At the F9 class counts (250/136, 17 features), the exact mean is
 \Nlda{}; the normal proxy is \Nproxy{}. This is a synthetic
 independent-noise design with those counts, not AlphaMissense's null
-and not a fitted model analysis of the F9 trace.
+and not a fitted model analysis of the F9 trace. Supplementary
+Tables S5--S6 report the original 13 designs and a new six-design
+comparison of estimated pooled covariance with 10\% identity
+shrinkage. For $q=80$, $n_1=n_0=200$ the estimated-covariance
+mean is 0.7594 versus exact known-covariance 0.7361; the discrepancy
+is design-specific, not a general formula for logistic regression.
 
 \section{Mathematical worked example: haemophilia substitution benchmarks}\label{sec:cohorts}
 The CDC CHAMP/CHBMP mutation projects \cite{payne,li,cdc} record
@@ -330,15 +403,22 @@ null means 0.938086 and 0.905387. The observed maxima 0.951926
 and 0.913618 therefore exceed expectation by 0.013840 and 0.008231.
 The 19,999 global label permutations confirm the high null means and
 yield nominal one-sided $p$-values 0.00975 and 0.25275.
-F8 rejects the specified global exchangeability hypothesis at 5\%;
-F9 does not. Neither finding demonstrates a causal cluster effect or
-the absence of signal. More heterogeneous residue proportions can
-arise from biological constraint, variant availability, selective
-deposition or structured measurement error; the global shuffle
-cannot distinguish these mechanisms. The exact singleton contribution accounts for
-approximately 66.9\% and 48.9\% of these null excesses over one half.
-The simple bounds and restricted maxima are not ceilings on an
-item-varying score.
+The F8 result is nominally below 5\%, F9 is not.
+The exact SDs are 0.00607 and 0.01196, giving standardised
+excesses 2.28 and 0.69 null SDs, not confidence intervals for
+a cluster effect. Size-specific label proportions may differ
+because of selection or structure. Conditioning on those proportions
+gives permutation $p=0.12355$ (F8) and 0.41790 (F9);
+the nonsingleton tests give 0.07620 and 0.34430
+(Supplementary Table S9). A size--label randomisation diagnostic
+gives 0.00035 and 0.16435. These post-review sensitivities show
+dependence of the F8 nominal global result on the global null;
+they do not identify the cause. The singleton shares of null
+excess are 66.9\% and 48.9\%, an arithmetic property of the size
+histogram. Mean sizes 1.66 and 2.01 lie outside the large-size
+regime. The sharper mixed-cluster upper bounds are 0.95702 and
+0.92726; the exact maxima remain label-adaptive oracles, not
+predictive ceilings for item-varying scores.
 
 \paragraph{Actual-histogram synthetic power sensitivity.}
 Holding the observed histograms and class counts fixed, generate
@@ -354,12 +434,25 @@ The largest binomial Monte Carlo standard error at 600 replicates
 is approximately 0.020. Simulation aims, generating mechanisms,
 estimands, methods and performance summaries are documented in
 accordance with the ADEMP design principles.\cite{morris}
-Table~\ref{tab:power} and Figure~\ref{fig:cluster} report sensitivity
+Supplementary Table S11 and Figure~\ref{fig:cluster} report sensitivity
 to this artificial latent correlation, not the empirical binary-label
 ICC, biological effect, or actual study power. Null rejection rates
 0.037 and 0.035 reflect simulation precision and the discrete,
 estimated reference; Monte Carlo intervals are conditional on the
-reference.
+reference. Additional simulations introduce an explicit size trend
+$\beta z(\log m_r)$ to $L_i$ (standardised over items), and replicate
+each histogram at 1, 2 and 4 times its size with the same prevalence.
+Using 9,999 null draws and 1,200 independent test replicates per cell,
+power at $\rho=.10,\beta=0$ is 0.339 and 0.263 at original size,
+and 0.818 and 0.595 at four times size. At $\rho=0,\beta=.25$ it is
+0.578 and 0.370 at original size, demonstrating a distinct
+alternative. A model-specific two-sided inversion (1,999 draws at
+each $\rho=0,.05,\ldots,.95$, $\beta=0$) retains grid points
+0.05--0.30 (F8) and 0--0.25 (F9) at level .05.
+This is a discrete-grid confidence set under that model only, not
+a general effect interval or equivalence result. In particular F9
+does not exclude modest latent correlation. The supplement provides
+all cells and Monte Carlo intervals.
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{Figure1_Null_and_power.pdf}
 \caption{A: observed restricted maxima (open diamonds), exact
@@ -369,7 +462,6 @@ at the actual size histograms; bars are 95\% Monte Carlo binomial
 intervals.}
 \label{fig:cluster}
 \end{figure}
-\input{power_table}
 
 \paragraph{Fixed item-level discrimination.}
 Table~\ref{tab:score} reports pooled, within and between AlphaMissense
@@ -378,14 +470,26 @@ copies treated as distinct) and nominal percentile intervals.
 We hold scores fixed and globally permute labels for marginal
 exchangeability, or permute labels independently within mixed
 residues for conditional exchangeability; each uses 19,999 draws.
-The marginal AUROCs 0.594 and 0.621 have residue-bootstrap intervals
-excluding one half. The global permutation $p$-values are 0.00005 and
-0.00010, but global label exchangeability may be violated by cluster
-association or ascertainment. For equal-residue within-cluster AUROC,
-conditional permutation $p$-values are 0.13910 and 0.01195.
-Pair-weighted within-residue results are consistent with this contrast.
-The tests address different nulls; results are exploratory,
-not multiplicity-adjusted. In both cohorts $W/T$ is small and pooled
+Pooled AUROC is descriptive here: the nominal residue-bootstrap
+intervals exclude one half, but their coverage requires independent
+representative clusters. The global permutation $p$-values
+0.00005 and 0.00010 are model-dependent diagnostics, not primary
+ranking evidence; global exchangeability is especially questionable
+for F8. Resampling whole clusters preserves their realised sizes and
+joint score-label configurations, not unknown selection mechanisms.
+For conditional substitution ranking we prioritise equal-residue
+or pair-weighted within-residue statistics depending on the target.
+The pair-weighted exact tails are 0.18744 and 0.01071; the equal-residue
+permutation tails are 0.13910 and 0.01195. There are 110 and 61
+mixed residues, of which 46 and 18 contribute a single pair;
+the Kish indices are 79.4 and 43.0, not independent pair counts.
+The complete pair-count distributions are in the supplement.
+A six-test Holm sensitivity family (two global maxima plus four
+conditional fixed-score tests) has minimum adjusted $p=0.05850$;
+none rejects at 5\%. This family was chosen during revision,
+not prospectively registered, and the other sensitivity analyses
+remain exploratory. \cite{holm}
+\input{holm_table} In both cohorts $W/T$ is small and pooled
 and between-residue estimates differ by less than 0.001. The identity
 at 0.5 for a residue-constant score is structural, not a negative
 control with evidential power. For the incremental ranking question
@@ -425,10 +529,29 @@ Predictions vary in all \FFitMixed{} and \NFitMixed{} mixed residues, respective
 the between-residue AUROCs are \FFitBetween{} and \NFitBetween{}.
 These results are descriptive, not new inference; within-residue
 comparisons differ from the within-fold comparisons above, which
-include between-residue pairs within a fold. The OOF
-permutation reference is not centred exactly at one half; its
-means are 0.481 and 0.475. We do not infer superiority or formal
-inferiority from the approximate refitting intervals.
+include between-residue pairs within a fold. The OOF permutation reference is not centred at one half.
+The 399 new full-pipeline null refits show pooled means
+0.4829 and 0.4748 but within-fold means 0.5008 and 0.5016
+(Supplementary Table S10). The intercept-only pooled null
+means 0.4440 and 0.4135 diagnose a cross-fold prevalence mechanism,
+without any features or residue leakage. Fold-specific training
+prevalence can be negatively associated with held-out prevalence
+under a fixed global total, as discussed in the literature on
+stratification bias. \cite{parker}
+For the conditional within-residue refit, 399 permutations preserve
+every residue margin and refit all folds: pair-weighted tails are
+0.3500 and 0.0675. The refitting-bootstrap within-pair sensitivity intervals are [0.446, 0.610] and [0.452, 0.688]; no superiority claim follows.
+In 299 new cluster-refit bootstrap draws, the mean numbers of
+distinct residues are 325.7 and 121.5 (theory: $R[1-(1-1/R)^R]$).
+Bootstrap copies are grouped by original residue for fitting but
+are distinct for within-residue evaluation. In 50 same-test-fold
+reduced-training repetitions (63.2\% of training residues), mean
+within-fold AUROC is 0.5680 and 0.6110, versus 0.5711 and 0.6217
+with full training folds. The apparent--OOF gap has an arithmetic
+three-term decomposition (supplement); it does not identify causal
+optimism or quantify universal CV bias. Refit intervals remain
+sensitivity summaries; overlap of training sets prevents treating
+fold errors as independent. \cite{bengio}
 An archived exploratory 17-feature model used differing fitting
 procedures for apparent and CV estimates and could not be fully
 refit because its complete structural-feature matrix was unavailable.
@@ -472,7 +595,6 @@ ICC; circles: item bootstrap; squares: cluster bootstrap. Bars are
 nominal 95\%.}
 \label{fig:coverage}
 \end{figure}
-\input{coverage_table}
 At a fixed expected total sample size, increasing $\bar m$ decreases
 $R$; the design therefore varies two quantities together. With very
 few independent clusters, the percentile cluster bootstrap can
@@ -484,7 +606,39 @@ are the unit of inference, but not automatically adequate;
 other cluster-aware inference may be preferable for a small number
 of clusters. An independent-item bootstrap assumes independent items.
 
+A supplementary simulation specifically targets the two within-cluster
+estimands: independently sample $R$ clusters from the observed
+aggregate joint size/class-count histogram; conditionally generate
+unit-variance Gaussian scores with positive-class shifts
+$\delta_m=0$ or $0.2+0.25(m-2)$. The exact cluster-specific truth is
+$\Phi(\delta_m/\sqrt2)$; averaging with mixed-cluster probabilities
+or pair weights gives the two target truths. Under the heterogeneous
+design those truths are 0.614 and 0.649 (F8 profile), 0.624 and 0.660
+(F9 profile). Across 400 datasets with 399 resamples, coverage ranges
+0.918--0.955 over both designs and estimands. The F8 equal-weight
+null case undercovers at 0.918; the result is design-specific
+and does not certify fitted-model or empirical coverage.
+The original bootstrap score ICC values 0, 0.6 and 0.9 induce binary-label ICCs approximately 0, 0.103 and 0.156 by Gaussian quadrature; the top-$K$ power design fixes
+prevalence and is not that bootstrap model.
+
 \section{Fitting, grouping and generalisation}\label{sec:cv}
+For fixed, label-independent group folds, partition opposite-class
+pairs into within residue, different residues in the same fold,
+and different folds. The pooled AUROC is the sum of three
+pair-count-weighted AUROCs. Within-fold AUROC uses the first two
+classes; within-residue AUROC uses only the first. Under global
+exchangeability, condition on the fold class counts and on the
+training labels outside one fold. Its fitted score is fixed
+with respect to uniform allocation of labels inside that fold.
+Each opposite-class comparison has expected half credit after
+averaging label orientations. Thus the pair-weighted within-fold
+AUROC has exact conditional mean $1/2$ whenever its denominator
+is positive, assuming deterministic fitting (or independent
+algorithmic randomness) and no held-out-label preprocessing.
+The pooled statistic does not share this argument across folds:
+each fitted score may depend on the other observation's label.
+See the supplement for proof and an intercept-only counterexample.
+
 We distinguish apparent performance, grouped and ungrouped validation,
 and independent test performance. Apparent minus grouped CV is an
 operational gap; ungrouped minus grouped CV is a split-dependent
@@ -525,7 +679,6 @@ opposite-class features of identical null distribution, within-fold
 pair comparisons have conditional expectation one half given the
 training data and held-out counts. No analogous universal assertion
 is made for ungrouped dependent observations or pooled OOF rankings.
-\input{cv_table}
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{Figure4_CV.pdf}
 \caption{New factorial fitting experiment. Each panel fixes the signal
@@ -585,12 +738,20 @@ sampling target, independent cluster count and dependence.
 Stress-test coverage and leakage under plausible designs; no
 cluster-size threshold guarantees either.
 \end{enumerate}
-A positive calibrated result can establish ranking or evidence
-against a specified association null under its assumptions.
-It cannot establish mechanism, treatment selection, clinical benefit,
-or predictive independence from the original training corpus.
-The mathematical distinctions are general; the clinical example
-illustrates them but does not validate any clinical deployment.
+A joint reporting vector is
+$(C_{\max}-\mu_C,\theta_W,\theta_W^*,\theta_B,\theta_{\rm OOF,WF},
+\theta_{\rm OOF,pool})$ together with their denominators, assumptions
+and nulls. It is not a scalar efficacy score: no common exchangeability
+hypothesis or sampling target makes all components interchangeable.
+In the worked example, the F8 association is sensitive to the
+conditioning scheme, the F9 conditional ranking is nominal only
+under the six-test family, and the fitted refits do not establish
+incremental ranking beyond the fixed score. A mathematical study
+can report this pattern constructively without forcing a joint
+mechanism. For an oracle excess, report the histogram and null
+spread; for item-level ranking within a group use the conditional
+estimand; for held-out groups prefer same-fold pair evaluation
+with an independent synthetic test design where feasible.
 
 \section{Discussion}
 The fixed-margin benchmark provides a design-calibrated reference
@@ -627,7 +788,7 @@ simulation code, exact null calculations, finite enumeration tests,
 tables, vector figures and the mathematical supplement. The
 versioned Git companion separates checked-in aggregate evidence
 from generated outputs and provides reproducibility commands and
-automated integrity checks. The source
+automated integrity checks (for example, \texttt{python -m reviewer\_code extend --compare}). The additional provenance audit matches all 855 and 386 rows, labels and all four predictors to the frozen normalized and score-join tables, including exact canonical AlphaMissense and pLDDT values and reference residues. The archived REVEL version file states Version 1, 5 February 2020. Source-file hashes and the historical workbook manifest are included, not a new raw-workbook extraction. The source
 CDC CHAMP/CHBMP datasets are publicly available subject to their
 data use restrictions.\cite{cdc} The original mapped substitution
 table is not redistributed. The two mapped-data scripts reproduce

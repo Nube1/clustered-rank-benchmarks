@@ -1,0 +1,134 @@
+{
+  "archive_sha256": "1e63d31a2654ba508bff7ad837cee3d1a0ef479b72f3a49f9893db5474f95288",
+  "matched_sha256": "5733affd44dce789cbc365caa84bf2ddf8d217efdb88419b3960620dd8c56fc2",
+  "cohorts": {
+    "F8": {
+      "mapped_rows": 855,
+      "positive": 521,
+      "score_join_matches": {
+        "AlphaMissense": 855,
+        "REVEL": 855,
+        "BLOSUM_damage": 855,
+        "pLDDT": 855
+      },
+      "direct_AM_matches": 855,
+      "direct_pLDDT_matches": 855,
+      "reference_residue_matches": 855,
+      "normalized_rows": 1748,
+      "source_flow": {
+        "source_rows": 4050,
+        "missense_type_rows": 1803,
+        "canonical_snv": 1800,
+        "ref_mismatch": 0,
+        "not_missense": 0,
+        "protein_name_disagreement": 6,
+        "matched": 1794,
+        "no_level_flags": 196,
+        "ambiguous_flag_rows": 0
+      }
+    },
+    "F9": {
+      "mapped_rows": 386,
+      "positive": 250,
+      "score_join_matches": {
+        "AlphaMissense": 386,
+        "REVEL": 386,
+        "BLOSUM_damage": 386,
+        "pLDDT": 386
+      },
+      "direct_AM_matches": 386,
+      "direct_pLDDT_matches": 386,
+      "reference_residue_matches": 386,
+      "normalized_rows": 702,
+      "source_flow": {
+        "source_rows": 1399,
+        "missense_type_rows": 755,
+        "canonical_snv": 751,
+        "ref_mismatch": 0,
+        "not_missense": 0,
+        "protein_name_disagreement": 14,
+        "matched": 737,
+        "no_level_flags": 142,
+        "ambiguous_flag_rows": 0
+      }
+    }
+  },
+  "files": {
+    "peer_revision/results/matched_benchmark_variants.csv": {
+      "sha256": "5733affd44dce789cbc365caa84bf2ddf8d217efdb88419b3960620dd8c56fc2",
+      "bytes": 436821
+    },
+    "closure/results/cdc_variant_severity.csv": {
+      "sha256": "91dad16dfb978622489913c7c797258f53659d184657f425b2753b78a86af791",
+      "bytes": 115950
+    },
+    "peer_revision/results/revel_by_substitution.csv": {
+      "sha256": "44893133c36aa1872e9ea553805f762c124cd93816361aa03378640b77fbecaa",
+      "bytes": 159818
+    },
+    "closure/results/cdc_mapping_flow.csv": {
+      "sha256": "5118ea8af34cbcca67146e2a08c82948a739aa18845e66fff59627cd620eb5e4",
+      "bytes": 213
+    },
+    "closure/results/source_manifest.csv": {
+      "sha256": "23c06a2f27fc5b21566618cfefbccb352553a2bd28808ff77a7a1a8450430894",
+      "bytes": 1106
+    },
+    "peer_revision/inputs/revel_version.txt": {
+      "sha256": "ae3a1660c13156d79d381f8e52129786c19168badf18f7cd01137bbb54b83613",
+      "bytes": 24
+    },
+    "extension/inputs/F8_am.raw": {
+      "sha256": "dc8eed86bf48966214c8194394caf87046867599bcfc95eba556f47aaee51f13",
+      "bytes": 874213
+    },
+    "extension/inputs/F8_confidence.raw": {
+      "sha256": "64b9bf3105a456d005fd3ab3ac993d2cce2bfef0af6b24a967c886d28c063f87",
+      "bytes": 33932
+    },
+    "extension/inputs/F8.json": {
+      "sha256": "3678300fd47084dc131f95f7c6b9b9ab03228fa2b249c8a09f2f9bba92c2f1c0",
+      "bytes": 6422
+    },
+    "remaining/inputs/canonical/F9_am.raw": {
+      "sha256": "b4ecf39bd0bec1be54d31bbad4e12f51d6568b2f5575f75676a832d919335345",
+      "bytes": 165686
+    },
+    "remaining/inputs/canonical/F9_confidence.raw": {
+      "sha256": "e397da6225fce1afd6e9a2178d9061e71cd4d2e44956269ac47642a9f11659fd",
+      "bytes": 6363
+    },
+    "remaining/inputs/canonical/F9.json": {
+      "sha256": "c8f024a0ab8afb8a36092db459570b48f4a97c7dee68e6e69aa793688ee6fb52",
+      "bytes": 2639
+    }
+  },
+  "archived_source_manifest": [
+    {
+      "file": "CHAMP.xlsx",
+      "url": "https://www.cdc.gov/hemophilia/media/files/CHAMP-Variant-List-2022.xlsx",
+      "sha256": "70c14c9045929dbe7d93b53906a93ebe9d2ee27dbd4b463b35ba5cb1df5a8f72",
+      "bytes": 2054247
+    },
+    {
+      "file": "CHBMP.xlsx",
+      "url": "https://www.cdc.gov/hemophilia/media/files/CHBMP-Variant-List-2022.xlsx",
+      "sha256": "167bbaf4d031486b199dff1772da7eee4db5a34df9896ac7fbdbd12fac2c8ee1",
+      "bytes": 740313
+    },
+    {
+      "file": "F8_v4.gb",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_000132.4&rettype=gb&retmode=text",
+      "sha256": "5fad01b49a19bf2bd8724462c10699fbfc1308aef77244352c46f9fcdd7d3706",
+      "bytes": 46109
+    },
+    {
+      "file": "F9_v4.gb",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_000133.4&rettype=gb&retmode=text",
+      "sha256": "21542f10e2ddda13ac5d426703985af11293bcc1f209f94a0b428148b910553f",
+      "bytes": 25623
+    }
+  ],
+  "archived_revel_version": "Version 1, Feb 5th 2020",
+  "limitations": "Matches the frozen normalized label table, score join and frozen canonical AM/pLDDT records. Raw CDC workbook extraction and original prediction-training overlap were not independently reconstructed; upstream manifest entries are historical assertions, not fresh downloads."
+}

@@ -18,6 +18,8 @@ ENV=os.environ.copy()
 ENV.setdefault("MPLBACKEND","Agg")
 ENV.setdefault("SOURCE_DATE_EPOCH","1798041600")
 ENV.setdefault("PYTHONDONTWRITEBYTECODE","1")
+ENV.setdefault("OPENBLAS_NUM_THREADS","1")
+ENV.setdefault("OMP_NUM_THREADS","1")
 
 def run(*args,cwd=ROOT):
     print("+", " ".join(map(str,args)),flush=True)
@@ -30,6 +32,7 @@ def verify(_):
     script("test_analysis.py")
     script("test_mapped_outputs.py")
     script("test_repository.py")
+    script("test_extensions.py")
 
 def doctor(_):
     print("Python:",sys.version.split()[0])
@@ -66,6 +69,30 @@ def mapped(args):
     if args.compare:
         script("compare_results.py",out,"--reference",RESULTS)
 
+def extend(args):
+    out=args.output_dir.resolve()
+    if out==RESULTS.resolve(): raise ValueError("Write new results outside tracked results.")
+    out.mkdir(parents=True,exist_ok=True)
+    source=RESULTS/"extensions.json"
+    if args.mapped_csv:
+        script("extensions.py",args.mapped_csv.resolve(),out/"extensions.json")
+        source=out/"extensions.json"
+    script("extended_simulations.py",out/"extended_designs.json","--design-only")
+    script("extended_simulations.py",out/"extended_coverage.json","--extended",source)
+    require_results(out,["extended_designs.json","extended_coverage.json"]+(["extensions.json"] if args.mapped_csv else []))
+    if args.compare:
+        script("compare_results.py",out,"--reference",RESULTS)
+
+def provenance(args):
+    out=args.output.resolve()
+    if out==RESULTS/"provenance.json": raise ValueError("Write fresh audit outside tracked results.")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    script("provenance.py",args.archive.resolve(),out)
+    if args.compare:
+        from .compare_results import compare
+        compare(json.loads(out.read_text()),json.loads((RESULTS/"provenance.json").read_text()))
+        print("Provenance audit matches.")
+
 def render(args):
     out=args.output_dir.resolve()
     if out==PAPER.resolve(): raise ValueError("Render to a build folder, not the committed paper directory.")
@@ -100,6 +127,10 @@ def main():
     m=sub.add_parser("mapped",help="Re-run mapped-cohort analyses with authorised original CSV (full settings)")
     m.add_argument("mapped_csv",type=Path);m.add_argument("--output-dir",type=Path,default=BUILD/"mapped")
     m.add_argument("--compare",action="store_true");m.set_defaults(func=mapped)
+    e=sub.add_parser("extend",help="Run extended design and coverage experiments; optionally audit the authorised mapped cohort")
+    e.add_argument("--mapped-csv",type=Path);e.add_argument("--output-dir",type=Path,default=BUILD/"extended");e.add_argument("--compare",action="store_true");e.set_defaults(func=extend)
+    a=sub.add_parser("provenance",help="Audit frozen normalized rows and score joins in the authorised original archive")
+    a.add_argument("archive",type=Path);a.add_argument("--output",type=Path,default=BUILD/"provenance.json");a.add_argument("--compare",action="store_true");a.set_defaults(func=provenance)
     r=sub.add_parser("render",help="Regenerate LaTeX tables and vector figures and optionally compile PDFs")
     r.add_argument("--results-dir",type=Path,default=RESULTS);r.add_argument("--output-dir",type=Path,default=BUILD/"paper");r.add_argument("--check-tables",action="store_true");r.add_argument("--pdf",action="store_true");r.set_defaults(func=render)
     args=p.parse_args()

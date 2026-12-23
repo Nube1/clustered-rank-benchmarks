@@ -16,7 +16,7 @@ class RepositoryChecks(unittest.TestCase):
         ordered=list(dict.fromkeys(k.strip() for group in re.findall(r"\\cite\{([^}]+)\}",s) for k in group.split(",")))
         entries=re.findall(r"\\bibitem\{([^}]+)\}",bib)
         self.assertEqual(ordered,entries)
-        self.assertEqual(len(entries),52)
+        self.assertEqual(len(entries),55)
         self.assertEqual(len(entries),len(set(entries)))
     def test_fitted_decomposition(self):
         r=json.loads((RESULTS/"fitted_decomposition.json").read_text())
@@ -63,6 +63,6 @@ class RepositoryChecks(unittest.TestCase):
         compare({"x":[1,.1]},{"x":[1,.100000001]})
         with self.assertRaises(AssertionError):compare({"x":1},{"x":2})
     def test_required_results(self):
-        for name in ["actual_cohort_audit","actual_model_audit","fitted_decomposition","cohorts","coverage","cv","lda","leakage"]:
+        for name in ["actual_cohort_audit","actual_model_audit","fitted_decomposition","extensions","extended_designs","extended_coverage","cohorts","coverage","cv","lda","leakage"]:
             self.assertIsNotNone(json.loads((RESULTS/(name+".json")).read_text()))
 if __name__=="__main__":unittest.main(verbosity=2)

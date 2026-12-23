@@ -94,3 +94,6 @@ for ax,b in zip(axs,[0,.1,.9]):
     ax.axhline(v[0]['oracle'],ls=':',color='.2',label='Oracle')
     ax.set(xlabel='Mean q/n',title=f'Signal = {b:.1f}',ylim=(.44,.96))
 axs[0].set_ylabel('AUROC');axs[2].legend(frameon=False,fontsize=6.5,loc='lower right');save(fig,'Figure4_CV')
+
+from extension_tables import emit
+emit(table, load, fmt, ci)

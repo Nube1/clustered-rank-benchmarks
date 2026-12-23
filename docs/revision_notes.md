@@ -18,3 +18,10 @@
 - Author approval and declaration confirmations remain editor-only.
 - Original CDC extraction, version and score-provenance audit; training-set overlap, access/licensing confirmation for matched rows. The 17-feature matrix and its exact nested-fit provenance are unavailable.
 - Clinical model development and clinical validation are outside the remit of the article. The benchmark provenance audit qualifies interpretation of the worked example; it does not alter the mathematical proofs.
+
+## Version 1.6.0
+Mathematical revision; detailed accountability in review_response.md.
+The new inferential results qualify the nominal F8/F9 findings.
+The frozen archive's normalized-label and score joins reproduce all
+855/386 rows; original raw CDC extraction and score training independence
+are still unresolved. No clinical validation is a study objective.

@@ -2,6 +2,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
+\renewcommand{\thetable}{S\arabic{table}}
 \newtheorem{lemma}{Lemma}
 \newtheorem{theorem}{Theorem}
 \newcommand{\E}{\mathbb E}
@@ -93,7 +94,7 @@ are not generally independent when the total $K$ is fixed.
 This finite formula involves at most four-dimensional sums, although
 direct evaluation over all pairs of edges can be costly.
 The grouping by sizes can reduce repeated calculations; permutation
-simulation is a practical alternative. The main manuscript reports Monte Carlo variances from the actual mapped-cohort null simulations, not exact evaluation of this expression.
+simulation is a practical alternative. The revised manuscript evaluates this exact expression at both mapped histograms, with Monte Carlo results retained as a check.
 
 \paragraph{Singleton contribution.}
 For a singleton $r$ and a cluster $s$ of size $v$, conditional on
@@ -239,4 +240,182 @@ checked using a separate direct-pair calculation. Aggregate
 identities and simulation output consistency are also tested.
 These finite checks detect implementation errors, not mathematical
 validity beyond the proven assumptions.
+
+\section{Additional finite-sample inequalities and exact moments}
+The earlier bound follows by allowing every between-cluster pair to
+receive full credit. Ordering by decreasing prevalence maximises each
+unordered pair, so the actual missed credit for that pair is
+$\min(a_rb_s,a_sb_r)$. Summing gives the exact deficit from
+$1-W/(2T)$. If $c_r=\min(a_r,b_r)$ then both cross-products are
+at least $c_rc_s$, hence the sharper bound in the main text.
+The identity is valid for pure clusters (where $c_r=0$), and when
+all clusters are pure the maximum is one. It needs no independence.
+
+For equal versus pair-weighted within rank, put
+$u_r=1/|M|$ and $\pi_r=w_r/W$, with $A_r\in[0,1]$.
+For any two probability vectors $p,q$ on a common finite set,
+$\left|\sum_j(p_j-q_j)f_j\right|\le
+\frac12\sum_j|p_j-q_j|$ for $0\le f_j\le1$: the positive
+coefficient sum equals the magnitude of the negative coefficient
+sum, and choosing $f_j=1$ on positive coefficients and zero
+elsewhere attains the bound over the enclosing cube.
+Apply this first to $\pi,u$; then add a category for between-residue
+credit, with probability $(T-W)/T$ under the pooled measure and
+zero under the equal-cluster measure. The resulting total
+variation is $1-\sum_r\min(w_r/T,u_r)$.
+Additionally,
+$\theta_W^*-\theta_W=\operatorname{Cov}_M(w_r,A_r)/\bar w_M$
+by expanding the covariance using uniform weights on $M$.
+These are finite identities, not assumptions that pair comparisons
+are independent. Degenerate denominators remain undefined.
+
+\paragraph{Computational reduction of the variance.}
+Write $S_Q=\sum_{r<s}Q_{rs}$. For a distinct triple $i,j,k$,
+sum the three adjacent edge-products, and for a distinct quadruple
+$i,j,k,l$, sum the three disjoint matchings. Then exactly
+\begin{align*}
+\E S_Q^2 &=
+ \sum_{i<j}\E Q_{ij}^2\\
+ &+2\sum_{i<j<k}\E(Q_{ij}Q_{ik}+Q_{ij}Q_{jk}+Q_{ik}Q_{jk})\\
+ &+2\sum_{i<j<k<l}\E(Q_{ij}Q_{kl}+Q_{ik}Q_{jl}+Q_{il}Q_{jk}).
+\end{align*}
+Every product in the expansion is counted exactly once before
+the factor two. For a multiset containing $h_u$ distinct clusters
+of each size $u$, there are $\prod_u\binom{H_u}{h_u}$ tuples
+of that type; within each tuple the summed motif expression
+is symmetric under name permutations. Evaluate each expectation
+using the joint hypergeometric marginal in equation~\eqref{eq:joint}.
+Subtract $(\E S_Q)^2$ and divide by $4T^2$.
+This reduces the number of evaluated size patterns to combinations
+with repetition of the observed distinct sizes, up to four.
+It does not approximate the underlying null. Floating-point
+summation is checked by exhaustive small-configuration enumeration;
+the exact moment formula is distinct from numerical arithmetic.
+
+\paragraph{Exact conditional fixed-score tail.}
+Midranks multiplied by two are integers, including tied scores.
+For each cluster enumerate all $\binom{m_r}{a_r}$ positive subsets,
+and tabulate the integer multiplicity of
+$2U_r=2\sum_{i\in I}R_{ri}-a_r(a_r+1)$.
+Independence of uniform assignments across clusters conditional
+on their counts implies multiplication of their generating
+polynomials, or integer convolution. The denominator of the
+resulting exact probability measure is the product of the
+binomial coefficients. Sum the coefficients at or above the
+observed integer numerator, divided by that denominator.
+This proof accounts exactly for ties and the discrete support.
+The pair-weighted variance follows by summing
+$(t-W)^2/(4W^2)$ against this distribution.
+
+\section{Fold partitions and their null centres}
+Let $f(i)$ identify a fixed fold, and let $s_i$ be predicted
+by a learning rule trained without any observations in fold $f(i)$.
+Because every residue belongs to one fold, opposite-class pairs
+split disjointly into three sets: within residue, different
+residues but same fold, and different folds. If $n_j$ and $A_j$
+are the count and rank average in class $j$, then
+$\theta_{\rm pool}=\sum_j n_jA_j/T$ and
+$\theta_{\rm WF}=(n_1A_1+n_2A_2)/(n_1+n_2)$.
+Zero-count terms are omitted. For the exact same-fold null:
+condition on all fold counts and all labels outside a given fold.
+Under global exchangeability, any pair inside the fold has equally
+likely opposite-class orientations given that the pair is mixed.
+The two orientations have rank credits summing to one; the
+trained rule and all its preprocessing are fixed conditional on
+outside labels and covariates. Therefore the expected unnormalised
+within-fold sum is one half of its fixed count of opposite-class
+pairs. By linearity of expectation given the fold counts,
+the summed same-fold numerator has expectation one half of
+the summed denominator. No independence among fitted folds
+is assumed. This establishes the claimed mean whenever the
+denominator is positive. The identical within-residue argument
+applies when all residue margins are conditioned on and residues
+remain grouped, under conditional exchangeability.
+
+For an intercept-only learner with two equal folds of size $m$,
+write $k_1,k_2$ for their positive counts. With $k_1>k_2$, the
+predictions for fold 1 equal $k_2/m$, lower than predictions
+for fold 2 equal to $k_1/m$. The cross-fold correctly ranked
+positive-negative pairs number $k_2(m-k_1)$, fewer than the
+reversed pairs $k_1(m-k_2)$. Their difference is
+$m(k_2-k_1)<0$. When $k_2>k_1$ the symmetric difference is
+negative, and when counts tie all comparisons tie. Same-fold
+scores always tie; the pooled AUROC is therefore at most
+one half and strictly smaller whenever counts differ and both
+classes exist. This mechanism requires no leakage. In more
+general fold/learner settings the pooled null mean must be
+calculated for that learning procedure and allocation design.
+
+\section{Additional simulation and reporting tables}
+The exact null contribution table reports all size-pair motifs.
+The mixed-pair distribution exposes the difference between pair
+counts and independent-cluster information. Size-conditioned shuffles
+preserve the number of positive labels in each exact size stratum
+and do not imply global exchangeability; nonsingleton shuffles
+condition on the restricted total. For the size association
+diagnostic, use the sum over size strata
+$(K_m-N_m K/N)^2/[N_m (K/N)(1-K/N)]$ and globally shuffle labels.
+Its permutation tail is not a test of every assumption of exchangeability.
+
+For extended power use independent Gaussian $U_r,\epsilon_i$,
+$L_i=\sqrt{\rho}U_{r(i)}+\sqrt{1-\rho}\epsilon_i+
+\beta z(\log m_{r(i)})$, rank the latent values and label the
+largest $K$. Replicate the full histogram and positive count
+by the same integer factor, increasing independent clusters.
+Use 9,999 independent simulated global null values and the
+add-one Monte Carlo test, then 1,200 independent test datasets
+per design. Binomial intervals are conditional on the random
+reference; they do not quantify biological or clinical power.
+At each grid point in the inversion with $\beta=0$, use 1,999
+independent values and twice the smaller add-one upper/lower tail,
+capped at one. This is a conservative pointwise two-sided
+test under the specified model; the set of nonrejected discrete
+grid points is a model-specific confidence set, not a continuous
+interval or an equivalence claim.
+
+For the covariance sensitivity experiment score independent null
+Gaussian observations by $d$, $S^{-1}d$, and
+$(0.9S+0.1I)^{-1}d$, where $S$ is the pooled unbiased within-class
+covariance. All listed designs have $q<n-2$. Do not substitute
+the known-covariance exact expectation for the estimated-covariance
+or shrinkage rules.
+
+The within-cluster simulation draws iid clusters from the aggregate
+empirical joint distribution of $(m,a)$, including pure clusters.
+For a shift $\delta_m$, two independent opposite-class score errors
+have difference $N(\delta_m,2)$, so $A(m)=\Phi(\delta_m/\sqrt2)$.
+The target equal-cluster mean is
+$\E[A(m)\mathbf{1}_{0<a<m}]/\Prb(0<a<m)$ and the target
+pair mean is $\E[a(m-a)A(m)]/\E[a(m-a)]$.
+An arbitrary additive cluster intercept cancels in each within
+comparison. We simulate 400 datasets and 399 iid cluster
+resamples; intervals with zero denominator are invalid and their
+counts are recorded. These are coverage calculations for the
+specified design rather than a proof of empirical interval validity.
+For the distinct original logistic-link marginal-score coverage
+design, the induced binary-label ICC is
+$4\operatorname{Var}\{\E_\epsilon[\operatorname{expit}
+(\sqrt\tau U+\sqrt{1-\tau}\epsilon)\mid U]\}$, using prevalence
+$1/2$ by symmetry. The score ICC itself is $\tau$.
+
+\clearpage
+\input{sizepair_table}
+\input{mixedpair_table}
+\clearpage
+\input{extended_power_table}
+\input{inversion_table}
+\clearpage
+\input{gaussian_design_table}
+\input{covariance_table}
+\clearpage
+\input{within_coverage_table}
+\input{gap_table}
+\clearpage
+\input{diagnostic_table}
+\input{oof_diagnostic_table}
+\clearpage
+\input{power_table}
+\input{coverage_table}
+\input{cv_table}
+\clearpage
 \end{document}

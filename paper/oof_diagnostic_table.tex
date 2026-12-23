@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Grouped four-feature refit: pair counts / AUROC for three exhaustive pair classes; 399 new global and 399 within-residue refitting permutations, 299 resampling refits and 50 reduced-training repetitions. Intervals are sensitivity estimates, not calibrated CV intervals.}
+\label{tab:oof_diagnostic}
+\begin{tabular}{lrr}
+\toprule
+Quantity & F8 & F9 \\
+\midrule
+Within residue & 221 / 0.5204 & 136 / 0.5809 \\
+Different residues, same fold & 16,870 / 0.5718 & 3,176 / 0.6234 \\
+Across folds & 156,923 / 0.5654 & 30,688 / 0.5858 \\
+Pooled global-null mean & 0.4829 & 0.4748 \\
+Within-fold global-null mean & 0.5008 & 0.5016 \\
+Intercept-only pooled null mean & 0.4440 & 0.4135 \\
+Conditional refit within-pair $p$ & 0.3500 & 0.0675 \\
+Within-pair refit 95\% sensitivity & [0.446, 0.610] & [0.452, 0.688] \\
+Mean distinct bootstrap residues & 325.7 & 121.5 \\
+Pooled refit bootstrap mean & 0.5470 & 0.5616 \\
+Reduced-training within-fold mean & 0.5680 & 0.6110 \\
+\bottomrule
+\end{tabular}
+\end{table}

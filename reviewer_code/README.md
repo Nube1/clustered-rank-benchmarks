@@ -28,3 +28,10 @@ The mapped source is an archived, previously matched substitution table, not the
 Do not substitute arbitrary data while claiming exact reproduction. The original CDC extraction, full structural feature matrix, score-version matching and predictor development-cohort overlap have not been independently reconstructed. The archived 17-feature fit is not the four-feature model. No patient-level records were used; clustering is by residue.
 
 All new JSON outputs default to ignored `build/` subfolders. Global and within-residue permutations test different hypotheses of exchangeability. Refitting bootstrap intervals are sensitivity analyses, not a guarantee of calibrated cross-validation inference. The simulations assess statistical properties under specified designs, not clinical prediction or clinical validation. Proofs and assumptions are in the manuscript and supplement.
+
+### Mathematical extension
+- extensions.py: exact hypergeometric mean/variance by size motifs, exact integer convolution of conditional Mann–Whitney tails, size-stratified/non-singleton permutations, weight distribution, grouped full-pipeline refits and bootstrap sensitivity.
+- extended_simulations.py: public aggregate-profile power, grid inversion, estimated-covariance and within-cluster coverage simulations.
+- provenance.py: validates the source archive hash, frozen normalized label join, all four scores, direct canonical AlphaMissense and pLDDT and reference residue.
+- extension_tables.py: generates the new LaTeX tables from aggregate results.
+Run \`python -m reviewer_code extend --compare\` publicly and add \`--mapped-csv <path>\` only with permission. Use \`python -m reviewer_code provenance <archive> --compare\` for the frozen-source audit. See the root README.
