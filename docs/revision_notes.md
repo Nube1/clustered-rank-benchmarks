@@ -42,3 +42,20 @@ labelling multiplicity; and the identified prevalence dispersion must be
 reported through the law of total variance, because pooling factorial moments
 across size strata attributes the size-prevalence trend to residue-level
 heterogeneity. No v1.6.0 number changed.
+
+## Version 1.8.0
+Response to three critique passes of the mathematical supplement. Corrected: the
+bivariate within-cluster exponent (now built from the integer doubled numerator
+with `lambda = lcm{2 w_r}`), the moment hypothesis of the plug-in identity, the
+proof that size-m clusters identify the first m moments, and the
+uniform-integrability step of the equal-size asymptotic. Added: closed-form
+conditional correlations `(1-c)/(2-c)` and `-c/(2-c)` for the apparent-AUROC
+variance, verified against simulation to 1.4%; the proposition that the
+randomisation null equals the constant-prevalence null given the total; the
+count-dispersion identity linking the excess to the factorial-moment estimand;
+and a notation section making the supplement self-contained.
+
+The critique's proposed counterexample to the simple bound's attainment
+characterisation does not hold, and the statement stands with its reasoning now
+explicit. Its findings about truncation describe a partial copy of the document,
+not the delivered one. No earlier numerical result changed.

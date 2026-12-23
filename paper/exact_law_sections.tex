@@ -67,21 +67,38 @@ cluster of type $(m,a)$ raises the contrast by exactly
 since every earlier cluster $s$ satisfies $p_s\le p_r$ and therefore contributes
 $m_sa_r-m_ra_s$. Accumulating \eqref{eq:recurrence} over the type list in that
 order, with state $(M,A,D)$, evaluates \eqref{eq:S1} without revisiting pairs.
-The state space is bounded by $N\times K\times\max D$, so the recurrence helps at
-moderate designs and does not rescue large ones.
+Since $|m_sa_r-m_ra_s|\le m_rm_s$, the contrast obeys
+$D\le\sum_{r<s}m_rm_s=(N^{2}-\sum_rm_r^{2})/2<N^{2}/2$, so the state space is
+$O(N^{3}K)$: polynomial, but about $1.6\times10^{11}$ at the F8 histogram, which
+is why the recurrence helps at moderate designs and does not rescue large ones.
+
+The same accumulation, run once on the observed labels rather than over tables,
+is the $O(R\log R)$ evaluation of $C_{\max}$: sort the clusters by nondecreasing
+$p_r$, sweep once while maintaining the running totals $M$ and $A$ of sizes and
+positive counts over the clusters already swept, and add $a_rM-m_rA$ at each
+step. The sort dominates the cost and the state is two integers. Ties in $p$ may
+be broken arbitrarily, since $p_r=p_s$ gives
+$D_{rs}=m_rm_s|p_r-p_s|=0$ and such a pair contributes nothing in either order.
 
 \paragraph{Worked example.}
 Take sizes $(1,2,2)$ with $K=2$. Under the global margin the ten labellings give
 \[
   P(z)=\frac{4z^{2}+4z^{5}+2z^{6}}{10},
 \]
-the three distinct contrasts arising from $(a_r)=(0,1,1)$, from
-$(1,1,0)$ and $(1,0,1)$, and from $(0,2,0)$ and $(0,0,2)$. Fixing the singleton
-negative and both positives inside the size-two stratum leaves six labellings and
+which may be checked by hand. The admissible count vectors $(a_1,a_2,a_3)$,
+their weights $w(n)=\prod_r\binom{m_r}{a_r}$ and their contrasts are: $(0,1,1)$,
+weight $\binom21\binom21=4$, $D=1+1+0=2$; $(1,1,0)$ and $(1,0,1)$, each of
+weight $\binom11\binom21=2$ and $D=1+2+2=5$; and $(0,2,0)$ and $(0,0,2)$, each
+of weight $1$ and $D=2+0+4=6$. The weights sum to $\binom52=10$.
+
+Fixing the singleton negative and both positives inside the size-two stratum
+removes the two vectors with $a_1=1$ and leaves $\binom10\binom42=6$
+labellings,
 \[
-  P(z)=\frac{4z^{2}+2z^{6}}{6}.
+  P(z)=\frac{4z^{2}+2z^{6}}{6},
 \]
-Both polynomials are reproduced exactly by the implementation.
+in agreement with the normalising constant $\prod_m\binom{H_mm}{K_m}$. Both
+polynomials are reproduced exactly by the implementation.
 
 \paragraph{Exact tails are not available at every design.}
 Enumeration visits $\prod_m\binom{H_m+m}{m}$ tables before the margin constraint.
@@ -148,6 +165,31 @@ margin the singleton contribution is \emph{not} constant, so the nonsingleton
 test there is a genuinely different test and not a reparameterisation.
 
 \section{A population estimand and what it identifies}\label{sec:identify}
+\begin{proposition}[The two nulls coincide]\label{prop:twonulls}
+Let labels be drawn independently with $\Prb(y_i=1)=p$ for every item, with $p$
+the same across clusters, and condition on $\sum_i y_i=K$. The resulting law of
+the labels is uniform over the $\binom{N}{K}$ assignments, for every
+$p\in(0,1)$, and therefore equals $H_C$.
+\end{proposition}
+
+\begin{proof}
+Each assignment with exactly $K$ positives has probability $p^K(1-p)^{N-K}$
+before conditioning, the same for all of them; dividing by their total gives the
+uniform law and cancels $p$.
+\end{proof}
+
+This resolves what would otherwise be a mismatch between the two halves of this
+supplement. The randomisation null of Sections~\ref{sec:moments}
+and~\ref{sec:exactlaw} and the model-based null of constant latent prevalence are
+the same null once the positive total is fixed, so the exact law computed there
+is also the exact law under ``no residue-level heterogeneity''. The null is
+\emph{not} the statement that the maximum is one half: binomial sampling alone
+makes the observed $a_r/m_r$ vary, and $\mu_C$ is precisely the resulting
+excess. What a rejection says is that the counts are more dispersed than
+constant-prevalence sampling at that histogram allows, which is a statement about
+the dispersion term in \eqref{eq:varcounts} and not about any particular
+mechanism behind it.
+
 The restricted maximum is label-adaptive, which invites the objection that its
 excess over the null mean estimates nothing. The objection is half right, and the
 half that is wrong is worth making precise.
@@ -158,7 +200,7 @@ with $a\mid(m,p)\sim\operatorname{Bin}(m,p)$. Write $(m,a)$ and $(m',a')$ for tw
 independent clusters.
 
 \begin{theorem}[Plug-in identity]\label{thm:plugin}
-Suppose $0<\E[a]<\E[m]$. Then, as $R\to\infty$,
+Suppose $\E[m^{2}]<\infty$ and $0<\E[a]<\E[m]$. Then, as $R\to\infty$,
 \begin{equation}\label{eq:S4}
   C_{\max}\ \xrightarrow{\ a.s.\ }\ \frac12+\frac{\E\bigl|m'a-ma'\bigr|}
   {2\,\E[a]\,\bigl(\E[m]-\E[a]\bigr)} ,
@@ -167,11 +209,19 @@ the ratio of a $U$-statistic of order two to a product of means.
 \end{theorem}
 
 \begin{proof}
-Numerator and denominator of $D/(2K(N-K))$ are, after division by $R^2$, a
-second-order $U$-statistic with bounded kernel and a product of sample means of
-bounded variables. The strong law for $U$-statistics and for means gives almost
-sure convergence of each, and the limit denominator is nonzero by assumption.
+After division by $R^2$ the numerator is the second-order $U$-statistic with
+kernel $\kappa((m,a),(m',a'))=|m'a-ma'|$ and the denominator is
+$2(K/R)(N/R-K/R)$. The kernel satisfies $0\le\kappa\le mm'$, so
+$\E|\kappa|\le\E[m]^2<\infty$ under $\E[m^{2}]<\infty$, and the strong law for
+$U$-statistics applies; $K/R$ and $N/R$ converge almost surely by the ordinary
+strong law. Since $\E[a]>0$ and $\E[m]-\E[a]>0$, there is almost surely an $R_0$
+beyond which $K>0$ and $N-K>0$, so the ratio is well defined eventually and
+converges to the ratio of the limits.
 \end{proof}
+
+The moment condition is not decorative. Without it the kernel need not be
+integrable and the $U$-statistic law of large numbers can fail; bounded cluster
+sizes, the case in every application we have in view, give it immediately.
 
 So the excess does converge, to a functional of the \emph{observable} joint law of
 $(m,a)$. What it does not do is identify the dispersion of the latent prevalences.
@@ -183,10 +233,15 @@ generally, clusters of size $m$ identify only the first $m$ moments of $F_m$.
 \end{proposition}
 
 \begin{proof}
-For $m=1$, $\Prb(a=1)=\E[p]$. For general $m$ the law of $a$ is the binomial
-mixture $\Prb(a=k)=\binom{m}{k}\E[p^k(1-p)^{m-k}]$, a linear functional of the
-first $m$ moments of $F_m$ only; two laws agreeing on those moments give the same
-distribution of $a$.
+For $m=1$, $\Prb(a=1)=\E[p]$, which depends on $F_1$ only through its mean. For
+general $m$, expanding $(1-p)^{m-k}$ gives
+$\Prb(a=k)=\binom{m}{k}\sum_{l=0}^{m-k}\binom{m-k}{l}(-1)^{l}\E[p^{k+l}]$, a
+linear functional of $\E[p],\dots,\E[p^{m}]$ alone, so two laws agreeing on the
+first $m$ moments give the same law of $a$. Conversely, in the monomial basis the
+map from $(\E[p],\dots,\E[p^{m}])$ to $(\Prb(a=k))_{k=1}^{m}$ is triangular with
+diagonal entries $\binom{m}{k}\ne0$, hence invertible, so those $m$ moments are
+identified and no more. Sharpness holds because two laws on $[0,1]$ can share
+their first $m$ moments and differ in the $(m+1)$-st.
 \end{proof}
 
 Proposition~\ref{prop:nonident} refutes an unrestricted dispersion claim and at
@@ -221,6 +276,28 @@ admissible and is reported as it stands: it indicates counts under-dispersed
 relative to binomial, and truncating it at zero would bias \eqref{eq:totalvar}
 upward.
 
+\paragraph{How the excess and the identified quantity are related.}
+Theorem~\ref{thm:plugin} and Proposition~\ref{prop:factorial} are not two
+unconnected facts. Under the same model, for a cluster of size $m$,
+\begin{equation}\label{eq:varcounts}
+  \operatorname{Var}(a\mid m)
+  =\underbrace{m\,\bar p(1-\bar p)}_{\text{binomial}}
+  +\underbrace{m(m-1)\operatorname{Var}(p\mid m)}_{\text{dispersion}},
+  \qquad \bar p=\E[p\mid m],
+\end{equation}
+by the law of total variance, so the \emph{entire} excess dispersion of the
+observable counts over binomial is $m(m-1)\operatorname{Var}(p\mid m)$ --- exactly
+the quantity Proposition~\ref{prop:factorial} identifies. The restricted maximum
+is an increasing functional of the spread of the $a_r/m_r$ through $\E|m'a-ma'|$
+in \eqref{eq:S4}, and \eqref{eq:varcounts} says that spread retains a binomial
+floor even when $\operatorname{Var}(p\mid m)=0$. That floor is what the null mean
+$\mu_C$ measures. The excess therefore responds to the dispersion term, but
+through a mean absolute difference rather than a variance, so it is monotone in
+$\operatorname{Var}(p\mid m)$ only within a parametric family and is not a
+reparameterisation of it. Equation~\eqref{eq:varcounts} is the honest statement of
+the link; Proposition~\ref{prop:factorial} is what to estimate when the dispersion
+itself is the question.
+
 Two cautions attach to this estimand. It presumes binomial sampling within a
 cluster, which is a modelling assumption and not a consequence of
 exchangeability; and it describes the joint law of sizes and counts, so it is
@@ -233,24 +310,40 @@ reporting actually requires.
 
 \paragraph{Joint law.}
 Condition on every mixed cluster's class counts and on the score midranks. For a
-mixed cluster $r$ let $2U_r$ be the doubled tie-aware Mann--Whitney numerator, an
-integer, and let $w_r=a_rb_r$. Define the bivariate generating polynomial
+mixed cluster $r$ write $w_r=a_rb_r$ and let
+\[
+  V_r(I)=\sum_{i\in I}\ \sum_{j\notin I} 2h(s_i,s_j)\ \in\ \mathbb Z
+\]
+be the doubled tie-aware Mann--Whitney numerator of the allocation $I$, so that the
+cluster's within-cluster AUROC is $A_r=V_r/(2w_r)$. Define the bivariate generating
+polynomial
 \begin{equation}\label{eq:S5}
   P_r(z,y)=\binom{m_r}{a_r}^{-1}\sum_{|I|=a_r}
-  z^{\,2U_r(I)}\,y^{\,\lambda\,U_r(I)/w_r},
+  z^{\,V_r(I)}\,y^{\,(\lambda/2w_r)\,V_r(I)},
+  \qquad \lambda=\operatorname{lcm}\{2w_r:r\in M\} .
 \end{equation}
-where $\lambda=\operatorname{lcm}\{w_r:r\in M\}$ makes every $y$ exponent an
-integer. Independence of the within-cluster allocations given the counts gives
+Taking the least common multiple of the \emph{doubled} weights is what makes the
+$y$ exponent an integer: $2w_r$ divides $\lambda$ and $V_r(I)$ is an integer, so
+$(\lambda/2w_r)V_r(I)\in\mathbb Z$. Using $\operatorname{lcm}\{w_r\}$ with an
+exponent $\lambda A_r$ would not do, because $A_r$ can be a half-integer multiple
+of $1/w_r$ when ties occur: a mixed cluster with $a_r=b_r=1$ and a tied pair has
+$V_r=1$ and $w_r=1$, so $\lambda A_r=1/2$ and the object would not be a
+polynomial. Independence of the within-cluster allocations given the counts gives
 $\prod_{r\in M}P_r(z,y)$, whose coefficient of $z^{t}y^{u}$ is the exact joint
-probability that $2W\theta^{*}_W=t$ and $|M|\,\theta_W=u/\lambda$. Marginalising
+probability that $2W\theta^{*}_W=t$ and $|M|\,\theta_W=2u/\lambda$, since
+$\sum_r A_r=\sum_r V_r/(2w_r)=(2/\lambda)\sum_r(\lambda/2w_r)V_r$. Marginalising
 in $y$ recovers the polynomial of Section~\ref{sec:inequalities}; marginalising in $z$ gives the exact
 law of the equal-cluster statistic, which the manuscript otherwise calibrates by
 permutation.
 
-Both marginals have mean one half, by the argument of Section~\ref{sec:validnulls} applied in each
-cluster, but the two statistics are \emph{dependent}: on the configuration with
-mixed clusters of sizes $(2,3,3)$ and class counts $(1,1,2)$ the exact covariance
-is $1/20$. Reporting both therefore does not furnish two independent tests of the
+Both marginals have mean one half, by the argument of
+Section~\ref{sec:validnulls} applied in each cluster, but the two statistics are
+\emph{dependent}. Take three mixed clusters of sizes $(2,3,3)$ with class counts
+$a=(1,1,2)$ and distinct scores, so $w=(1,2,2)$, $W=5$ and $|M|=3$. Enumerating
+the $\binom21\binom31\binom32=18$ allocations and reading off
+$\theta^{*}_W=\sum_rw_rA_r/5$ and $\theta_W=\sum_rA_r/3$ gives both marginals
+exactly $1/2$ and
+$\operatorname{Cov}(\theta^{*}_W,\theta_W)=1/20$. Reporting both therefore does not furnish two independent tests of the
 same conditional null, and a multiplicity adjustment that assumes independence is
 not appropriate for that pair.
 
@@ -271,16 +364,27 @@ fractional coordinate.
 \end{proposition}
 
 \begin{proof}
-A linear programme on a polytope defined by one equality and box constraints; the
-greedy fill is the standard continuous-knapsack solution, and the exchange
-argument that proves it is the one used for Proposition~3.
+The feasible set is a polytope cut out by one equality and box constraints and
+the objective is linear, so an optimum is attained. Suppose at a maximiser two
+coordinates satisfy $u_r/\pi_r>u_s/\pi_s$ with $A_r<1$ and $A_s>0$. Move
+$\epsilon/\pi_r$ into $A_r$ and $\epsilon/\pi_s$ out of $A_s$ for small
+$\epsilon>0$: the equality is preserved and the objective rises by
+$\epsilon(u_r/\pi_r-u_s/\pi_s)>0$, a contradiction. So at the maximum every
+coordinate of strictly larger ratio is saturated before any of smaller ratio is
+used, which is the greedy fill, with at most one coordinate strictly between $0$
+and $1$ where the budget runs out. The minimum is the same argument reversed.
 \end{proof}
 
 Because $u_r$ is constant, $u_r/\pi_r\propto 1/w_r$: the equal-cluster average is
 maximised by concentrating correct rankings in the \emph{lightest} mixed clusters.
-The range is wide whenever pair weights are uneven. With weights $(1,1,1,4)$ and
-$\theta^{*}_W=0.5$, the equal-cluster average can be anywhere in
-$[0.219,0.781]$. Agreement between the two statistics in the worked example is
+The range is wide whenever pair weights are uneven. With weights $(1,1,1,4)$,
+so $W=7$ and $\pi=(\tfrac17,\tfrac17,\tfrac17,\tfrac47)$, and
+$\theta^{*}_W=\tfrac12$: for the maximum fill the three light clusters, costing
+$\tfrac37$, then set $A_4=(\tfrac12-\tfrac37)/\tfrac47=\tfrac18$, giving
+$\tfrac14(3+\tfrac18)=\tfrac{25}{32}=0.78125$; for the minimum fill the heavy
+cluster alone, $A_4=\tfrac12/\tfrac47=\tfrac78$, giving
+$\tfrac14\cdot\tfrac78=\tfrac{7}{32}=0.21875$. So the equal-cluster average can
+lie anywhere in $[0.219,0.781]$. Agreement between the two statistics in the worked example is
 therefore an empirical fact about those data, not a structural consequence, and
 Table~\ref{tab:mixedpair} is the sufficient statistic a reader needs in order to
 judge it.
@@ -290,26 +394,64 @@ Section~\ref{sec:gauss} gives $\E_0\theta_{\mathrm{app}}$ for the known-covarian
 mean-difference rule. Its variance decomposes over three classes of training
 pair, and the apparent-to-test gap has a variance that is simply additive.
 
-Condition on the fitted direction $d$, and write $\rho=\|d\|$,
-$c=1/n_1+1/n_0$. For an opposite-class training pair $(i,j)$ the score
-difference is $N(\rho^2,(2-c)\rho^2)$, as in Section~\ref{sec:gauss}, so with
-$\Delta_{ij}=s_i-s_j$ and $p(\rho)=\Phi\bigl(\rho/\sqrt{2-c}\bigr)$,
+Here $T=n_1n_0$ counts opposite-class \emph{training} pairs, the Gaussian
+analogue of the clustered $T=K(N-K)$ and not the same quantity.
+
+\begin{lemma}[Conditional second-order structure]\label{lem:cond}
+Let $Z_1=X_i-X_j$ and $Z_2=X_k-X_l$ be two opposite-class training differences
+and $d=\bar X_1-\bar X_0$, with $c=1/n_1+1/n_0$. Then $Z_1-d$ is independent of
+$d$, $\operatorname{Cov}(Z_1-d)=(2-c)I_q$, and
+\[
+  \operatorname{Cov}(Z_1-d,\,Z_2-d)=
+  \begin{cases}
+    (1-c)I_q, & \text{the pairs share exactly one observation},\\[2pt]
+    -c\,I_q,  & \text{the pairs are disjoint}.
+  \end{cases}
+\]
+Consequently, given $d$ with $\rho=\|d\|$, the scalar differences
+$\Delta=d^\top Z$ are jointly normal with mean $\rho^{2}$, variance
+$(2-c)\rho^{2}$ and correlation
+\begin{equation}\label{eq:corr}
+  r_{\mathrm{sh}}=\frac{1-c}{2-c},\qquad r_{\mathrm{dis}}=\frac{-c}{2-c}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$\operatorname{Cov}(Z_1,d)=\operatorname{Cov}(X_i,\bar X_1)+
+\operatorname{Cov}(-X_j,-\bar X_0)=(1/n_1+1/n_0)I_q=cI_q$, and
+$\operatorname{Cov}(d)=cI_q$, so the regression coefficient of $Z_1$ on $d$ is
+$cI_q(cI_q)^{-1}=I_q$ and the residual $Z_1-d$ is uncorrelated with $d$, hence
+independent by joint Gaussianity. For the residual covariances,
+$\operatorname{Cov}(Z_1-d,Z_2-d)=\operatorname{Cov}(Z_1,Z_2)-cI_q$, and
+$\operatorname{Cov}(Z_1,Z_2)$ is $2I_q$ when the pairs coincide, $I_q$ when they
+share exactly one observation, because that observation contributes its own
+variance and the others are independent, and $0$ when they are disjoint. Scalar
+differences follow from $\Delta=d^\top Z$ with $d$ fixed.
+\end{proof}
+
+Write $p(\rho)=\Phi\bigl(\rho/\sqrt{2-c}\bigr)$ for the conditional probability
+that one difference is positive, and let $q(r,\rho)$ be the bivariate normal
+probability that two differences with correlation $r$ are both positive. The
+three pair classes --- identical, sharing one observation, disjoint --- have
+counts $T$, $T(n_1+n_0-2)$ and $T(n_1-1)(n_0-1)$, which sum to $T^{2}$ as they
+must: choosing a second pair that shares the positive leaves $n_0-1$ negatives,
+sharing the negative leaves $n_1-1$ positives, and the remaining
+$(n_1-1)(n_0-1)$ choices are disjoint. The law of total variance over
+$\rho^{2}=cV$, $V\sim\chi^2_q$, then gives the closed form
 \begin{equation}\label{eq:S6}
   \operatorname{Var}\bigl(\theta_{\mathrm{app}}\bigr)
-  =\E_\rho\Bigl[\tfrac{1}{T^2}\Bigl(
+  =\E_V\Bigl[\tfrac{1}{T^2}\Bigl(
     T\,p(1-p)
-    +\!\!\sum_{\text{share one}}\!\!\bigl[q_{\mathrm{sh}}-p^2\bigr]
-    +\!\!\sum_{\text{disjoint}}\!\!\bigl[q_{\mathrm{dis}}-p^2\bigr]\Bigr)\Bigr]
-  +\operatorname{Var}_\rho\bigl(p(\rho)\bigr),
+    +T(n_1{+}n_0{-}2)\bigl[q(r_{\mathrm{sh}},\rho)-p^2\bigr]
+    +T(n_1{-}1)(n_0{-}1)\bigl[q(r_{\mathrm{dis}},\rho)-p^2\bigr]\Bigr)\Bigr]
+  +\operatorname{Var}_V\bigl(p(\rho)\bigr).
 \end{equation}
-where $q_{\mathrm{sh}}$ and $q_{\mathrm{dis}}$ are the joint probabilities that
-both differences are positive for two pairs sharing one observation and for two
-disjoint pairs. Each is a bivariate normal orthant probability at the
-corresponding correlation of $(\Delta_{ij},\Delta_{kl})$ given $d$, and the three
-classes have counts $T$, $n_1n_0(n_1+n_0-2)$ and $n_1n_0(n_1-1)(n_0-1)$. The
-outer expectation is over $\rho^2=cV$, $V\sim\chi^2_q$, as in Section~\ref{sec:gauss}. We give
-the decomposition and its pair counts, and do not assert a closed form for the
-orthant probabilities; the manuscript's reported variances are simulated.
+Every ingredient is explicit: the correlations are \eqref{eq:corr}, the orthant
+probability $q$ is a bivariate normal rectangle probability, and the outer
+expectation is a one-dimensional $\chi^2_q$ integral. Evaluated by quadrature,
+\eqref{eq:S6} reproduces the simulated variance of $\theta_{\mathrm{app}}$ to
+within $1.4$ per cent at $(q,n_1,n_0)=(17,250,136)$, $(40,200,200)$ and
+$(5,200,200)$.
 
 The gap, by contrast, is clean.
 
@@ -344,12 +486,31 @@ carried that variance. Simulation at the designs of
 Table~\ref{tab:gaussiangrid} reproduces both claims.
 
 \paragraph{Power under a specified alternative.}
-The machinery of Section~\ref{sec:exactlaw} also gives exact power once an
-alternative is specified as a law on count tables. Replace the null weight
-$w(n)$ in \eqref{eq:S1} by the probability that independent clusters realise
-table $n$ under the specified law, condition on whichever margins the test
-conditions on, and sum the alternative mass over the null rejection region
-$\{n:D(n)\ge d_\alpha\}$. This is exact for the same designs on which
-\eqref{eq:S1} is exact, and it makes explicit that power is a property of the
-alternative, the histogram and the conditioning scheme jointly, rather than of
-the test alone.
+The machinery of Section~\ref{sec:exactlaw} also gives exact power, but the
+statement needs care, because the margins the test conditions on are random
+under an alternative. Fix an alternative $P_{\mathrm{alt}}$ as a law on count
+tables, for instance independent clusters with
+$a_r\mid m_r\sim\operatorname{Bin}(m_r,p_r)$ and $p_r\sim F_{m_r}$. The test is
+conditional, so its critical value is a function of the realised margins: for a
+margin value $\mathbf K$ let $d_\alpha(\mathbf K)$ be the smallest $d$ with
+$\Prb_0(D\ge d\mid\mathbf K)\le\alpha$, computed from \eqref{eq:S1} restricted to
+the matching admissible set. The power is the average of the conditional powers
+over the alternative's own margin law,
+\begin{equation}\label{eq:power}
+  \text{power}=\sum_{\mathbf K}P_{\mathrm{alt}}(\mathbf K)
+  \sum_{\substack{n:\ \mathrm{margins}(n)=\mathbf K\\ D(n)\ge d_\alpha(\mathbf K)}}
+  P_{\mathrm{alt}}(n\mid\mathbf K),
+\end{equation}
+with $\mathbf K=K$ under the global scheme and $\mathbf K=(K_m)_m$ under
+exact-size margins. Conditioning on the realised margins is what keeps the level
+at $\alpha$; averaging over them is what makes the result a power. Treating
+$d_\alpha$ as a single number would conflate the two.
+
+Equation~\eqref{eq:power} is exact on the same designs on which \eqref{eq:S1} is
+exact, and that is a real limitation rather than a formality: those designs are
+small, and the histograms to which the test is actually applied are not among
+them. There power must be simulated, as in the manuscript's synthetic
+sensitivity tables. What \eqref{eq:power} supplies is a reference against which
+a simulated power can be checked at small designs, and an explicit statement
+that power depends on the alternative, the histogram and the conditioning scheme
+jointly.

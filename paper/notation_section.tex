@@ -1,0 +1,112 @@
+\section{Notation, scope and what is proved where}\label{sec:notation}
+This supplement is written to be read on its own. Everything it uses is defined
+here or at first use; cross-references to the manuscript are for context only and
+nothing below depends on them.
+
+\paragraph{The tie-aware rank statistic.}
+Items $i=1,\dots,N$ fall into nonempty disjoint clusters $r=1,\dots,R$, with
+$r(i)$ the cluster of item $i$. Each item carries $y_i\in\{0,1\}$. Write
+$a_r$ and $b_r$ for the positive and negative counts in cluster $r$,
+$m_r=a_r+b_r\ge1$ for its size, $p_r=a_r/m_r$, $N=\sum_r m_r$, $K=\sum_r a_r$ with
+$0<K<N$, $T=K(N-K)$ for the number of opposite-class pairs,
+$w_r=a_rb_r$, $W=\sum_r w_r$ for those inside a cluster, and
+$M=\{r:w_r>0\}$ for the mixed clusters. Let $H_m$ be the number of clusters of
+size $m$, so $\sum_m H_m=R$, and $S=H_1$ the number of singletons. For scores
+$s$, put
+\begin{equation}\label{eq:h}
+  h(u,v)=\mathbf 1\{u>v\}+\tfrac12\mathbf 1\{u=v\},
+\end{equation}
+the half-credit convention for ties, and define the pooled statistic
+\begin{equation}\label{eq:theta}
+  \theta(s)=\frac1T\sum_{i:y_i=1}\ \sum_{j:y_j=0} h(s_i,s_j),
+\end{equation}
+the normalised Mann--Whitney statistic, equal to the area under the receiver
+operating characteristic curve under mid-ranks. For $r\in M$ let
+$A_r(s)=w_r^{-1}\sum h(s_i,s_j)$ over opposite-class pairs inside cluster $r$.
+The three derived statistics are
+\begin{equation}\label{eq:thetas}
+  \theta_W=\frac{1}{|M|}\sum_{r\in M}A_r,\qquad
+  \theta^{*}_W=\frac{1}{W}\sum_{r\in M}w_rA_r,\qquad
+  \theta_B=\frac{1}{T-W}\sum_{\substack{y_i=1,\ y_j=0\\ r(i)\ne r(j)}}h(s_i,s_j),
+\end{equation}
+the equal-cluster average, the pair-weighted average and the between-cluster
+statistic, the first two undefined when $W=0$ and the third when $W=T$. A score
+is \emph{cluster-level} if $s_i$ depends on $i$ only through $r(i)$.
+
+\paragraph{The restricted maximum and the contrast.}
+$C_{\max}=\max\{\theta(s):s\text{ cluster-level}\}$ is the largest pooled value
+any cluster-level score can reach on the observed labels. It satisfies
+$C_{\max}\ge\theta(s)$ for every cluster-level $s$, by definition, and
+\begin{equation}\label{eq:cd}
+  C_{\max}=\tfrac12+\frac{D}{2K(N-K)},\qquad
+  D=\sum_{r<s}D_{rs},\qquad D_{rs}=\bigl|m_sa_r-m_ra_s\bigr| ,
+\end{equation}
+which is Proposition~1 of the manuscript and is reproved in
+Section~\ref{sec:attain}. We write $D_{\mathrm{obs}}$ for the value of $D$ at the
+observed labels, $D_{\mathrm{sing}}$ and $D_{>1}$ for the parts of $D$
+contributed by pairs that do and do not involve a singleton, and $D(n)$ for $D$
+regarded as a function of an occupancy table $n$. Because $K$ and $N$ are fixed
+under both null schemes below, $C_{\max}$ and $D$ are increasing functions of one
+another, and a test on either is the same test.
+
+\paragraph{The simple bound and the null excess.}
+The \emph{simple bound} is the inequality
+\begin{equation}\label{eq:simplebound}
+  C_{\max}\ \le\ 1-\frac{W}{2T},
+\end{equation}
+obtained by giving every between-cluster pair full credit and every
+within-cluster pair the half credit it must receive. The \emph{null excess} is
+$\mu_C-\tfrac12$, where $\mu_C=\E_0[C_{\max}]$ under the null named, and
+$L_S$ denotes the part of that excess contributed by pairs involving at least one
+singleton, so the singleton \emph{share} is $L_S/(\mu_C-\tfrac12)$.
+
+\paragraph{The two nulls and the test.}
+$H_C$ assigns $K$ positive labels uniformly among the $N$ items with the cluster
+sizes held fixed; under exact-size margins the positive total $K_m$ is instead
+fixed inside each size stratum. A one-sided test rejects for large
+$D_{\mathrm{obs}}$: its exact $p$-value is $\Prb_0(D\ge D_{\mathrm{obs}})$, with
+ties counted against rejection, and its Monte Carlo counterpart from $B$ draws is
+the add-one value $(1+\#\{D^{(b)}\ge D_{\mathrm{obs}}\})/(1+B)$, whose binomial
+interval describes simulation error only. The permutation scheme must match the
+conditioning scheme: permuting all labels generates $H_C$, while permuting
+\emph{within each size stratum} generates the exact-size null. A global
+permutation does not generate the exact-size null, and the two give different
+tests, as Section~\ref{sec:singleton} shows.
+
+\paragraph{The Gaussian sections are a separate setting.}
+Sections~\ref{sec:gauss} and~\ref{sec:gaussvar} concern independent
+observations $X_i\in\mathbb R^q$ with no clustering at all, $n_1$ positives and
+$n_0$ negatives, $c=1/n_1+1/n_0$, $d=\bar X_1-\bar X_0$, $\rho=\|d\|$,
+$V\sim\chi^2_q$, and $T=n_1n_0$ reused for the number of training pairs. They
+describe what a fitted rule does to an apparent rank statistic, which is a
+question about fitting rather than about clustering, and they are included
+because the manuscript's validation section needs a case where the answer is
+exact. Nothing in them is a result about clustered features: the score
+differences are no longer independent across pairs once observations share a
+cluster, and neither the Student-$t$ expectation nor the variance decomposition
+survives that. We make no claim for the clustered case.
+
+\paragraph{What is proved, what is computed, what is simulated.}
+Sections~\ref{sec:attain} to~\ref{sec:gaussvar} contain proofs. Exact numerical
+claims --- the worked polynomials, the null means at the two reported histograms,
+the covariance $1/20$, the range $[0.219,0.781]$ --- are finite computations,
+each derived in the text and reproduced by the implementation in
+\texttt{reviewer\_code/}; the verification protocol in
+Section~\ref{sec:verification} lists what was checked against exhaustive
+enumeration. Quantities described as simulated --- the coverage tables, the
+power tables, the variance checks --- are Monte Carlo, with their design
+parameters in the tables cited at each point. Where a quantity is out of
+computational reach we say so and report the Monte Carlo estimate as such rather
+than presenting it as exact.
+
+\paragraph{The worked data.}
+The two histograms used throughout are the F8 and F9 substitution profiles of the
+manuscript's Section~6: $N=855$, $K=521$, $R=515$ with sizes
+$305,123,55,23,7,2$ at $m=1,\dots,6$; and $N=386$, $K=250$, $R=192$ with sizes
+$86,44,43,13,5,1$. The clusters are protein residues and the items are
+amino-acid substitutions at them; the label is a historical severity category.
+The aggregate size and count profiles are committed with the code and suffice for
+every calculation in this supplement. The variant-level table is not
+redistributed, because it carries per-record severity labels under the source
+data-use restrictions, so the empirical quantities here can be recomputed from
+the committed aggregates but the underlying records cannot be inspected.

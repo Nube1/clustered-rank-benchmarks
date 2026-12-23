@@ -236,5 +236,98 @@ class ExactDistributionTests(unittest.TestCase):
         yield from walk(0, {})
 
 
+
+
+class CritiqueResponseTests(unittest.TestCase):
+    """Claims added in v1.8.0 in response to the supplement critique."""
+
+    def test_simple_bound_not_attained_with_two_mixed_clusters(self):
+        """The 'at most one mixed cluster' characterisation holds even at equal proportions.
+
+        A critique proposed equal-proportion mixed clusters as a counterexample. It is
+        not one: equal proportions make the pair's orientation immaterial, not its
+        forfeited credit zero.
+        """
+        from fractions import Fraction as F
+        from itertools import combinations
+        for counts in ([(1, 1), (1, 1)], [(2, 2), (1, 1)], [(1, 1), (2, 2), (3, 3)],
+                       [(1, 2), (2, 4)], [(3, 1), (6, 2)]):
+            a = [c[0] for c in counts]
+            b = [c[1] for c in counts]
+            m = [x + y for x, y in zip(a, b)]
+            N, K = sum(m), sum(a)
+            T = K * (N - K)
+            D = sum(abs(m[s] * a[r] - m[r] * a[s]) for r, s in combinations(range(len(a)), 2))
+            cmax = F(1, 2) + F(D, 2 * T)
+            bound = 1 - F(sum(x * y for x, y in zip(a, b)), 2 * T)
+            deficit = sum(min(a[r] * b[s], a[s] * b[r])
+                          for r, s in combinations(range(len(a)), 2))
+            self.assertEqual(bound - cmax, F(deficit, T), counts)
+            self.assertLess(cmax, bound, counts)          # never attained: two or more mixed
+        # and with one mixed cluster it IS attained
+        a, b = [1, 2, 0], [1, 0, 3]
+        m = [x + y for x, y in zip(a, b)]
+        N, K = sum(m), sum(a)
+        T = K * (N - K)
+        D = sum(abs(m[s] * a[r] - m[r] * a[s]) for r, s in combinations(range(3), 2))
+        self.assertEqual(F(1, 2) + F(D, 2 * T),
+                         1 - F(sum(x * y for x, y in zip(a, b)), 2 * T))
+
+    def test_bivariate_exponent_is_an_integer(self):
+        """lcm of the DOUBLED pair weights is what makes the y exponent integral."""
+        import math
+        for w in ([1, 1], [1, 2, 3], [2, 3, 4], [1, 4, 6]):
+            lam = math.lcm(*[2 * x for x in w])
+            for x in w:
+                self.assertEqual(lam % (2 * x), 0, (w, x))
+        # the failing case for the naive choice: a tied 1-vs-1 cluster has 2U = 1
+        w = [1]
+        self.assertNotEqual((math.lcm(*w) * 1) % 2, 0)   # lcm{w} * U = 1/2, not an integer
+
+    def test_count_dispersion_identity(self):
+        """Var(a | m) = m pbar (1-pbar) + m(m-1) Var(p), linking the excess to Prop 7."""
+        rng = np.random.default_rng(5)
+        for m, law in ((3, [0.2, 0.8]), (4, [0.5]), (5, [0.1, 0.4, 0.9])):
+            p = np.array(law)
+            draws = rng.choice(p, size=300000)
+            a = rng.binomial(m, draws)
+            predicted = m * p.mean() * (1 - p.mean()) + m * (m - 1) * p.var()
+            self.assertLess(abs(a.var() - predicted) / predicted, 0.02, (m, law))
+
+    def test_randomisation_null_equals_constant_prevalence_null(self):
+        """iid Bernoulli(p) labels conditioned on the total are uniform, for every p."""
+        from math import comb
+        from itertools import combinations
+        N, K = 6, 3
+        for p in (0.2, 0.5, 0.9):
+            # exact, not simulated: every K-subset has the same unconditional mass
+            masses = {s: p ** K * (1 - p) ** (N - K) for s in combinations(range(N), K)}
+            total = sum(masses.values())
+            for s, v in masses.items():
+                self.assertAlmostEqual(v / total, 1 / comb(N, K), places=12)
+
+    def test_gaussian_conditional_covariance_structure(self):
+        """Residual covariances behind the orthant correlations (1-c)/(2-c) and -c/(2-c)."""
+        rng = np.random.default_rng(17)
+        for q, n1, n0 in ((1, 60, 60), (2, 50, 40)):
+            c = 1 / n1 + 1 / n0
+            reps = 40000
+            R1 = np.empty((reps, q)); R2 = np.empty((reps, q)); R3 = np.empty((reps, q))
+            for t in range(reps):
+                X1 = rng.standard_normal((n1, q)); X0 = rng.standard_normal((n0, q))
+                d = X1.mean(0) - X0.mean(0)
+                R1[t] = X1[0] - X0[0] - d        # reference pair
+                R2[t] = X1[0] - X0[1] - d        # shares the positive
+                R3[t] = X1[1] - X0[1] - d        # disjoint from the reference
+            self.assertLess(abs(R1.var() - (2 - c)), 0.05, (q, n1, n0))
+            self.assertLess(abs((R1 * R2).mean() - (1 - c)), 0.05, (q, n1, n0))
+            self.assertLess(abs((R3 * R1).mean() + c), 0.05, (q, n1, n0))
+
+    def test_training_pair_classes_partition(self):
+        """T + T(n1+n0-2) + T(n1-1)(n0-1) = T^2 for every design."""
+        for n1, n0 in ((5, 4), (250, 136), (200, 200), (1, 7)):
+            T = n1 * n0
+            self.assertEqual(T + T * (n1 + n0 - 2) + T * (n1 - 1) * (n0 - 1), T * T)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

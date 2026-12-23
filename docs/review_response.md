@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.7.0
+# Revision response and evidence register — v1.8.0
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.7.0 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.8.0 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -77,3 +77,64 @@ Replacement prose for the manuscript and supplement was drafted for this revisio
 transcribed from the external proof document, which was not reachable. The mathematics and the
 code are verified as recorded above; the wording should be reconciled against that document before
 submission.
+
+## 6. Version 1.8.0: response to the supplement critique
+
+Three critique passes were supplied. They were triaged by checking each load-bearing claim
+numerically rather than by accepting or rejecting it on reading. The outcome was four genuine
+defects, two gaps that are now closed with new results, one claim in the critique that is itself
+wrong, and a large block of findings that are artefacts of a truncated copy of the document.
+
+### Genuine defects, corrected
+
+| Defect | Correction |
+|---|---|
+| **The bivariate exponent was not an integer.** The joint within-cluster polynomial used `y^(lambda U_r / w_r)` with `lambda = lcm{w_r}`, but only `2U_r` is an integer, so a tied 1-versus-1 cluster gives the exponent 1/2 and the object is not a polynomial. The critique found this; it was a real error in a central construction. | The numerator is now written as the integer `V_r = 2U_r` throughout and `lambda = lcm{2 w_r}`, with exponent `(lambda / 2 w_r) V_r`. The coefficient statement is corrected to `|M| theta_W = 2u/lambda`. The failing case is given in the text so the choice cannot be undone by a later editor. |
+| **Theorem on the plug-in identity had an unstated hypothesis.** The proof called the U-statistic kernel bounded while the theorem allowed an unbounded size law. | `E[m^2] < infinity` is now a hypothesis, the kernel bound `0 <= kappa <= m m'` is given, and the almost sure eventual positivity of `K(N-K)` is argued from the strong law rather than assumed. |
+| **"Clusters of size m identify only the first m moments" was asserted.** | Proved: the binomial mixture expands to a linear functional of the first m moments, and the map to `P(a=k)` is triangular with nonzero diagonal, hence invertible. Sharpness is stated separately. |
+| **The uniform-integrability step was too terse** to reconstruct. | Rewritten with `E Z_m = 0`, `sup_m E Z_m^2 = 1`, Markov, and the explicit "convergence in distribution plus uniform integrability gives convergence of means". |
+
+### Gaps closed with new results
+
+| Gap | New result |
+|---|---|
+| The apparent-AUROC variance was left with its orthant probabilities unspecified, so a reader could not compute it. | **Now closed form.** Conditional on the fitted direction, two score differences are bivariate normal with correlation `(1-c)/(2-c)` when their training pairs share one observation and `-c/(2-c)` when disjoint. Proved through the residual `Z - d`, which is independent of `d` with covariance `(2-c)I`, `(1-c)I` and `-cI` in the three cases. The variance is then a one-dimensional chi-square integral of bivariate normal orthant probabilities, and quadrature reproduces the simulated variance to within 1.4% at `(q,n1,n0) = (17,250,136)`, `(40,200,200)` and `(5,200,200)`. |
+| The randomisation null and the model-based null were presented without being reconciled, which a critique called the most fundamental gap. | **They coincide.** Labels drawn independently with a common prevalence `p` and conditioned on the total are uniform over the `C(N,K)` assignments, for every `p`. So the exact law is also the exact law under "no residue-level heterogeneity", and the null is not the claim that the maximum is one half: binomial sampling alone disperses the observed proportions, and `mu_C` is exactly that floor. |
+| The excess was never connected to the factorial-moment estimand. | `Var(a | m) = m pbar (1-pbar) + m(m-1) Var(p | m)`: the entire excess dispersion of the counts over binomial is the identified quantity. The excess responds to it through a mean absolute difference rather than a variance, so it is monotone in it only within a parametric family. Stated as the link, with that qualification. |
+
+### A critique claim that is wrong
+
+The second pass offered a counterexample to "the simple bound is attained if and only if at most
+one cluster is mixed": two mixed clusters with equal proportions, where `D_rs = 0`. **The
+counterexample fails.** The deficit from the bound is `sum min(a_r b_s, a_s b_r) / T`, and for two
+mixed clusters both cross-products are strictly positive whatever the proportions. Equal
+proportions make the pair's *orientation* immaterial, not its forfeited credit zero. Two clusters
+with counts `(1,1)` each give `C_max = 1/2` against a bound of `3/4`. Verified on five
+configurations, each matching the deficit formula exactly; the reasoning is now spelled out in the
+text so the point is not re-raised.
+
+### Findings that do not apply
+
+A large block of the critique — the supplement truncated mid-Section 10, Sections 11 and 12
+missing, Tables S2, S5 and S14 absent, "the exhaustive enumeration checks are claimed but not
+shown" — describes a truncated copy. The delivered supplement is complete: 23 pages in this
+version, with Tables S1 to S14 and the verification protocol present. Those findings are recorded
+here rather than acted on.
+
+### Presentation, now addressed
+
+A new opening section gives the notation in full: the tie-aware kernel and the four theta
+statistics written out, the restricted maximum, the simple bound, the null excess and the
+singleton share defined as quantities, both nulls and the test with its rejection rule and add-one
+convention, the requirement that the permutation scheme match the conditioning scheme, an explicit
+statement that the Gaussian sections concern unclustered observations and carry no claim for the
+clustered case, a map of what is proved against what is computed or simulated, and the dimensions
+and provenance of the worked data. Added in the body: the O(R log R) sweep written out with its
+tie handling, a real bound on the contrast (`D < N^2/2`, so the recurrence state space is
+`O(N^3 K)`, about 1.6e11 at the F8 histogram), the exact-size normalising constant
+`prod_m C(H_m m, K_m)`, hand derivations of both worked polynomials, of the covariance 1/20 and of
+the range [0.219, 0.781], a full exchange-argument proof of the sharp range, and a corrected power
+statement that conditions on realised margins and averages over them, with the admission that
+exactness is confined to designs smaller than those the test is applied to.
+
+Six new tests cover these claims, bringing `test_exact_distribution.py` to 15.

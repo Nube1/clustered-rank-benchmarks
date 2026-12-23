@@ -18,6 +18,8 @@ This supplement gives additional finite-sample details and checks for the
 revised methods manuscript. All identities concern mathematical models
 defined below; numerical tests are not proofs. The recovered mapped substitution table was reanalysed; no individual patient data or substitution identities are redistributed.
 
+\input{notation_section}
+
 \section{The restricted maximum and attainment}\label{sec:attain}
 Let nonempty clusters have count vectors $(a_r,b_r)$, sizes
 $m_r=a_r+b_r$ and $p_r=a_r/m_r$. Let $N=\sum m_r$,
@@ -39,12 +41,17 @@ This also proves that any score strictly ordered against unequal
 $p$ fails to attain the maximum if the reversed pair has unequal
 cross-products. Equivalently, attainment requires a strict correct
 orientation for every pair of unequal proportions; there are no
-restrictions for equal proportions. For the simple bound
-$1-W/(2T)$, attainment holds if and only if the number of mixed
-clusters is at most one. For two mixed clusters the smaller
-cross-product is positive, yielding strictly positive lost credit;
-for zero or one mixed cluster all other clusters are pure and can
-be oriented correctly.
+restrictions for equal proportions. For the simple bound \eqref{eq:simplebound},
+attainment holds if and only if the number of mixed
+clusters is at most one. The deficit is $\sum_{r<s}\min(a_rb_s,a_sb_r)/T$:
+for two mixed clusters both cross-products are strictly positive, so the
+deficit is strictly positive, while for zero or one mixed cluster all other
+clusters are pure and can be oriented correctly. This holds even when two mixed
+clusters have equal proportions. Equal proportions give $D_{rs}=0$, so the
+\emph{orientation} of that pair is immaterial, but the pair still forfeits
+$\min(a_rb_s,a_sb_r)>0$ against a bound that credits both orientations at once:
+two clusters with $(a,b)=(1,1)$ each give $C_{\max}=1/2$ against a bound of
+$3/4$.
 
 The within-cluster average over mixed clusters and the within-pair
 average are both $1/2$ for a cluster-constant score under half-credit
@@ -138,11 +145,15 @@ with independent binomials $A,B$.
 The subsequent limit $m\to\infty$ uses
 $A-B=\sum_{j=1}^m(U_j-V_j)$ with independent Bernoulli($p$)
 variables. The summands have mean zero, variance $2p(1-p)$.
-By the CLT the standardised sum converges in distribution to
-standard normal; uniform integrability of its modulus follows
-from the second moment being exactly one:
-$\E[|Z_m|\mathbf 1_{|Z_m|>L}]\le1/L$.
-Consequently
+Let $Z_m$ be the standardised sum, so $\E Z_m=0$ and
+$\operatorname{Var}(Z_m)=\E Z_m^{2}=1$ for every $m$. By the CLT
+$Z_m\Rightarrow N(0,1)$. Markov's inequality applied to
+$Z_m^{2}\mathbf 1_{|Z_m|>L}\ge L|Z_m|\mathbf 1_{|Z_m|>L}$ gives
+$\E[|Z_m|\mathbf 1_{|Z_m|>L}]\le\E[Z_m^{2}]/L=1/L$, a bound that does not
+depend on $m$, so $\sup_m\E[|Z_m|\mathbf 1_{|Z_m|>L}]\to0$ as $L\to\infty$ and
+the family $\{|Z_m|\}$ is uniformly integrable. Convergence in distribution
+together with uniform integrability gives convergence of the means,
+$\E|Z_m|\to\E|N(0,1)|=\sqrt{2/\pi}$. Consequently
 \[
 \E|A-B|=\sqrt{2mp(1-p)}\bigl(\sqrt{2/\pi}+o(1)\bigr).
 \]
