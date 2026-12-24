@@ -8,7 +8,7 @@ An anonymised, versioned reproducibility companion for the Statistical Methods i
 The release bundle is a self-contained Git repository (history, branches and tags), not a folder masquerading as a repository. Install Git and Python 3.12. From a directory containing the downloaded bundle:
 
 ```sh
-git clone Clustered_Rank_Benchmarks_v1.9.0.bundle clustered-rank-benchmarks
+git clone Clustered_Rank_Benchmarks_v1.9.1.bundle clustered-rank-benchmarks
 cd clustered-rank-benchmarks
 git checkout main
 git log --oneline --decorate

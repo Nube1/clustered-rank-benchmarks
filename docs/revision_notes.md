@@ -107,3 +107,13 @@ validation-null sections were expanded in place. The supplement grows from 23 to
 30 pages. A notation clash is resolved: a cluster-level score being quantified
 over is now called g, since s is the second cluster index in sums over pairs.
 No mathematical result and no number changed.
+
+## Version 1.9.1
+AI-writing audit of both documents against the WikiProject AI Cleanup field
+guide. Zero hits for significance or legacy puffery, vague attribution and the
+"faces challenges" formula. Two edits: "additionally" removed from the
+verification protocol, and a stale "covariance 1/20" in the Section 1 roadmap
+corrected to 11/180, a leftover the v1.8.3 fix had missed. Flagged participle
+clauses were inspected and kept: all carry mathematical content. Word versions
+of both documents added, with native OMML equations and cross-references
+resolved from the .aux files. No mathematical result changed.

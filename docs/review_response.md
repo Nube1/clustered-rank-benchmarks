@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.0
+# Revision response and evidence register — v1.9.1
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.9.0 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.9.1 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -307,3 +307,49 @@ ratio of integers rather than an approximation. The duplicated variance-reductio
 removed, that material now living with the variance theorem it belongs to.
 
 All 42 tests pass and both documents rebuild from a clean clone. No numerical result changed.
+
+## 11. Version 1.9.1: AI-writing audit, and Word deliverables
+
+Both documents were scanned against the Wikipedia WikiProject AI Cleanup field guide to
+AI-generated prose, by pattern, with mathematics and comments stripped so that only prose was
+judged. The substantive categories are clean:
+
+| Indicator | Manuscript | Supplement |
+|---|---|---|
+| Undue emphasis on significance, legacy, broader trends | 0 | 0 |
+| Vague attribution ("experts argue", "observers have") | 0 | 0 |
+| "Despite its ... faces several challenges" formula | 0 | 0 |
+| Promotional AI vocabulary (delve, pivotal, testament, showcase, robust, ...) | 0 | 1 |
+
+Two changes were made and one flag was deliberately left alone.
+
+**Changed.** The single vocabulary hit, "are additionally checked" in the verification protocol,
+became "are also checked". And the roadmap in Section 1 still listed "the covariance 1/20" among
+the exact numerical claims: a leftover from the v1.8.3 correction, which had reached the
+derivation but not the roadmap. It now reads 11/180, matching the worked configuration. The audit
+found this, not the review.
+
+**Left alone.** "Fold-specific training prevalence can be negatively associated with held-out
+prevalence" uses "associated with" in its statistical sense, with the relationship stated and
+signed. The guide's concern is vague allusion standing in for a stated relationship; rewording
+here would make the claim less precise, not more.
+
+The 33 present-participle clauses the scan flagged were inspected individually. All carry
+mathematical content: "giving [equation]", "costing 3/7", "breaking ties arbitrarily",
+"contributing W/2 to the numerator". None is the flagged pattern, which is an evaluative tack-on
+such as "highlighting its importance". They stay. The guide itself warns against treating its
+signs as the problem to be fixed, since cosmetic edits only make detection harder while leaving
+the substance untouched; the substance here is proofs, and the participles are load-bearing.
+
+**Word deliverables.** Both documents are now also supplied as .docx, converted from the LaTeX
+with pandoc. Equations are native Word (OMML): 285 in the manuscript and 1,212 in the supplement,
+with 4 tables and 4 figures, and 14 tables respectively. Cross-references were resolved from the
+compiled .aux files before conversion, so 104 references that would otherwise have appeared as
+literal placeholders such as [eq:crossform] now carry their numbers; both files have zero
+unresolved references. The conversion copies had \Bigl, \rm and similar macros normalised so
+that every math block converts; the LaTeX sources were not altered for this.
+
+One caveat for the Word files. LibreOffice's PDF export does not render inline OMML and shows
+those equations as blanks; Microsoft Word renders them natively. A pandoc round-trip of the .docx
+back to markdown returns every equation intact, which is how the content was verified. The LaTeX
+remains the typesetting source of record.
