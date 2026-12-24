@@ -7,6 +7,9 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prb}{\mathbb P}
 \title{Mathematical supplement\\[3pt]\large Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism}
@@ -20,128 +23,56 @@ defined below; numerical tests are not proofs. The recovered mapped substitution
 
 \input{notation_section}
 
-\section{The restricted maximum and attainment}\label{sec:attain}
-Let nonempty clusters have count vectors $(a_r,b_r)$, sizes
-$m_r=a_r+b_r$ and $p_r=a_r/m_r$. Let $N=\sum m_r$,
-$K=\sum a_r$, $T=K(N-K)>0$ and $W=\sum a_rb_r$.
-For scores constant within clusters, each within-cluster opposite-class
-pair ties, and the within numerator equals $W/2$. For each
-unordered pair $r<s$, its between-cluster contribution is maximised
-by the orientation with larger cross-product, $a_rb_s$ versus
-$a_sb_r$. The difference is $m_rm_s(p_r-p_s)$, so simultaneous
-pairwise maximisation follows from sorting real proportions. In
-particular, cycles among strictly preferred orientations cannot occur:
-a cycle would require $p_{r_1}>p_{r_2}>\cdots>p_{r_j}>p_{r_1}$.
-Ties in $p$ do not affect the objective. The exact maximum is
-\begin{equation}
-C=\frac12+\frac{1}{2T}\sum_{r<s}D_{rs},
-\quad D_{rs}=|m_s a_r-m_r a_s|.
-\end{equation}
-This also proves that any score strictly ordered against unequal
-$p$ fails to attain the maximum if the reversed pair has unequal
-cross-products. Equivalently, attainment requires a strict correct
-orientation for every pair of unequal proportions; there are no
-restrictions for equal proportions. For the simple bound \eqref{eq:simplebound},
-attainment holds if and only if the number of mixed
-clusters is at most one. The deficit is $\sum_{r<s}\min(a_rb_s,a_sb_r)/T$:
-for two mixed clusters both cross-products are strictly positive, so the
-deficit is strictly positive, while for zero or one mixed cluster all other
-clusters are pure and can be oriented correctly. This holds even when two mixed
-clusters have equal proportions. Equal proportions give $D_{rs}=0$, so the
-\emph{orientation} of that pair is immaterial, but the pair still forfeits
-$\min(a_rb_s,a_sb_r)>0$ against a bound that credits both orientations at once:
-two clusters with $(a,b)=(1,1)$ each give $C_{\max}=1/2$ against a bound of
-$3/4$.
+\input{proofs_attainment}
 
-The within-cluster average over mixed clusters and the within-pair
-average are both $1/2$ for a cluster-constant score under half-credit
-ties, provided at least one mixed cluster exists. They are not
-defined if none exists. Adding an arbitrary deterministic or fitted
-cluster-constant offset to an item-varying score preserves each
-within comparison, including ties. There is no general linear
-mixture formula in terms of fractions of variance: AUROC is
-an order functional, not a linear function of score variance.
-For any item-varying score, partition the pooled numerator into
-within-cluster and between-cluster pairs. When both denominators are
-positive, those two sums are $W\theta_W^*$ and $(T-W)\theta_B$,
-giving $\theta=(W/T)\theta_W^*+(1-W/T)\theta_B$.
-The corresponding term is omitted if its denominator is zero.
-The bound $|\theta-\theta_B|\le W/T$ follows since both AUROCs
-belong to $[0,1]$. Sorting by $p_r$ and maintaining the remaining
-negative-count sum evaluates the restricted maximum in
-$O(R\log R)$ time and $O(R)$ storage.
-
-\section{Exact finite null moments for any size histogram}\label{sec:moments}
-Under global exchangeability, $A_r$ counts positives assigned by a
-uniform subset of size $K$ of $N$ items. For any set $J$ of distinct
-clusters, the joint marginal probability is
-\begin{equation}\label{eq:joint}
-p_J(x)=\frac{\left[\prod_{j\in J}\binom{m_j}{x_j}\right]
-\binom{N-\sum_{j\in J}m_j}{K-\sum_{j\in J}x_j}}{\binom NK}.
-\end{equation}
-It follows simply by counting all ways to pick $x_j$ positives inside
-each named cluster and the remaining positives from its complement.
-Binomial coefficients are zero outside their integer support.
-The expectation of $D_e=|m_sA_r-m_rA_s|$ for $e=\{r,s\}$
-is $\mu_e=\sum_x p_e(x)D_e(x)$, giving the manuscript's formula.
-
-\begin{theorem}[Exact variance]\label{thm:var}
-Let $\mathcal E$ be the set of unordered distinct cluster pairs.
-Under fixed-margin exchangeability,
-\begin{equation}\label{eq:var}
-\operatorname{Var}_0(C)=\frac{1}{4T^2}
-\sum_{e,f\in\mathcal E}\left[
-\sum_{x} p_{e\cup f}(x)D_e(x)D_f(x)-\mu_e\mu_f\right].
-\end{equation}
-\end{theorem}
-\begin{proof}
-Apply bilinearity of covariance to the sum in the exact formula.
-The union $e\cup f$ has two, three or four distinct clusters, so
-\eqref{eq:joint} applies to every term. In particular disjoint pairs
-are not generally independent when the total $K$ is fixed.
-\end{proof}
-This finite formula involves at most four-dimensional sums, although
-direct evaluation over all pairs of edges can be costly.
-The grouping by sizes can reduce repeated calculations; permutation
-simulation is a practical alternative. The revised manuscript evaluates this exact expression at both mapped histograms, with Monte Carlo results retained as a check.
-
-\paragraph{Singleton contribution.}
-For a singleton $r$ and a cluster $s$ of size $v$, conditional on
-$A_r=1$ the expectation of $v-A_s$ is $v(N-K)/(N-1)$;
-conditional on $A_r=0$ the expectation of $A_s$ is $vK/(N-1)$.
-Mix using $\Prb(A_r=1)=K/N$. Dividing by $2K(N-K)$ yields
-$v/[N(N-1)]$. There are $\binom S2$ pairs with both singleton,
-and summing $v$ over singleton--nonsingleton pairs gives $S(N-S)$.
-Thus their aggregate excess is exactly
-$[\binom S2+S(N-S)]/[N(N-1)]$.
-The quantity is a contribution to the null excess, not a
-percentage of biological signal.
-
-\paragraph{Heterogeneity.}
-Even two populations with the same $N,R,S,K$ can have different
-expectations because $D_{u,v}$ depends on $u$ and $v$.
-The program computes exact means by grouping equal size pairs;
-for $u\ne v$ the number of pairs is $H_uH_v$, for $u=v$
-it is $\binom{H_u}{2}$, where $H_u$ counts size-$u$ clusters.
+\input{proofs_moments}
 
 \input{exact_law_sections}
 
 \section{Equal-size asymptotic, with the order of limits}
 For independent Bernoulli labels and fixed size $m$,
-let $A_r\stackrel{iid}{\sim}\operatorname{Bin}(m,p)$.
-Writing the relative histogram as $h_R(k)$, the identity
-\[
+let $A_r\stackrel{iid}{\sim}\operatorname{Bin}(m,p)$. With every cluster of the
+same size, \eqref{eq:crossform} gives $D_{rs}=m|A_r-A_s|$, so the whole excess
+is governed by the mean absolute difference of the counts.
+
+\begin{lemma}[Histogram identity]\label{lem:hist}
+Let $h_R(k)=R^{-1}\#\{r:A_r=k\}$ be the relative histogram. Then
+\begin{equation}\label{eq:histid}
  \frac{1}{R^2}\sum_{r<s}|A_r-A_s|
- =\frac12\sum_{k,\ell=0}^m h_R(k)h_R(\ell)|k-\ell|
-\]
-is exact. The strong law implies $h_R(k)\to \Prb(A=k)$ for all
-$k$ in this finite support and $K/(Rm)\to p$ almost surely.
-For $0<p<1$ and sufficiently large $R$ the denominator is nonzero
-almost surely. Hence
+ =\frac12\sum_{k,\ell=0}^m h_R(k)h_R(\ell)\,|k-\ell|,
+\end{equation}
+exactly, for every realisation.
+\end{lemma}
+
+\begin{proof}
+Count ordered pairs. Since $|A_r-A_s|$ is symmetric in $r,s$ and vanishes when
+$r=s$,
 \[
- C-\tfrac12\ \longrightarrow\ \frac{\E|A-B|}{4mp(1-p)}
+  \sum_{r\ne s}|A_r-A_s| = 2\sum_{r<s}|A_r-A_s| .
 \]
-with independent binomials $A,B$.
+Group the ordered pairs by the values taken: the number of ordered pairs
+$(r,s)$, including $r=s$, with $A_r=k$ and $A_s=\ell$ is
+$R^2h_R(k)h_R(\ell)$, and the diagonal $r=s$ contributes only to $k=\ell$, where
+$|k-\ell|=0$ and so adds nothing. Hence
+\[
+  \sum_{r\ne s}|A_r-A_s| = \sum_{k,\ell=0}^{m}R^{2}h_R(k)h_R(\ell)|k-\ell| .
+\]
+Combining the two displays and dividing by $2R^{2}$ gives \eqref{eq:histid}.
+\end{proof}
+ The support $\{0,\dots,m\}$ is finite, so the strong law applied to each of the
+$m+1$ indicator averages gives $h_R(k)\to\Prb(A=k)$ almost surely for every $k$
+simultaneously, and the right side of \eqref{eq:histid} converges to
+$\tfrac12\E|A-B|$ with $A,B$ independent copies. The strong law also gives
+$K/(Rm)\to p$, so $T/(Rm)^2=\bigl(K/(Rm)\bigr)\bigl(1-K/(Rm)\bigr)\to p(1-p)$,
+which is nonzero for $0<p<1$; hence for all large $R$ the denominator is positive
+almost surely and the ratio is well defined. Putting the pieces together, with
+$D_{rs}=m|A_r-A_s|$,
+\[
+  C_{\max}-\tfrac12=\frac{\sum_{r<s}D_{rs}}{2T}
+  =\frac{m\,R^{2}}{2T}\cdot\frac{1}{R^{2}}\sum_{r<s}|A_r-A_s|
+  \ \longrightarrow\ \frac{m}{2m^{2}p(1-p)}\cdot\frac{\E|A-B|}{2}
+  =\frac{\E|A-B|}{4mp(1-p)} .
+\]
 The subsequent limit $m\to\infty$ uses
 $A-B=\sum_{j=1}^m(U_j-V_j)$ with independent Bernoulli($p$)
 variables. The summands have mean zero, variance $2p(1-p)$.
@@ -153,12 +84,22 @@ $\E[|Z_m|\mathbf 1_{|Z_m|>L}]\le\E[Z_m^{2}]/L=1/L$, a bound that does not
 depend on $m$, so $\sup_m\E[|Z_m|\mathbf 1_{|Z_m|>L}]\to0$ as $L\to\infty$ and
 the family $\{|Z_m|\}$ is uniformly integrable. Convergence in distribution
 together with uniform integrability gives convergence of the means,
-$\E|Z_m|\to\E|N(0,1)|=\sqrt{2/\pi}$. Consequently
+$\E|Z_m|\to\E|N(0,1)|=\sqrt{2/\pi}$. Since $A-B=\sum_j(U_j-V_j)$ has mean zero and variance $2mp(1-p)$, we have
+$Z_m=(A-B)/\sqrt{2mp(1-p)}$ and therefore
 \[
-\E|A-B|=\sqrt{2mp(1-p)}\bigl(\sqrt{2/\pi}+o(1)\bigr).
+\E|A-B|=\sqrt{2mp(1-p)}\;\E|Z_m|
+       =\sqrt{2mp(1-p)}\bigl(\sqrt{2/\pi}+o(1)\bigr).
 \]
-This gives the constant
-$1/(2\sqrt{\pi p(1-p)})$ multiplying $m^{-1/2}$.
+Substituting into the previous display,
+\[
+  C_{\max}-\tfrac12\ \longrightarrow\ \frac{\sqrt{2mp(1-p)}\sqrt{2/\pi}}{4mp(1-p)}
+  \bigl(1+o(1)\bigr)
+  =\frac{1}{2\sqrt{\pi p(1-p)}}\cdot\frac{1}{\sqrt m}\bigl(1+o(1)\bigr),
+\]
+since $\sqrt{2}\sqrt{2/\pi}/4=1/(2\sqrt\pi)$ and
+$\sqrt{mp(1-p)}/\bigl(mp(1-p)\bigr)=1/\sqrt{mp(1-p)}$. At $p=1/2$ the constant
+reduces to $1/\sqrt\pi$, which is where the familiar $1/2+1/\sqrt{\pi m}$ comes
+from; at other prevalences it does not.
 The limits are sequential; no uniform error bound in $R,m,p$ is
 claimed. For small $m$ the exact binomial expression is preferred,
 and for finite fixed-margin heterogeneous cohorts the hypergeometric
@@ -169,20 +110,49 @@ for arbitrary prevalence.
 Let $d=\bar X_1-\bar X_0$ be the difference of two means of
 independent $N_q(0,I)$ training observations at fixed labels.
 For an opposite-class training pair, $Z=X_i-X_j$.
-Using independence of different observations, the covariance of
-$X_i$ with $\bar X_1$ is $I/n_1$ and the covariance of $-X_j$
-with $-\bar X_0$ is $I/n_0$. Therefore
+Write $c=1/n_1+1/n_0$. All the observations are independent $N_q(0,I_q)$, so
+each covariance below is a sum of per-observation terms.
+
+\emph{$\operatorname{Cov}(Z,d)$.} Expand
+$Z=X_i-X_j$ and $d=\bar X_1-\bar X_0$. Of the four cross terms, two vanish:
+$X_i$ is independent of $\bar X_0$ and $X_j$ of $\bar X_1$. For the others,
+$X_i$ appears in $\bar X_1$ with weight $1/n_1$, so
+$\operatorname{Cov}(X_i,\bar X_1)=I_q/n_1$, and likewise
+$\operatorname{Cov}(-X_j,-\bar X_0)=\operatorname{Cov}(X_j,\bar X_0)=I_q/n_0$.
+Hence $\operatorname{Cov}(Z,d)=(1/n_1+1/n_0)I_q=cI_q$.
+
+\emph{$\operatorname{Cov}(d)$.} The two class means are independent, with
+$\operatorname{Cov}(\bar X_1)=I_q/n_1$ and $\operatorname{Cov}(\bar X_0)=I_q/n_0$,
+so $\operatorname{Cov}(d)=cI_q$.
+
+\emph{$\operatorname{Cov}(Z)$.} $X_i$ and $X_j$ are independent with identity
+covariance, so $\operatorname{Cov}(Z)=2I_q$.
+
+\emph{The residual.} Therefore
 \[
-\operatorname{Cov}(Z,d)=cI,\quad
-\operatorname{Cov}(d)=cI,\quad
-\operatorname{Cov}(Z-d)= (2-c)I,\quad
-\operatorname{Cov}(Z-d,d)=0,
+  \operatorname{Cov}(Z-d,d)=\operatorname{Cov}(Z,d)-\operatorname{Cov}(d)
+  =cI_q-cI_q=0,
 \]
-where $c=1/n_1+1/n_0$. Joint Gaussianity turns the last zero
-covariance into independence. If $n>2$, $2-c>0$.
-Conditional on the fitted $d$, the training pair difference in
-scores is univariate normal with mean $\|d\|^2$ and variance
-$(2-c)\|d\|^2$. The event $d=0$ has probability zero for $q\ge1$.
+and
+\[
+  \operatorname{Cov}(Z-d)=\operatorname{Cov}(Z)-\operatorname{Cov}(Z,d)
+  -\operatorname{Cov}(d,Z)+\operatorname{Cov}(d)
+  =2I_q-cI_q-cI_q+cI_q=(2-c)I_q .
+\]
+Since $(Z,d)$ is jointly Gaussian, the vanishing covariance makes $Z-d$
+independent of $d$, not merely uncorrelated. For $n>2$ we have $c<1$ so
+$2-c>0$.
+
+Conditional on $d$, write $Z=d+(Z-d)$ with the second term independent of the
+first and distributed $N_q(0,(2-c)I_q)$. The score difference is
+$\Delta=d^\top Z=\|d\|^{2}+d^\top(Z-d)$, a constant plus a linear functional of
+an independent Gaussian, hence
+\[
+  \Delta\mid d\ \sim\ N\bigl(\|d\|^{2},\,(2-c)\|d\|^{2}\bigr),
+\]
+using $\operatorname{Var}(d^\top(Z-d)\mid d)=d^\top(2-c)I_qd=(2-c)\|d\|^{2}$.
+The event $d=0$ has probability zero for $q\ge1$, so dividing by $\|d\|$ is
+legitimate almost surely.
 Thus, without assuming independence of different training pairs,
 linearity of expectation of their indicators and symmetry yield
 \[
@@ -191,9 +161,30 @@ linearity of expectation of their indicators and symmetry yield
 \Phi\left(\sqrt{cv/(2-c)}\right)
 \frac{v^{q/2-1}e^{-v/2}}{2^{q/2}\Gamma(q/2)}\,dv.
 \]
-Introducing an independent $G\sim N(0,1)$ and dividing the
-inequality by $\sqrt{V/q}>0$ proves that the integral equals
-$F_{t_q}(\sqrt{qc/(2-c)})$ exactly. Independent test scores
+To see that this integral is a Student-$t$ distribution function, note first
+that $\|d\|^{2}=c\,V$ with $V\sim\chi^{2}_q$, because $d\sim N_q(0,cI_q)$ means
+$d/\sqrt c$ is standard Gaussian and $\|d\|^{2}/c$ is the sum of $q$ squared
+standard Gaussians. Conditional on $d$, the probability that a single
+opposite-class training pair is ranked correctly is
+\[
+  \Prb(\Delta>0\mid d)=\Phi\!\left(\frac{\|d\|^{2}}{\sqrt{(2-c)\|d\|^{2}}}\right)
+  =\Phi\!\left(\frac{\|d\|}{\sqrt{2-c}}\right)
+  =\Phi\!\left(\sqrt{\frac{cV}{2-c}}\right),
+\]
+and by linearity of expectation over the $T$ pairs, each with the same
+conditional probability, $\E[\theta_{\mathrm{app}}\mid d]$ equals that same
+quantity; no independence between pairs is needed, only linearity. Now introduce
+$G\sim N(0,1)$ independent of $V$ and write
+\[
+  \E\,\Phi\!\left(\sqrt{\frac{cV}{2-c}}\right)
+  =\Prb\!\left(G\le\sqrt{\frac{cV}{2-c}}\right)
+  =\Prb\!\left(\frac{G}{\sqrt{V/q}}\le\sqrt{\frac{qc}{2-c}}\right)
+  =F_{t_q}\!\left(\sqrt{\frac{qc}{2-c}}\right),
+\]
+the middle step dividing both sides of the inequality by $\sqrt{V/q}>0$, which
+preserves its direction, and the last step using that $G/\sqrt{V/q}$ with
+$G\sim N(0,1)$ independent of $V\sim\chi^2_q$ is by definition $t_q$. The
+identity is exact for every $q\ge1$ and every $n>2$. Independent test scores
 have equal distributions conditional on the fitted rule and
 therefore tie-aware ranking expectation one half. This second
 result does not require normality if the opposite-label test
@@ -208,22 +199,54 @@ to the proxy along this regime. If $q$ is fixed, replacing
 $\sqrt V$ by $\sqrt q$ is not exact even as $c\to0$:
 the leading small-$c$ coefficient involves
 $\E\sqrt V=\sqrt2\,\Gamma((q+1)/2)/\Gamma(q/2)$.
-Indeed expansion of $\Phi$ at zero yields
-$1/2+\sqrt{c/(2-c)}\E\sqrt V/\sqrt{2\pi}+O(c^{3/2})$
-for fixed $q$. This is why we retain the exact Student-$t$ form.
+Indeed, expanding $\Phi(x)=\tfrac12+x/\sqrt{2\pi}+O(x^{3})$ at zero with
+$x=\sqrt{cV/(2-c)}$ and taking expectations term by term,
+\[
+  \E\,\Phi\!\left(\sqrt{\tfrac{cV}{2-c}}\right)
+  =\tfrac12+\frac{1}{\sqrt{2\pi}}\sqrt{\frac{c}{2-c}}\;\E\sqrt V+O(c^{3/2}),
+\]
+so the first-order coefficient carries $\E\sqrt V$ and not $\sqrt q$. The two
+differ: $\E\sqrt V=\sqrt2\,\Gamma((q+1)/2)/\Gamma(q/2)<\sqrt q$ by Jensen, with
+the gap closing only as $q\to\infty$. This is why we retain the exact Student-$t$ form.
 No extension to unknown covariance, logistic MLE, penalisation,
 or clustered features follows from this proof.
 
 \section{Distinct validation nulls and uncertainty}\label{sec:validnulls}
-For a fixed score under uniform exchangeable labels, the expectation
-of pooled AUROC is one half: for each unordered pair, either
-orientation has the same probability of assigning opposite labels,
-and $h(s_i,s_j)+h(s_j,s_i)=1$. Normalising by the fixed $T$ gives
-the result. This is a different statistic and test from the maximum
-over label-adaptive scores. Under conditional within-cluster
-exchangeability the identical argument holds separately in each
-mixed cluster with its class counts fixed; both within averages
-have expectation one half.
+\begin{proposition}[Fixed-score null expectation]\label{prop:fixednull}
+Let the score $s$ be fixed and let the labels be exchangeable, so that every
+assignment of $K$ positives among the $N$ items is equally likely. Then
+$\E_0[\theta(s)]=\tfrac12$.
+\end{proposition}
+
+\begin{proof}
+Fix an unordered pair of items $\{i,j\}$. It enters the numerator of
+\eqref{eq:theta} only when the two carry opposite labels, and by exchangeability
+the two ways of doing so, $(y_i,y_j)=(1,0)$ and $(0,1)$, are equally likely:
+each has probability $\pi=K(N-K)/\bigl(N(N-1)\bigr)$. Conditional on the pair
+being opposite-labelled, its contribution is $h(s_i,s_j)$ in the first case and
+$h(s_j,s_i)$ in the second, each with conditional probability one half, so its
+expected contribution is
+\[
+  \tfrac12\bigl[h(s_i,s_j)+h(s_j,s_i)\bigr]=\tfrac12 ,
+\]
+since $h(u,v)+h(v,u)=1$ for all $u,v$, including $u=v$ where both terms are
+$\tfrac12$. The number of opposite-class pairs is $T$, fixed because $K$ is
+fixed, so summing the expected contributions over the pairs that occur and
+dividing by $T$ gives $\E_0[\theta]=\tfrac12$. The argument uses only that
+$h(u,v)+h(v,u)=1$ and that the two orientations are equally likely, so it needs
+no independence between pairs.
+\end{proof}
+ This is a different statistic and test from the maximum
+over label-adaptive scores. Under conditional within-cluster exchangeability, where each mixed cluster's
+class counts are held fixed and the allocation inside it is uniform, the same
+argument applies verbatim within each cluster: for a pair of items in cluster
+$r$ the two opposite-labelled orientations remain equally likely, so
+$\E_0[A_r]=\tfrac12$ for every $r\in M$. Both $\theta_W$ and $\theta^{*}_W$ are
+weighted averages of the $A_r$ with weights that do not depend on the labels
+once the counts are fixed, so both have expectation one half by linearity. Note
+that this is a statement about expectations under a null, where
+Lemma~\ref{lem:withincredit} was a deterministic identity for a cluster-level
+score; the two coincide in value and differ entirely in content.
 For fitted pipelines, an exchangeable-label randomisation must
 repeat training, preprocessing and tuning on each draw if those
 steps used labels. The expectation of independent test AUROC is
@@ -276,71 +299,7 @@ standard errors of zero.
 These finite checks detect implementation errors, not mathematical
 validity beyond the proven assumptions.
 
-\section{Additional finite-sample inequalities and exact moments}\label{sec:inequalities}
-The earlier bound follows by allowing every between-cluster pair to
-receive full credit. Ordering by decreasing prevalence maximises each
-unordered pair, so the actual missed credit for that pair is
-$\min(a_rb_s,a_sb_r)$. Summing gives the exact deficit from
-$1-W/(2T)$. If $c_r=\min(a_r,b_r)$ then both cross-products are
-at least $c_rc_s$, hence the sharper bound in the main text.
-The identity is valid for pure clusters (where $c_r=0$), and when
-all clusters are pure the maximum is one. It needs no independence.
-
-For equal versus pair-weighted within rank, put
-$u_r=1/|M|$ and $\pi_r=w_r/W$, with $A_r\in[0,1]$.
-For any two probability vectors $p,q$ on a common finite set,
-$\left|\sum_j(p_j-q_j)f_j\right|\le
-\frac12\sum_j|p_j-q_j|$ for $0\le f_j\le1$: the positive
-coefficient sum equals the magnitude of the negative coefficient
-sum, and choosing $f_j=1$ on positive coefficients and zero
-elsewhere attains the bound over the enclosing cube.
-Apply this first to $\pi,u$; then add a category for between-residue
-credit, with probability $(T-W)/T$ under the pooled measure and
-zero under the equal-cluster measure. The resulting total
-variation is $1-\sum_r\min(w_r/T,u_r)$.
-Additionally,
-$\theta_W^*-\theta_W=\operatorname{Cov}_M(w_r,A_r)/\bar w_M$
-by expanding the covariance using uniform weights on $M$.
-These are finite identities, not assumptions that pair comparisons
-are independent. Degenerate denominators remain undefined.
-
-\paragraph{Computational reduction of the variance.}
-Write $S_Q=\sum_{r<s}Q_{rs}$. For a distinct triple $i,j,k$,
-sum the three adjacent edge-products, and for a distinct quadruple
-$i,j,k,l$, sum the three disjoint matchings. Then exactly
-\begin{align*}
-\E S_Q^2 &=
- \sum_{i<j}\E Q_{ij}^2\\
- &+2\sum_{i<j<k}\E(Q_{ij}Q_{ik}+Q_{ij}Q_{jk}+Q_{ik}Q_{jk})\\
- &+2\sum_{i<j<k<l}\E(Q_{ij}Q_{kl}+Q_{ik}Q_{jl}+Q_{il}Q_{jk}).
-\end{align*}
-Every product in the expansion is counted exactly once before
-the factor two. For a multiset containing $h_u$ distinct clusters
-of each size $u$, there are $\prod_u\binom{H_u}{h_u}$ tuples
-of that type; within each tuple the summed motif expression
-is symmetric under name permutations. Evaluate each expectation
-using the joint hypergeometric marginal in equation~\eqref{eq:joint}.
-Subtract $(\E S_Q)^2$ and divide by $4T^2$.
-This reduces the number of evaluated size patterns to combinations
-with repetition of the observed distinct sizes, up to four.
-It does not approximate the underlying null. Floating-point
-summation is checked by exhaustive small-configuration enumeration;
-the exact moment formula is distinct from numerical arithmetic.
-
-\paragraph{Exact conditional fixed-score tail.}
-Midranks multiplied by two are integers, including tied scores.
-For each cluster enumerate all $\binom{m_r}{a_r}$ positive subsets,
-and tabulate the integer multiplicity of
-$2U_r=2\sum_{i\in I}R_{ri}-a_r(a_r+1)$.
-Independence of uniform assignments across clusters conditional
-on their counts implies multiplication of their generating
-polynomials, or integer convolution. The denominator of the
-resulting exact probability measure is the product of the
-binomial coefficients. Sum the coefficients at or above the
-observed integer numerator, divided by that denominator.
-This proof accounts exactly for ties and the discrete support.
-The pair-weighted variance follows by summing
-$(t-W)^2/(4W^2)$ against this distribution.
+\input{proofs_inequalities}
 
 \section{Fold partitions and their null centres}
 Let $f(i)$ identify a fixed fold, and let $s_i$ be predicted

@@ -1,0 +1,147 @@
+\section{Additional finite-sample inequalities}\label{sec:inequalities}
+Proposition~\ref{prop:boundsupp} gave the deficit from the simple bound exactly.
+A weaker but closed-form consequence is worth recording.
+
+\begin{proposition}[Sharper mixed-cluster bound]\label{prop:sharper}
+Put $c_r=\min(a_r,b_r)$. Then
+\begin{equation}\label{eq:sharper}
+  C_{\max}\ \le\ 1-\frac{W}{2T}-\frac{\bigl(\sum_rc_r\bigr)^{2}-\sum_rc_r^{2}}{2T} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:boundsupp} the deficit is
+$\sum_{r<s}\min(a_rb_s,a_sb_r)/T$, so it suffices to bound each minimum below.
+Both $a_rb_s$ and $a_sb_r$ are products of one count from $r$ and one from $s$,
+and each factor is at least the smaller of that cluster's two counts:
+$a_r\ge c_r$, $b_r\ge c_r$, $a_s\ge c_s$, $b_s\ge c_s$. Hence
+$a_rb_s\ge c_rc_s$ and $a_sb_r\ge c_rc_s$, so
+$\min(a_rb_s,a_sb_r)\ge c_rc_s$ and
+\[
+  \sum_{r<s}\min(a_rb_s,a_sb_r)\ \ge\ \sum_{r<s}c_rc_s
+  =\frac{\bigl(\sum_rc_r\bigr)^{2}-\sum_rc_r^{2}}{2},
+\]
+the last step being the standard identity
+$\bigl(\sum_rc_r\bigr)^2=\sum_rc_r^2+2\sum_{r<s}c_rc_s$. Dividing by $T$ and
+subtracting from the simple bound gives \eqref{eq:sharper}.
+\end{proof}
+
+The inequality is valid with pure clusters present, where $c_r=0$ contributes
+nothing, and it uses no independence assumption: it is an identity about counts.
+When every cluster is pure, $W=0$ and all $c_r=0$, and \eqref{eq:sharper}
+correctly returns the attainable value $1$.
+
+\subsection{How far apart the two within-cluster weightings can be}
+Write $u_r=1/|M|$ and $\pi_r=w_r/W$ for $r\in M$, so that
+$\theta_W=\sum_ru_rA_r$ and $\theta^{*}_W=\sum_r\pi_rA_r$ with $A_r\in[0,1]$.
+
+\begin{lemma}[Total variation]\label{lem:tv}
+Let $\pi$ and $u$ be probability vectors on a finite set and $f_j\in[0,1]$. Then
+\begin{equation}\label{eq:tv}
+  \Bigl|\sum_j(\pi_j-u_j)f_j\Bigr|\ \le\ \tfrac12\sum_j|\pi_j-u_j| ,
+\end{equation}
+and the bound is attained over the cube $[0,1]^{|J|}$.
+\end{lemma}
+
+\begin{proof}
+Let $P=\{j:\pi_j>u_j\}$ and $\delta_j=\pi_j-u_j$. Since both vectors sum to one,
+$\sum_j\delta_j=0$, so $\sum_{j\in P}\delta_j=-\sum_{j\notin P}\delta_j$ and each
+equals $\tfrac12\sum_j|\delta_j|$. For $f\in[0,1]^{|J|}$,
+\[
+  \sum_j\delta_jf_j=\sum_{j\in P}\delta_jf_j+\sum_{j\notin P}\delta_jf_j
+  \le\sum_{j\in P}\delta_j\cdot1+\sum_{j\notin P}\delta_j\cdot0
+  =\tfrac12\sum_j|\delta_j| ,
+\]
+using $f_j\le1$ on the positive coefficients and $f_j\ge0$ on the negative ones.
+Applying the same to $-f$ bounds the quantity below by the negative of the same
+number, which gives \eqref{eq:tv}. Taking $f_j=\mathbf 1\{j\in P\}$ attains it.
+\end{proof}
+
+Applying Lemma~\ref{lem:tv} to $\pi$ and $u$ with $f=A$ gives
+\begin{equation}\label{eq:tvwithin}
+  \bigl|\theta^{*}_W-\theta_W\bigr|\le\tfrac12\sum_{r\in M}|\pi_r-u_r| .
+\end{equation}
+For the pooled statistic, enlarge the index set by one category carrying the
+between-cluster credit, which has mass $(T-W)/T$ under the pooled measure, whose
+within-cluster masses are $w_r/T$, and mass zero under the equal-cluster measure.
+Writing the total variation between two probability vectors as
+$1-\sum_j\min(\pi_j,u_j)$, the extra category contributes nothing to the minimum
+and
+\begin{equation}\label{eq:tvpooled}
+  \bigl|\theta-\theta_W\bigr|\ \le\ 1-\sum_{r\in M}\min\bigl(w_r/T,\;u_r\bigr).
+\end{equation}
+
+\begin{proposition}[Covariance form of the gap]\label{prop:covgap}
+With $\bar w_M=W/|M|$ the mean pair weight over mixed clusters,
+\begin{equation}\label{eq:covgap}
+  \theta^{*}_W-\theta_W=\frac{\operatorname{Cov}_M(w_r,A_r)}{\bar w_M},
+\end{equation}
+where $\operatorname{Cov}_M$ is the covariance under the uniform measure on $M$.
+\end{proposition}
+
+\begin{proof}
+Let $\E_M$ denote averaging over $r\in M$ with weights $u_r=1/|M|$. Then
+$\E_M[w_r]=\bar w_M$ and $\E_M[A_r]=\theta_W$, while
+\[
+  \theta^{*}_W=\frac{1}{W}\sum_{r\in M}w_rA_r
+  =\frac{|M|}{W}\cdot\frac{1}{|M|}\sum_{r\in M}w_rA_r
+  =\frac{\E_M[w_rA_r]}{\bar w_M} .
+\]
+Therefore
+\[
+  \theta^{*}_W-\theta_W=\frac{\E_M[w_rA_r]}{\bar w_M}-\theta_W
+  =\frac{\E_M[w_rA_r]-\bar w_M\,\E_M[A_r]}{\bar w_M}
+  =\frac{\operatorname{Cov}_M(w_r,A_r)}{\bar w_M}.
+\]
+\end{proof}
+
+So the two weightings agree exactly when pair weight and within-cluster
+performance are uncorrelated across mixed clusters, and the gap is signed by that
+correlation. All of this is finite-sample algebra; nothing assumes that pair
+comparisons are independent, and the quantities are undefined, not zero, when
+$W=0$ or $|M|=0$.
+
+\subsection{The exact conditional fixed-score tail}
+Fix the score and condition on every mixed cluster's class counts, so that the
+allocation of $a_r$ positives inside cluster $r$ is uniform over its
+$\binom{m_r}{a_r}$ possibilities, independently across clusters.
+
+\begin{proposition}[Integer convolution]\label{prop:convolution}
+Let $R_{ri}$ be the midranks of the scores within cluster $r$, and for an
+allocation $I$ put
+\begin{equation}\label{eq:Ur}
+  2U_r(I)=2\sum_{i\in I}R_{ri}-a_r(a_r+1)\ \in\ \mathbb Z .
+\end{equation}
+Define $P_r(z)=\binom{m_r}{a_r}^{-1}\sum_{|I|=a_r}z^{2U_r(I)}$. Then the
+coefficient of $z^{t}$ in $\prod_{r\in M}P_r(z)$ is exactly
+$\Prb_0\bigl(2W\theta^{*}_W=t\bigr)$, and the one-sided $p$-value is the sum of
+the coefficients with $t$ at least the observed value.
+\end{proposition}
+
+\begin{proof}
+\emph{Integrality.} The midrank of an item is either an integer or a half-integer,
+the latter only when it ties with others, so $2R_{ri}$ is always an integer and so
+is $2\sum_{i\in I}R_{ri}$. The correction $a_r(a_r+1)$ is an integer, so
+$2U_r(I)\in\mathbb Z$. This is the usual rank form of the Mann--Whitney
+numerator: $U_r=\sum_{i\in I}R_{ri}-a_r(a_r+1)/2$ counts, with half credit for
+ties, the opposite-class pairs inside cluster $r$ that the score ranks correctly.
+
+\emph{Factorisation.} The allocations in different clusters are independent given
+the counts, and $2W\theta^{*}_W=\sum_{r\in M}2U_r$ by \eqref{eq:thetas}. The
+probability generating function of a sum of independent integer variables is the
+product of their generating functions, and $P_r$ is exactly the generating
+function of $2U_r$ under the uniform allocation, each of the $\binom{m_r}{a_r}$
+allocations having probability $\binom{m_r}{a_r}^{-1}$. Hence
+$\prod_{r\in M}P_r(z)$ generates $\sum_r2U_r$, and reading off the coefficient of
+$z^t$ gives the stated probability.
+
+\emph{Exactness.} Every step is a finite count: the denominator of the resulting
+measure is $\prod_{r\in M}\binom{m_r}{a_r}$ and the numerators are integer
+multiplicities, so the tail is a ratio of integers with ties handled by the
+half-credit midranks rather than by an approximation.
+\end{proof}
+
+The variance of the pair-weighted statistic under the same null follows by
+summing $(t-W)^{2}/(4W^{2})$ against this distribution, since
+$\theta^{*}_W=t/(2W)$ gives $\theta^{*}_W-\tfrac12=(t-W)/(2W)$ and the mean is
+one half by Proposition~\ref{prop:fixednull} applied within clusters.

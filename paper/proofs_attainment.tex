@@ -1,0 +1,269 @@
+\section{The restricted maximum and attainment}\label{sec:attain}
+Throughout this section the labels are fixed and only the score varies. Recall
+from Section~\ref{sec:notation} that cluster $r$ carries $a_r$ positives and
+$b_r$ negatives, $m_r=a_r+b_r$, $p_r=a_r/m_r$, $N=\sum_rm_r$, $K=\sum_ra_r$,
+$T=K(N-K)>0$, $w_r=a_rb_r$ and $W=\sum_rw_r$.
+
+\subsection{Two identities used repeatedly}
+
+\begin{lemma}[Pair counts]\label{lem:paircounts}
+The number of opposite-class pairs lying inside a cluster is $W$, and the number
+lying across two different clusters is
+\begin{equation}\label{eq:betweencount}
+  T-W=\sum_{r<s}\bigl(a_rb_s+a_sb_r\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+An opposite-class pair is an ordered choice of one positive and one negative, so
+there are $K(N-K)=T$ of them in all. Those inside cluster $r$ number $a_rb_r=w_r$,
+and summing over $r$ gives $W$. A pair across clusters $r\ne s$ is either the
+positive from $r$ with the negative from $s$, of which there are $a_rb_s$, or the
+positive from $s$ with the negative from $r$, of which there are $a_sb_r$. Each
+unordered pair of clusters is counted once in $\sum_{r<s}$, and every
+opposite-class pair is either inside a cluster or across exactly one unordered
+pair of clusters, so the two counts partition $T$.
+\end{proof}
+
+\begin{lemma}[Cross-product form of the pair contrast]\label{lem:crossform}
+For any two clusters,
+\begin{equation}\label{eq:crossform}
+  m_sa_r-m_ra_s=a_rb_s-a_sb_r ,
+  \qquad\text{hence}\qquad
+  D_{rs}=|m_sa_r-m_ra_s|=|a_rb_s-a_sb_r| = m_rm_s\,|p_r-p_s| .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Substituting $m_s=a_s+b_s$ and $m_r=a_r+b_r$,
+\[
+  m_sa_r-m_ra_s=(a_s+b_s)a_r-(a_r+b_r)a_s
+  =a_sa_r+b_sa_r-a_ra_s-b_ra_s
+  =a_rb_s-a_sb_r ,
+\]
+the term $a_ra_s$ cancelling. For the last expression, divide and multiply:
+$m_sa_r-m_ra_s=m_rm_s\bigl(a_r/m_r-a_s/m_s\bigr)=m_rm_s(p_r-p_s)$, and take
+absolute values.
+\end{proof}
+
+Equation \eqref{eq:crossform} is the reason the same quantity appears in three
+guises in this supplement: as a contrast of counts, as a difference of
+cross-products, and as a size-weighted difference of proportions.
+
+\subsection{The within-cluster numerator is fixed}
+
+\begin{lemma}[Within-cluster credit]\label{lem:withincredit}
+Let $g$ be a cluster-level score, written $g_i=c_{r(i)}$. Here and below the
+score is called $g$, not $s$, because $s$ is already the second cluster index in
+sums over pairs $r<s$. Then every opposite-class pair inside a
+cluster is a tie, the within-cluster part of the numerator of $\theta$ equals
+$W/2$, and if $M\ne\emptyset$ then $\theta_W=\theta^{*}_W=1/2$.
+\end{lemma}
+
+\begin{proof}
+If $r(i)=r(j)=r$ then $g_i=c_r=g_j$, so $h(g_i,g_j)=\tfrac12$ by \eqref{eq:h}.
+There are $w_r$ such pairs in cluster $r$ and $W$ in all, contributing
+$\tfrac12W$ to the numerator of \eqref{eq:theta}. For $r\in M$ we have $w_r>0$
+and
+\[
+  A_r=\frac{1}{w_r}\sum_{\substack{y_i=1,\ r(i)=r}}\ \sum_{\substack{y_j=0,\ r(j)=r}}h(g_i,g_j)
+  =\frac{1}{w_r}\cdot w_r\cdot\tfrac12=\tfrac12 ,
+\]
+and both averages in \eqref{eq:thetas} are averages of the constant $\tfrac12$.
+\end{proof}
+
+Two remarks. First, Lemma~\ref{lem:withincredit} is a deterministic statement
+about one dataset, not a null expectation: it holds for every labelling, with no
+randomness anywhere. Section~\ref{sec:validnulls} contains a different statement,
+that a \emph{fixed} score has null expectation one half under exchangeable
+labels, and the two should not be conflated. Second, if a score has the additive form $c_{r(i)}+v_i$ then inside a cluster
+the difference is $v_i-v_j$, so every within-cluster comparison, ties
+included, is unchanged by the offset: $\theta_W$ and $\theta^{*}_W$ depend on
+$v$ alone.
+
+\subsection{The exact maximum}
+
+\begin{theorem}[Exact attainable cluster maximum]\label{thm:maxsupp}
+Let $g$ range over cluster-level scores. Then
+\begin{equation}\label{eq:Csupp}
+  C_{\max}=\max_g\theta(g)=\frac12+\frac{1}{2T}\sum_{r<s}D_{rs},
+\end{equation}
+and the maximum is attained by any score that is strictly decreasing in the
+order of nonincreasing $p_r$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: what the score controls.} By Lemma~\ref{lem:withincredit} the
+within-cluster pairs contribute $\tfrac12W$ whatever $g$ is. A cluster-level
+score influences only comparisons between different clusters, and it does so only
+through the weak order it induces on the clusters, since $h$ depends on the
+scores only through their order. So we must maximise
+\[
+  B(g)=\sum_{r<s}\Bigl[a_rb_s\,h(c_r,c_s)+a_sb_r\,h(c_s,c_r)\Bigr]
+\]
+over weak orders on $\{1,\dots,R\}$, after which
+$\theta=\bigl(\tfrac12W+B\bigr)/T$.
+
+\emph{Step 2: one pair at a time.} Fix $r\ne s$ and write $u=a_rb_s$ and
+$v=a_sb_r$. Since $h(c_r,c_s)+h(c_s,c_r)=1$ in all three cases, the pair
+contributes $u$ if $c_r>c_s$, $v$ if $c_r<c_s$, and $\tfrac12(u+v)$ if $c_r=c_s$.
+As $\max(u,v)\ge\tfrac12(u+v)$, with equality exactly when $u=v$, no pair is ever
+strictly better off tied, and some strict total order attains the maximum of
+every pair simultaneously if such an order exists.
+
+\emph{Step 3: a strict order attaining all pairwise maxima exists.} By
+Lemma~\ref{lem:crossform}, $u-v=a_rb_s-a_sb_r=m_rm_s(p_r-p_s)$, so $u>v$ exactly
+when $p_r>p_s$, and $u=v$ exactly when $p_r=p_s$. Order the clusters by
+nonincreasing $p$, breaking ties arbitrarily. For every pair with $p_r\ne p_s$
+this order puts the larger-$p$ cluster first, which is the orientation achieving
+$\max(u,v)$; for every pair with $p_r=p_s$ we have $u=v$ and the orientation is
+immaterial. Hence this one order attains the maximum of every pair at once, and
+no cyclic obstruction can arise, since a cycle of strict preferences would
+require $p_{r_1}>p_{r_2}>\cdots>p_{r_j}>p_{r_1}$.
+
+\emph{Step 4: the value.} Under that order,
+\[
+  B=\sum_{r<s}\max(a_rb_s,a_sb_r)
+   =\sum_{r<s}\frac{(a_rb_s+a_sb_r)+|a_rb_s-a_sb_r|}{2}
+   =\frac{T-W}{2}+\frac12\sum_{r<s}D_{rs},
+\]
+using $\max(u,v)=\tfrac12\bigl[(u+v)+|u-v|\bigr]$, then
+\eqref{eq:betweencount} for the first sum and \eqref{eq:crossform} for the
+second. Therefore
+\[
+  \theta=\frac{\tfrac12W+B}{T}
+  =\frac{\tfrac12W+\tfrac12(T-W)+\tfrac12\sum_{r<s}D_{rs}}{T}
+  =\frac12+\frac{1}{2T}\sum_{r<s}D_{rs},
+\]
+which is \eqref{eq:Csupp}.
+\end{proof}
+
+\begin{corollary}[Who attains it]\label{cor:attain}
+A cluster-level score attains $C_{\max}$ if and only if it orders correctly every
+pair of clusters with unequal proportions. Pairs with equal proportions impose no
+constraint, and may be ordered either way or tied.
+\end{corollary}
+
+\begin{proof}
+Step 2 of the proof shows each pair's contribution is maximised exactly by the
+orientation with the larger cross-product, which by Step 3 is the one agreeing
+with the order of $p$, and that a pair with $u=v$ contributes the same under all
+three possibilities. The total is a sum of pairwise terms, so it is maximal
+exactly when each term is.
+\end{proof}
+
+\subsection{The simple bound and its deficit}
+
+\begin{proposition}[Simple bound and exact deficit]\label{prop:boundsupp}
+For every cluster-level score,
+\begin{equation}\label{eq:simpleboundsupp}
+  C_{\max}\le 1-\frac{W}{2T},
+  \qquad\text{with}\qquad
+  \Bigl(1-\frac{W}{2T}\Bigr)-C_{\max}=\frac{1}{T}\sum_{r<s}\min(a_rb_s,a_sb_r).
+\end{equation}
+Equality holds if and only if at most one cluster is mixed.
+\end{proposition}
+
+\begin{proof}
+\emph{The deficit.} By Theorem~\ref{thm:maxsupp} and Step 4 of its proof,
+$C_{\max}=\bigl[\tfrac12W+\sum_{r<s}\max(a_rb_s,a_sb_r)\bigr]/T$. The bound
+$1-W/(2T)=\bigl[\tfrac12W+(T-W)\bigr]/T$ is what one gets by awarding every
+between-cluster pair full credit, that is by replacing $\max(u,v)$ with $u+v$.
+Subtracting, and using $u+v-\max(u,v)=\min(u,v)$ with
+\eqref{eq:betweencount},
+\[
+  \Bigl(1-\frac{W}{2T}\Bigr)-C_{\max}
+  =\frac{1}{T}\sum_{r<s}\bigl[(a_rb_s+a_sb_r)-\max(a_rb_s,a_sb_r)\bigr]
+  =\frac{1}{T}\sum_{r<s}\min(a_rb_s,a_sb_r)\ \ge 0 .
+\]
+
+\emph{The equality case.} The deficit vanishes if and only if
+$\min(a_rb_s,a_sb_r)=0$ for every pair, that is if and only if at least one of
+$a_rb_s$ and $a_sb_r$ is zero for every pair. If clusters $r$ and $s$ are both
+mixed then $a_r,b_r,a_s,b_s$ are all strictly positive, so both products are
+strictly positive and the pair contributes a strictly positive amount. Hence
+equality forces at most one mixed cluster. Conversely, with at most one mixed
+cluster, take any pair $\{r,s\}$: at least one of them, say $s$, is pure, so
+$a_s=0$ or $b_s=0$, whence $a_sb_r=0$ or $a_rb_s=0$ and the minimum is zero.
+\end{proof}
+
+\begin{remark}
+Equal proportions do not rescue the bound. If $r$ and $s$ are mixed with
+$p_r=p_s$ then $D_{rs}=0$ by \eqref{eq:crossform}, so the pair's
+\emph{orientation} is immaterial; but $\min(a_rb_s,a_sb_r)=a_rb_s>0$, so the pair
+forfeits its whole contribution against a bound that credits both orientations.
+Two clusters with $(a,b)=(1,1)$ each have $N=4$, $K=2$, $T=4$, $W=2$, so the
+bound is $1-2/8=3/4$ while $D_{12}=|2\cdot1-2\cdot1|=0$ gives $C_{\max}=1/2$.
+\end{remark}
+
+\subsection{The pair decomposition}
+
+\begin{proposition}[Decomposition]\label{prop:decompsupp}
+For any score with $0<W<T$,
+\begin{equation}\label{eq:decompsupp}
+  \theta=\frac{W}{T}\,\theta^{*}_W+\frac{T-W}{T}\,\theta_B ,
+  \qquad\text{and consequently}\qquad |\theta-\theta_B|\le\frac{W}{T}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Split the double sum in \eqref{eq:theta} according to whether the two items lie
+in the same cluster:
+\[
+  T\theta=\underbrace{\sum_{\substack{y_i=1,\,y_j=0\\ r(i)=r(j)}}h(s_i,s_j)}_{=:\,\mathcal W}
+  +\underbrace{\sum_{\substack{y_i=1,\,y_j=0\\ r(i)\ne r(j)}}h(s_i,s_j)}_{=:\,\mathcal B}.
+\]
+Grouping $\mathcal W$ by cluster and inserting the definition of $A_r$ gives
+$\mathcal W=\sum_{r\in M}w_rA_r=W\theta^{*}_W$, by \eqref{eq:thetas}; clusters
+outside $M$ have $w_r=0$ and contribute nothing. By the definition of $\theta_B$
+in \eqref{eq:thetas} and Lemma~\ref{lem:paircounts},
+$\mathcal B=(T-W)\theta_B$. Dividing by $T$ gives the identity, whose
+coefficients are the \emph{pair-count} fractions $W/T$ and $(T-W)/T$, not
+fractions of variance.
+
+For the bound, subtract $\theta_B$ from both sides:
+\[
+  \theta-\theta_B=\frac{W}{T}\theta^{*}_W+\Bigl(\frac{T-W}{T}-1\Bigr)\theta_B
+  =\frac{W}{T}\bigl(\theta^{*}_W-\theta_B\bigr),
+\]
+and since $\theta^{*}_W,\theta_B\in[0,1]$ their difference is at most $1$ in
+absolute value.
+\end{proof}
+
+No analogous bound holds for the equal-cluster average $\theta_W$, which does not
+appear in \eqref{eq:decompsupp} at all; Section~\ref{sec:within} gives its sharp
+range at a fixed $\theta^{*}_W$, and that range is wide.
+
+\subsection{Evaluating the maximum in $O(R\log R)$}
+
+\begin{proposition}[Sweep]\label{prop:sweep}
+Sort the clusters so that $p_{r_1}\le p_{r_2}\le\cdots\le p_{r_R}$. Initialise
+$M\leftarrow0$, $A\leftarrow0$, $D\leftarrow0$, and for $k=1,\dots,R$ in that
+order perform
+\[
+  D\leftarrow D+a_{r_k}M-m_{r_k}A,\qquad
+  M\leftarrow M+m_{r_k},\qquad
+  A\leftarrow A+a_{r_k}.
+\]
+On termination $D=\sum_{r<s}D_{rs}$, so $C_{\max}=\tfrac12+D/(2T)$ by
+Theorem~\ref{thm:maxsupp}. The cost is one sort and a linear pass, and the state
+is two integers.
+\end{proposition}
+
+\begin{proof}
+When cluster $r_k$ is processed, $M$ and $A$ hold $\sum_{l<k}m_{r_l}$ and
+$\sum_{l<k}a_{r_l}$. Every earlier cluster $r_l$ has $p_{r_l}\le p_{r_k}$, so by
+\eqref{eq:crossform} $m_{r_k}a_{r_l}-m_{r_l}a_{r_k}\le0$ and therefore
+$D_{r_lr_k}=a_{r_k}m_{r_l}-m_{r_k}a_{r_l}$ with no absolute value. Summing over
+$l<k$,
+\[
+  \sum_{l<k}D_{r_lr_k}
+  =a_{r_k}\sum_{l<k}m_{r_l}-m_{r_k}\sum_{l<k}a_{r_l}
+  =a_{r_k}M-m_{r_k}A,
+\]
+which is exactly the increment. Each unordered pair is counted once, when its
+later element is processed, so the accumulated total is $\sum_{r<s}D_{rs}$.
+Ties in $p$ may be broken arbitrarily: if $p_{r_l}=p_{r_k}$ then
+$D_{r_lr_k}=m_{r_l}m_{r_k}|p_{r_l}-p_{r_k}|=0$, and the increment formula also
+returns zero for that pair, so the order between them is immaterial.
+\end{proof}

@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.8.3
+# Revision response and evidence register — v1.9.0
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.8.3 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.9.0 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -247,3 +247,63 @@ Three tests now pin this: the distinct-score configuration at `11/180`, the tied
 covariance is never zero. `test_exact_distribution.py` runs 18 tests.
 
 This was the only discrepancy found across 23 supplement pages and 19 manuscript pages.
+
+## 10. Version 1.9.0: the supplement's proofs expanded
+
+Every proof in the supplement has been written out in full, at the author's request. The
+mathematics is unchanged; what changed is that each step is now on the page. The supplement grows
+from 23 to 30 pages.
+
+**Section 2, the restricted maximum**, is rebuilt from running prose into stated results with
+proofs. Two identities that the rest of the section leans on are isolated first: the pair count
+`T - W = sum_{r<s}(a_r b_s + a_s b_r)`, proved by partitioning the opposite-class pairs, and the
+cross-product form `m_s a_r - m_r a_s = a_r b_s - a_s b_r = m_r m_s (p_r - p_s)`, proved by
+expanding and cancelling, which is why the same quantity appears as a contrast of counts, a
+difference of cross-products and a size-weighted difference of proportions. The exact maximum is
+then proved in four labelled steps: what the score controls, one pair at a time, existence of a
+single strict order attaining every pairwise maximum, and the value, with
+`max(u,v) = [(u+v) + |u-v|]/2` carrying the final algebra. A corollary states exactly which
+scores attain it. The simple bound and its deficit are a proposition with both directions of the
+equality case argued. The decomposition is proved by splitting the double sum and the bound
+`|theta - theta_B| <= W/T` is derived rather than asserted, with a note that the coefficients are
+pair-count fractions and not variance fractions. The O(R log R) sweep is a proposition with a
+correctness proof, including why ties in p may be broken arbitrarily.
+
+**Section 3, the null moments.** The multivariate hypergeometric marginal is proved by counting.
+The exact variance now carries a two-step proof: bilinearity reducing the variance of the sum to
+a double sum of covariances, then the observation that each summand depends only on the two,
+three or four clusters in the union of its edges, so the earlier lemma applies. Two cautions are
+added that the one-line proof had left implicit: disjoint edges are not independent when K is
+fixed, and the double sum has about 3.5e10 terms at the F8 histogram, which is why the motif
+regrouping is needed. The singleton contribution is derived in two steps with the conditional
+expectations computed explicitly, rather than quoted.
+
+**Section 9, the equal-size asymptotic.** The histogram identity is now a lemma proved by
+counting ordered pairs and noting the diagonal contributes nothing. The passage from the identity
+to the limit is written out, including why the denominator is eventually positive, and the final
+constant `1/(2 sqrt(pi p (1-p)))` is obtained by substitution rather than stated, with the
+observation that the familiar `1/sqrt(pi m)` is the p = 1/2 case only.
+
+**Section 10, the Gaussian law.** Each of the four covariance computations is done separately and
+labelled. The conditional law of the score difference is obtained by writing `Z = d + (Z - d)`
+with the second term independent of the first. The Student-t step, previously a single sentence,
+is now the full chain: `||d||^2 = cV` with `V ~ chi^2_q`, the conditional probability as a normal
+CDF, linearity over the T pairs with no independence needed, and the division by `sqrt(V/q)` that
+turns the expectation into `F_{t_q}`. The fixed-q expansion is derived term by term, with the
+point that the coefficient carries `E sqrt(V)`, strictly below `sqrt(q)` by Jensen.
+
+**Section 11, the validation nulls.** The fixed-score null expectation is now a proposition with
+a proof that conditions on a pair being opposite-labelled, uses `h(u,v) + h(v,u) = 1` including
+the tied case, and notes that no independence between pairs is required. The within-cluster
+version is given explicitly, with a warning that it is an expectation under a null while
+Lemma 3 was a deterministic identity: the two coincide in value and differ entirely in content.
+
+**Section 13, the inequalities.** The sharper mixed-cluster bound is a proposition with proof.
+The total-variation inequality is a lemma with proof, and is then applied twice, to the two
+within-cluster weightings and to the pooled statistic. The covariance form of the gap is derived.
+The exact conditional tail is a proposition with a three-part proof covering integrality of the
+doubled midrank numerator, the factorisation of the generating function, and why the result is a
+ratio of integers rather than an approximation. The duplicated variance-reduction paragraph was
+removed, that material now living with the variance theorem it belongs to.
+
+All 42 tests pass and both documents rebuild from a clean clone. No numerical result changed.

@@ -1,0 +1,162 @@
+\section{Exact finite null moments for any size histogram}\label{sec:moments}
+Under $H_C$ the $K$ positive labels are a uniformly chosen $K$-subset of the $N$
+items, the cluster sizes being held fixed. Write $A_r$ for the resulting random
+positive count in cluster $r$, so $\sum_rA_r=K$.
+
+\subsection{The joint law of several clusters}
+
+\begin{lemma}[Multivariate hypergeometric marginal]\label{lem:hyper}
+For any set $J$ of distinct clusters and integers $(x_j)_{j\in J}$,
+\begin{equation}\label{eq:joint}
+  \Prb_0\bigl(A_j=x_j\ \forall j\in J\bigr)
+  =p_J(x)=\frac{\Bigl[\prod_{j\in J}\binom{m_j}{x_j}\Bigr]
+  \binom{N-\sum_{j\in J}m_j}{\,K-\sum_{j\in J}x_j\,}}{\binom NK},
+\end{equation}
+binomial coefficients being zero outside their support.
+\end{lemma}
+
+\begin{proof}
+All $\binom NK$ subsets of size $K$ are equally likely, so the probability is the
+number of subsets realising the event divided by $\binom NK$. To build such a
+subset, choose which $x_j$ of the $m_j$ items of cluster $j$ are positive, in
+$\binom{m_j}{x_j}$ ways independently for each $j\in J$, and then choose the
+remaining $K-\sum_{j\in J}x_j$ positives among the $N-\sum_{j\in J}m_j$ items
+outside those clusters, in $\binom{N-\sum m_j}{K-\sum x_j}$ ways. Distinct
+choices give distinct subsets and every subset realising the event arises exactly
+once.
+\end{proof}
+
+Writing $D_e(x)=|m_sx_r-m_rx_s|$ for the edge $e=\{r,s\}$, the mean of a single
+edge is $\mu_e=\sum_xp_e(x)D_e(x)$, a sum over $0\le x_r\le m_r$ and
+$0\le x_s\le m_s$, and by Theorem~\ref{thm:maxsupp}
+\begin{equation}\label{eq:mumain}
+  \mu_C=\E_0[C_{\max}]=\frac12+\frac{1}{2T}\sum_{e\in\mathcal E}\mu_e ,
+\end{equation}
+which is the manuscript's formula. Only the two sizes enter $p_e$ and $D_e$, so
+$\mu_e$ depends on $e$ only through the unordered size pair; write $D_{u,v}$ for
+its value when the sizes are $u$ and $v$.
+
+\subsection{The exact variance}
+
+\begin{theorem}[Exact variance]\label{thm:var}
+Let $\mathcal E$ be the set of unordered pairs of distinct clusters. Under $H_C$,
+\begin{equation}\label{eq:var}
+  \operatorname{Var}_0(C_{\max})=\frac{1}{4T^2}
+  \sum_{e,f\in\mathcal E}\Bigl[\sum_{x}p_{e\cup f}(x)D_e(x)D_f(x)-\mu_e\mu_f\Bigr].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: reduce to a sum of covariances.} By \eqref{eq:Csupp},
+$C_{\max}=\tfrac12+\tfrac{1}{2T}S$ with $S=\sum_{e\in\mathcal E}D_e$. Adding a
+constant leaves a variance unchanged and a scale factor squares, so
+\[
+  \operatorname{Var}_0(C_{\max})=\frac{1}{4T^{2}}\operatorname{Var}_0(S)
+  =\frac{1}{4T^{2}}\sum_{e\in\mathcal E}\sum_{f\in\mathcal E}
+  \operatorname{Cov}_0(D_e,D_f),
+\]
+the second equality being bilinearity of covariance applied to the finite sum.
+The diagonal terms $e=f$ are variances and are included.
+
+\emph{Step 2: evaluate one covariance.} For fixed $e$ and $f$,
+$\operatorname{Cov}_0(D_e,D_f)=\E_0[D_eD_f]-\E_0[D_e]\E_0[D_f]
+=\E_0[D_eD_f]-\mu_e\mu_f$. The product $D_eD_f$ is a function of the counts of
+the clusters in $e\cup f$ alone, a set of two, three or four distinct clusters
+according to whether $e=f$, the edges share one cluster, or they are disjoint.
+Lemma~\ref{lem:hyper} gives the joint law of exactly that set, so
+$\E_0[D_eD_f]=\sum_xp_{e\cup f}(x)D_e(x)D_f(x)$, a sum of dimension at most four.
+Substituting gives \eqref{eq:var}.
+\end{proof}
+
+Two cautions. The diagonal terms are not the whole story: disjoint edges are
+\emph{not} independent under $H_C$, because fixing the total $K$ couples all the
+counts, so the off-diagonal terms do not vanish and no shortcut treats
+$\operatorname{Var}_0(S)$ as $\sum_e\operatorname{Var}_0(D_e)$. And
+$|\mathcal E|=\binom R2$, so the double sum has $\binom R2^2$ terms, which is
+about $3.5\times10^{10}$ at the F8 histogram and far too many to evaluate one by
+one.
+
+\subsection{Making the variance computable}
+The summand of \eqref{eq:var} depends on $e$ and $f$ only through the multiset of
+cluster sizes involved, because both $p_{e\cup f}$ and $D_e,D_f$ do. Group the
+pairs of edges accordingly. Writing $S_Q=\sum_{e}D_e$ and expanding the square,
+\begin{equation}\label{eq:motif}
+  \E_0 S_Q^{2}=\sum_{i<j}\E_0 D_{ij}^{2}
+  +2\sum_{i<j<k}\E_0\bigl(D_{ij}D_{ik}+D_{ij}D_{jk}+D_{ik}D_{jk}\bigr)
+  +2\sum_{i<j<k<l}\E_0\bigl(D_{ij}D_{kl}+D_{ik}D_{jl}+D_{il}D_{jk}\bigr),
+\end{equation}
+in which every ordered pair of edges is counted exactly once before the factor
+two: an unordered pair of distinct edges sharing one vertex determines a triple
+$\{i,j,k\}$ and one of the three adjacent products, and an unordered pair of
+disjoint edges determines a quadruple and one of its three perfect matchings.
+Each expectation depends only on the sizes in its two, three or four clusters, so
+for a multiset of sizes containing $h_u$ clusters of size $u$ the number of
+tuples of that type is $\prod_u\binom{H_u}{h_u}$ and the inner expectation is
+evaluated once. The number of distinct size patterns is the number of
+combinations with repetition of the observed sizes taken up to four at a time,
+which at six distinct sizes is at most $\binom{6+3}{4}=126$. Subtracting
+$(\E_0S_Q)^2$ and dividing by $4T^2$ gives \eqref{eq:var} exactly; this is a
+regrouping, not an approximation.
+
+\subsection{The singleton contribution}
+
+\begin{proposition}[Singleton share of the null excess]\label{prop:LS}
+Let $S$ be the number of singleton clusters. Under $H_C$, the contribution to
+$\mu_C-\tfrac12$ of unordered pairs involving at least one singleton is exactly
+\begin{equation}\label{eq:LS}
+  L_S=\frac{\binom S2+S(N-S)}{N(N-1)} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: one singleton against one cluster of size $v$.} Let $r$ be a
+singleton, so $m_r=1$ and $A_r\in\{0,1\}$, and let $s$ have size $v$. By
+\eqref{eq:crossform},
+\[
+  D_{rs}=|vA_r-A_s| =
+  \begin{cases} v-A_s, & A_r=1,\\ A_s, & A_r=0,\end{cases}
+\]
+because $0\le A_s\le v$ makes both expressions nonnegative. Under $H_C$ the item
+in cluster $r$ is positive with probability $\Prb_0(A_r=1)=K/N$. Conditional on
+$A_r=1$ the remaining $K-1$ positives are uniform among the other $N-1$ items, so
+each of the $v$ items of cluster $s$ is positive with probability $(K-1)/(N-1)$
+and $\E_0[A_s\mid A_r=1]=v(K-1)/(N-1)$, giving
+\[
+  \E_0[v-A_s\mid A_r=1]=v\Bigl(1-\frac{K-1}{N-1}\Bigr)=\frac{v(N-K)}{N-1}.
+\]
+Conditional on $A_r=0$ the $K$ positives are uniform among the other $N-1$ items,
+so $\E_0[A_s\mid A_r=0]=vK/(N-1)$. Mixing,
+\[
+  \mu_{rs}=\frac{K}{N}\cdot\frac{v(N-K)}{N-1}+\Bigl(1-\frac KN\Bigr)\cdot\frac{vK}{N-1}
+  =\frac{vK(N-K)}{N(N-1)}+\frac{(N-K)}{N}\cdot\frac{vK}{N-1}
+  =\frac{2vK(N-K)}{N(N-1)} .
+\]
+Dividing by $2T=2K(N-K)$, as \eqref{eq:mumain} requires, the pair contributes
+exactly $v/[N(N-1)]$ to $\mu_C-\tfrac12$.
+
+\emph{Step 2: sum over pairs.} For a pair of two singletons, $v=1$ and the
+contribution is $1/[N(N-1)]$; there are $\binom S2$ such pairs. For a singleton
+paired with a nonsingleton of size $v$, the contribution is $v/[N(N-1)]$, and
+summing $v$ over all nonsingleton clusters gives $N-S$, so for each of the $S$
+singletons the nonsingleton partners contribute $(N-S)/[N(N-1)]$ in total, and
+over all singletons $S(N-S)/[N(N-1)]$. Adding the two kinds gives \eqref{eq:LS}.
+\end{proof}
+
+Equation \eqref{eq:LS} is an arithmetic property of $N$, $K$ and the number of
+singletons; it is a share of the \emph{null excess}, which is what the labels
+produce by chance at this histogram, and not a share of any signal.
+
+\subsection{Why the full histogram matters}
+Two cohorts with the same $N$, $R$, $K$ and $S$ can have different $\mu_C$,
+because $D_{u,v}$ depends on $u$ and $v$ separately and not only on their sum or
+count. The exact mean is therefore computed by grouping equal size pairs: for
+$u\ne v$ there are $H_uH_v$ pairs with that size pattern and for $u=v$ there are
+$\binom{H_u}{2}$, so
+\begin{equation}\label{eq:groupmean}
+  \mu_C-\frac12=\frac{1}{2T}\Bigl[\sum_{u<v}H_uH_v\,D_{u,v}
+  +\sum_{u}\binom{H_u}{2}D_{u,u}\Bigr],
+\end{equation}
+with each $D_{u,v}$ evaluated once by the two-dimensional sum of
+Lemma~\ref{lem:hyper}. Table~\ref{tab:sizepair} reports the resulting
+contributions at both worked histograms, and their column sums reproduce
+$\mu_C-\tfrac12$.

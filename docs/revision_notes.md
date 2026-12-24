@@ -97,3 +97,13 @@ computed it. The text now states the distinct-score configuration, derives
 `11/180` from the per-cluster laws, and records that the value depends on the tie
 pattern as well as the class counts. Both configurations are pinned by tests.
 Found by review; it was the only discrepancy across 42 pages.
+
+## Version 1.9.0
+Every proof in the mathematical supplement expanded to show its full working.
+New files paper/proofs_attainment.tex, paper/proofs_moments.tex and
+paper/proofs_inequalities.tex replace the running prose of the corresponding
+sections with stated results and complete proofs; the asymptotic, Gaussian and
+validation-null sections were expanded in place. The supplement grows from 23 to
+30 pages. A notation clash is resolved: a cluster-level score being quantified
+over is now called g, since s is the second cluster index in sums over pairs.
+No mathematical result and no number changed.
