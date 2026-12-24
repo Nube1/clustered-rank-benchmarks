@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.8.2
+# Revision response and evidence register — v1.8.3
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -52,7 +52,7 @@ The authorised prior source archive was hash-verified. The normalized historical
 
 Three relevant references (Holm, Parker et al., Bengio and Grandvalet) added to the former 52, total 55. All new proof, design and result tables are in the mathematical supplement or the main text and generated from committed aggregate JSON. All public extended simulation JSONs were independently regenerated and matched. Original synthetic files remain unchanged and were independently reproduced for v1.5.0.
 
-Git native version 1.8.2 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
+Git native version 1.8.3 includes test and provenance commands. Source files and versioned aggregate records are sufficient to verify mathematical and public synthetic analyses; authorised source archive is needed for exact frozen-cohort reanalysis. No public GitHub upload and no remote CI run. No clinical validation requested or performed.
 
 ## 5. Version 1.7.0: the full exact null law and what the excess identifies
 
@@ -216,3 +216,34 @@ section that contains it, and records that the aggregate profiles and the code a
 repository rather than in either PDF.
 
 No mathematical result changed in v1.8.2.
+
+## 9. Version 1.8.3: a corrected worked covariance
+
+With the full supplement in hand, the reviewer verified every outstanding item and found one
+numerical discrepancy: the worked covariance of the two within-cluster statistics was reported as
+`1/20`, while their independent calculation for the configuration as described gave `11/180`.
+
+**They were right that something was wrong, and the fault was in the description rather than in
+the number.** The configuration the supplement described — sizes (2,3,3), counts (1,1,2),
+"distinct scores" — does give `11/180`, exactly as they computed: the per-cluster laws are
+`A_1 in {0,1}` with variance `1/4` and `A_2, A_3 in {0,1/2,1}` with variance `1/6`, independent,
+so the covariance is `(1/15)(1/4 + 1/3 + 1/3) = 11/180`. The value `1/20` came from the cell that
+produced it, which used score vectors containing a tied pair in each of the two size-three
+clusters. Writing the example up, the tie pattern was dropped and the configuration was described
+as having distinct scores. The number was carried over from a configuration the text no longer
+described.
+
+The supplement now states the distinct-score configuration, gives the two per-cluster laws and
+their variances, derives `11/180` in one line, and adds the point the error exposed: the value
+depends on the tie pattern as well as on the class counts. Replacing the distinct scores in the
+two size-three clusters by one tied pair each leaves both marginals at one half, leaves `W`,
+`|M|` and the allocation count unchanged, and moves the covariance to `1/20` — so the
+configuration has to be stated exactly. What does not depend on the configuration, and what the
+example exists to establish, is that the covariance is nonzero and the two statistics are
+therefore not two independent tests.
+
+Three tests now pin this: the distinct-score configuration at `11/180`, the tied configuration at
+`1/20`, and a check across three configurations that both marginals are exactly one half and the
+covariance is never zero. `test_exact_distribution.py` runs 18 tests.
+
+This was the only discrepancy found across 23 supplement pages and 19 manuscript pages.

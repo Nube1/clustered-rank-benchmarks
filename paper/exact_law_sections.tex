@@ -347,11 +347,29 @@ permutation.
 Both marginals have mean one half, by the argument of
 Section~\ref{sec:validnulls} applied in each cluster, but the two statistics are
 \emph{dependent}. Take three mixed clusters of sizes $(2,3,3)$ with class counts
-$a=(1,1,2)$ and distinct scores, so $w=(1,2,2)$, $W=5$ and $|M|=3$. Enumerating
-the $\binom21\binom31\binom32=18$ allocations and reading off
-$\theta^{*}_W=\sum_rw_rA_r/5$ and $\theta_W=\sum_rA_r/3$ gives both marginals
-exactly $1/2$ and
-$\operatorname{Cov}(\theta^{*}_W,\theta_W)=1/20$. Reporting both therefore does not furnish two independent tests of the
+$a=(1,1,2)$ and all scores distinct within every cluster, so $w=(1,2,2)$, $W=5$
+and $|M|=3$. The $\binom21\binom31\binom32=18$ allocations are uniform and
+independent across clusters, and give
+\[
+  A_1\in\{0,1\}\ \text{each with probability}\ \tfrac12,\qquad
+  A_2,A_3\in\{0,\tfrac12,1\}\ \text{each with probability}\ \tfrac13,
+\]
+so $\operatorname{Var}(A_1)=\tfrac14$ and
+$\operatorname{Var}(A_2)=\operatorname{Var}(A_3)=\tfrac16$. With
+$\theta^{*}_W=\tfrac15(A_1+2A_2+2A_3)$ and $\theta_W=\tfrac13(A_1+A_2+A_3)$,
+both marginals are exactly $1/2$ and, the cross terms vanishing by independence,
+\begin{equation}\label{eq:cov1120}
+  \operatorname{Cov}\bigl(\theta^{*}_W,\theta_W\bigr)
+  =\tfrac1{15}\bigl[\operatorname{Var}(A_1)+2\operatorname{Var}(A_2)
+  +2\operatorname{Var}(A_3)\bigr]
+  =\tfrac1{15}\cdot\tfrac{11}{12}=\tfrac{11}{180}\approx0.061 .
+\end{equation}
+The value depends on the tie pattern as well as on the counts, which is why the
+configuration has to be stated exactly: replacing the distinct scores in the two
+size-three clusters by one tied pair each leaves both marginals at $1/2$, leaves
+$W$, $|M|$ and the allocation count unchanged, and moves the covariance to
+$1/20$. What does not depend on the configuration is that the covariance is
+nonzero. Reporting both therefore does not furnish two independent tests of the
 same conditional null, and a multiplicity adjustment that assumes independence is
 not appropriate for that pair.
 

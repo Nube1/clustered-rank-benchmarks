@@ -86,3 +86,14 @@ text-extraction artefact, as is the truncation reported in three successive
 review passes at pages 8, 7 and 1 of documents that are 19 and 23 pages long. A
 reviewer pack of split PDFs and complete plain-text renderings accompanies this
 version. No mathematical result changed.
+
+## Version 1.8.3
+Corrected the worked covariance of the two within-cluster statistics. The
+supplement described a configuration with distinct scores but reported the value
+`1/20`, which belongs to a configuration with one tied pair in each size-three
+cluster; the distinct-score configuration gives `11/180`. The description had
+dropped the tie pattern when the example was written up from the cell that
+computed it. The text now states the distinct-score configuration, derives
+`11/180` from the per-cluster laws, and records that the value depends on the tie
+pattern as well as the class counts. Both configurations are pinned by tests.
+Found by review; it was the only discrepancy across 42 pages.

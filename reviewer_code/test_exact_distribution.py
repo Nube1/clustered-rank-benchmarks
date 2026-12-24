@@ -329,5 +329,79 @@ class CritiqueResponseTests(unittest.TestCase):
             T = n1 * n0
             self.assertEqual(T + T * (n1 + n0 - 2) + T * (n1 - 1) * (n0 - 1), T * T)
 
+
+
+class JointWithinClusterTests(unittest.TestCase):
+    """The worked covariance of the two within-cluster statistics (v1.8.3).
+
+    The supplement's number depends on the tie pattern as well as on the class
+    counts, so both configurations are pinned here.
+    """
+
+    @staticmethod
+    def _h(u, v):
+        return Fraction(1) if u > v else (Fraction(1, 2) if u == v else Fraction(0))
+
+    @classmethod
+    def _cluster_law(cls, scores, a):
+        from itertools import combinations as comb_
+        m = len(scores)
+        w = a * (m - a)
+        law = Counter()
+        for I in comb_(range(m), a):
+            P = set(I)
+            V = sum(2 * cls._h(scores[i], scores[j])
+                    for i in P for j in range(m) if j not in P)
+            law[Fraction(V, 2 * w)] += 1
+        return law, w
+
+    @classmethod
+    def _cov(cls, clusters):
+        from itertools import product as prod_
+        laws = [cls._cluster_law(s, a) for s, a in clusters]
+        W = sum(w for _, w in laws)
+        M = len(laws)
+        joint = Counter()
+        for combo in prod_(*[list(l.items()) for l, _ in laws]):
+            mult, star, eq = 1, Fraction(0), Fraction(0)
+            for (A, c), (_, w) in zip(combo, laws):
+                mult *= c
+                star += w * A
+                eq += A
+            joint[(star / W, eq / M)] += mult
+        tot = sum(joint.values())
+        ex = sum(k[0] * v for k, v in joint.items()) / tot
+        ey = sum(k[1] * v for k, v in joint.items()) / tot
+        exy = sum(k[0] * k[1] * v for k, v in joint.items()) / tot
+        return tot, ex, ey, exy - ex * ey
+
+    def test_distinct_scores_configuration(self):
+        """Sizes (2,3,3), a=(1,1,2), no ties: marginals 1/2, covariance 11/180."""
+        cfg = [([3.0, 1.0], 1), ([3.0, 2.0, 1.0], 1), ([3.0, 2.0, 1.0], 2)]
+        tot, ex, ey, cov = self._cov(cfg)
+        self.assertEqual(tot, 18)
+        self.assertEqual(ex, Fraction(1, 2))
+        self.assertEqual(ey, Fraction(1, 2))
+        self.assertEqual(cov, Fraction(11, 180))
+
+    def test_tied_scores_configuration(self):
+        """The same counts with one tied pair in each size-three cluster: 1/20."""
+        cfg = [([3.0, 1.0], 1), ([2.0, 2.0, 1.0], 1), ([5.0, 4.0, 4.0], 2)]
+        tot, ex, ey, cov = self._cov(cfg)
+        self.assertEqual(tot, 18)
+        self.assertEqual(ex, Fraction(1, 2))
+        self.assertEqual(ey, Fraction(1, 2))
+        self.assertEqual(cov, Fraction(1, 20))
+
+    def test_dependence_is_configuration_independent(self):
+        """Whatever the tie pattern, the two statistics are not uncorrelated."""
+        for cfg in ([([3.0, 1.0], 1), ([3.0, 2.0, 1.0], 1), ([3.0, 2.0, 1.0], 2)],
+                    [([3.0, 1.0], 1), ([2.0, 2.0, 1.0], 1), ([5.0, 4.0, 4.0], 2)],
+                    [([4.0, 1.0], 1), ([9.0, 5.0, 2.0], 2), ([7.0, 7.0, 3.0, 1.0], 2)]):
+            _, ex, ey, cov = self._cov(cfg)
+            self.assertEqual(ex, Fraction(1, 2))
+            self.assertEqual(ey, Fraction(1, 2))
+            self.assertNotEqual(cov, 0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
