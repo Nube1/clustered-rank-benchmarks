@@ -241,3 +241,9 @@ reference to appear in the text. No number, proof or test changed.
 - Five table captions and three figure captions no longer say "new",
   "original" or "post-review".
 - All 55 references were already cited in order; none was added or removed.
+
+## Version 1.9.6
+- The manuscript's data and code statement gives the repository address.
+- The section "AI use disclosure" is replaced by "Use of AI tools", in the
+  authors' wording.
+- No number, proof, table or test changed.

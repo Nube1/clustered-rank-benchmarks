@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.5
+# Revision response and evidence register — v1.9.6
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
