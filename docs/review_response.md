@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.3
+# Revision response and evidence register — v1.9.4
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -466,4 +466,19 @@ recurrence and the exact-size moments.
 Not changed: the abstract. The list reads the abstract's Gaussian sentence as
 a claim about clustered data. The manuscript and Section 1 of the supplement
 both say that the Gaussian results concern a fitted rule on unclustered data.
+
+## 14. Version 1.9.4: a review of the 1.9.3 supplement
+
+| Point | Finding | Action |
+|---|---|---|
+| 9, 17: F9 row for size six "inconsistent" | Not an error. Source and PDF read 0, 0, 0, 1, 0, 0, 0 with one residue and three positives. The reviewer's text had eight numbers where the row has nine | Dots added in cells that cannot occur; the test parses the LaTeX table and checks every row |
+| 3, 16: Proposition 6 equality | Correct, ambiguous wording | Restated |
+| 1: stratified permutation | Correct, not spelled out | Spelled out with the uniformity argument |
+| 5: no bound for the equal-cluster average | Asserted | Counterexample given |
+| 9, 10: "from these tables alone" | A calculation is needed | Wording changed |
+| 6, 19: capital and lower-case count | Easy to miss | Symbol list says which is which |
+| 4: "forfeits its whole contribution" | Imprecise | Reworded in supplement and manuscript |
+| 2: tie convention for the two statistics | Implicit | Stated |
+| 7, 8, 12 to 15, 18, 20 | The review confirms these as correct | None |
+| 11 | Forward reference to a section the reviewer did not have | None |
 

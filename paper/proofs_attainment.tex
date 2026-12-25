@@ -174,16 +174,21 @@ which case all three possibilities give the same value.
 \subsection{The simple bound and its deficit}
 
 \begin{proposition}[Simple bound and exact deficit]\label{prop:boundsupp}
-For every cluster-level score,
+For every cluster-level score $g$,
 \begin{equation}\label{eq:simpleboundsupp}
-  C_{\max}\le 1-\frac{W}{2T},
+  \theta(g)\le C_{\max}\le 1-\frac{W}{2T},
   \qquad\text{with}\qquad
   \Bigl(1-\frac{W}{2T}\Bigr)-C_{\max}=\frac{1}{T}\sum_{r<s}\min(a_rb_s,a_sb_r).
 \end{equation}
-Equality holds if and only if at most one cluster is mixed.
+The bound equals $C_{\max}$, that is the second inequality is an equality, if
+and only if at most one cluster is mixed. This is a statement about the labels
+and not about any one score: a particular $g$ attains the bound only if it also
+attains $C_{\max}$, which Corollary~\ref{cor:attain} characterises.
 \end{proposition}
 
 \begin{proof}
+The first inequality is the definition of $C_{\max}$.
+
 \emph{The deficit.} By Theorem~\ref{thm:maxsupp} and Step 4 of its proof,
 $C_{\max}=\bigl[\tfrac12W+\sum_{r<s}\max(a_rb_s,a_sb_r)\bigr]/T$. The bound
 $1-W/(2T)=\bigl[\tfrac12W+(T-W)\bigr]/T$ is what one gets by awarding every
@@ -210,7 +215,9 @@ $a_s=0$ or $b_s=0$, whence $a_sb_r=0$ or $a_rb_s=0$ and the minimum is zero.
 Equal proportions do not rescue the bound. If $r$ and $s$ are mixed with
 $p_r=p_s$ then $D_{rs}=0$ by \eqref{eq:crossform}, so the pair's
 \emph{orientation} is immaterial; but $\min(a_rb_s,a_sb_r)=a_rb_s>0$, so the pair
-forfeits its whole contribution against a bound that credits both orientations.
+adds its full cross-product $a_rb_s$ to the deficit. The bound credits both
+orientations, $a_rb_s+a_sb_r=2a_rb_s$ comparisons, and a cluster-level score can
+collect only half of them.
 Two clusters with $(a,b)=(1,1)$ each have $N=4$, $K=2$, $T=4$, $W=2$, so the
 bound is $1-2/8=3/4$ while $D_{12}=|2\cdot1-2\cdot1|=0$ gives $C_{\max}=1/2$.
 \end{remark}
@@ -250,8 +257,16 @@ absolute value.
 \end{proof}
 
 No analogous bound holds for the equal-cluster average $\theta_W$, which does not
-appear in \eqref{eq:decompsupp} at all; Section~\ref{sec:within} gives its sharp
-range at a fixed $\theta^{*}_W$, and that range is wide.
+appear in \eqref{eq:decompsupp} at all, and a small example shows it. Take any
+number of pure clusters, the positive ones scored above the negative ones, and
+one mixed cluster with one positive and one negative item whose two scores lie
+between those groups with the negative item scored above the positive one. Every
+between-cluster pair is ranked correctly and the single within-cluster pair is
+not, so $W=1$, $\theta_B=1$, $\theta=1-1/T$ and $\theta_W=\theta^{*}_W=0$. Then
+$|\theta-\theta_W|=1-W/T$, which is close to one exactly when $W/T$ is small.
+So no bound on $|\theta-\theta_W|$ can shrink with $W/T$.
+Proposition~\ref{prop:sharp} in Section~\ref{sec:within} gives the sharp range of
+$\theta_W$ at a fixed $\theta^{*}_W$, and that range is wide.
 
 \subsection{Evaluating the maximum in $O(R\log R)$}
 

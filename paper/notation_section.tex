@@ -72,7 +72,10 @@ identity. We write $D(n)$ for $D$ regarded as a function of the occupancy table
 $n$, which records how many clusters of each size carry each positive count and
 is defined in \eqref{eq:table} of Section~\ref{sec:exactlaw}. Because $K$ and
 $N$ are fixed under both null schemes defined next, $C_{\max}$ and $D$ are
-increasing functions of one another, and a test on either is the same test.
+increasing functions of one another. The events
+$\{C_{\max}\ge C_{\max,\mathrm{obs}}\}$ and $\{D\ge D_{\mathrm{obs}}\}$ are then
+the same event, ties included, so a test on either statistic is the same test
+with the same tie convention.
 
 \paragraph{The two nulls and the test.}
 The \emph{global-margin null} $H_C$ assigns $K$ positive labels uniformly among
@@ -80,13 +83,18 @@ the $N$ items with the cluster sizes held fixed. The \emph{exact-size null}
 fixes more: the positive total $K_m$ of \eqref{eq:Km} is held at its observed
 value inside every size stratum, and the labels are uniform among the
 assignments that respect all of those totals. It is $H_C$ conditioned on the
-vector $(K_m)_m$. A one-sided test rejects for large
+vector $(K_m)_m$: $H_C$ is uniform over all assignments with $K$ positives, and
+a uniform law conditioned on an event is uniform on that event. A one-sided test rejects for large
 $D_{\mathrm{obs}}$: its exact $p$-value is $\Prb_0(D\ge D_{\mathrm{obs}})$, with
 ties counted against rejection, and its Monte Carlo counterpart from $B$ draws is
 the add-one value $(1+\#\{D^{(b)}\ge D_{\mathrm{obs}}\})/(1+B)$, whose binomial
 interval describes simulation error only. The permutation scheme must match the
-conditioning scheme: permuting all labels generates $H_C$, while permuting
-\emph{within each size stratum} generates the exact-size null. A global
+conditioning scheme. Permuting the labels among all $N$ items generates $H_C$.
+Permuting the labels among the $N_m$ items of each size stratum separately,
+which leaves every $K_m$ unchanged, generates the exact-size null: a uniform
+shuffle inside a stratum is uniform over the $\binom{N_m}{K_m}$ placements of
+its positives, the strata are shuffled independently, and the product of
+uniform laws is the uniform law on the assignments with those totals. A global
 permutation does not generate the exact-size null, and the two give different
 tests, as Section~\ref{sec:singleton} shows.
 
@@ -141,30 +149,35 @@ amino-acid substitutions at them; the label is a historical severity category.
 The aggregate size and count profiles are committed with the code and suffice for
 every calculation in this supplement. They are small enough to print. Each entry
 below is $n[m,a]$, the number of residues with $m$ substitutions of which $a$
-are in the severe category; the last two columns are the stratum totals of
-\eqref{eq:Km}.
+are in the severe category; a dot marks a cell with $a>m$, which cannot occur,
+and the last two columns are the number of residues $H_m$ and the stratum total
+$K_m$ of \eqref{eq:Km}. For example the single F9 residue of size six carries
+three severe substitutions.
 \begin{center}\small
 \begin{tabular}{@{}llrrrrrrrrr@{}}
 \toprule
  & $m$ & $a=0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $H_m$ & $K_m$\\
 \midrule
-F8 & 1 & 146 & 159 &    &    &   &   &   & 305 & 159\\
-   & 2 &  18 &  46 & 59 &    &   &   &   & 123 & 164\\
-   & 3 &   3 &  17 & 23 & 12 &   &   &   &  55 &  99\\
-   & 4 &   0 &   2 &  9 &  7 & 5 &   &   &  23 &  61\\
-   & 5 &   0 &   0 &  0 &  2 & 3 & 2 &   &   7 &  28\\
+F8 & 1 & 146 & 159 & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ & 305 & 159\\
+   & 2 &  18 &  46 & 59 & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ & 123 & 164\\
+   & 3 &   3 &  17 & 23 & 12 & $\cdot$ & $\cdot$ & $\cdot$ &  55 &  99\\
+   & 4 &   0 &   2 &  9 &  7 & 5 & $\cdot$ & $\cdot$ &  23 &  61\\
+   & 5 &   0 &   0 &  0 &  2 & 3 & 2 & $\cdot$ &   7 &  28\\
    & 6 &   0 &   0 &  0 &  0 & 1 & 0 & 1 &   2 &  10\\
 \midrule
-F9 & 1 &  35 &  51 &    &    &   &   &   &  86 &  51\\
-   & 2 &  10 &  18 & 16 &    &   &   &   &  44 &  50\\
-   & 3 &   1 &   6 & 24 & 12 &   &   &   &  43 &  90\\
-   & 4 &   0 &   1 &  5 &  2 & 5 &   &   &  13 &  37\\
-   & 5 &   0 &   0 &  0 &  2 & 2 & 1 &   &   5 &  19\\
+F9 & 1 &  35 &  51 & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ &  86 &  51\\
+   & 2 &  10 &  18 & 16 & $\cdot$ & $\cdot$ & $\cdot$ & $\cdot$ &  44 &  50\\
+   & 3 &   1 &   6 & 24 & 12 & $\cdot$ & $\cdot$ & $\cdot$ &  43 &  90\\
+   & 4 &   0 &   1 &  5 &  2 & 5 & $\cdot$ & $\cdot$ &  13 &  37\\
+   & 5 &   0 &   0 &  0 &  2 & 2 & 1 & $\cdot$ &   5 &  19\\
    & 6 &   0 &   0 &  0 &  1 & 0 & 0 & 0 &   1 &   3\\
 \bottomrule
 \end{tabular}
 \end{center}
-From these tables alone, $D_{\mathrm{obs}}=157{,}283$ and $T=174{,}014$ for F8,
+The tables determine every $(m_r,a_r)$ up to the order of the clusters, which
+is all that $D$ depends on. Applying the definition \eqref{eq:cd}, or the sweep
+of Proposition~\ref{prop:sweep}, to them gives $D_{\mathrm{obs}}=157{,}283$ and
+$T=174{,}014$ for F8,
 giving $C_{\max}=0.951926$, and $D_{\mathrm{obs}}=28{,}126$ and $T=34{,}000$ for
 F9, giving $C_{\max}=0.913618$; the mixed residues number $110$ and $61$ and
 the within-residue pairs $W=221$ and $136$. The tables carry no residue
@@ -210,8 +223,9 @@ $\mathcal E,\ D_e,\ \mu_e$ & unordered pairs of clusters; the contrast of pair $
 \midrule
 $M$ & the set of mixed clusters. The running totals of the sweep in
       Proposition~\ref{prop:sweep} are written $\Sigma_m$ and $\Sigma_a$ to keep them apart\\
-$A_r$ & in Sections~\ref{sec:moments} to~\ref{sec:singleton} and~\ref{sec:equalsize}, the random
-      positive count of cluster $r$; in Sections~\ref{sec:within} and~\ref{sec:inequalities},
+$A_r$ & capital, in Sections~\ref{sec:moments} to~\ref{sec:singleton} and~\ref{sec:equalsize}: the
+      random positive count of cluster $r$ under a null, whose observed value is
+      the lower-case $a_r$; in Sections~\ref{sec:within} and~\ref{sec:inequalities},
       and in \eqref{eq:thetas}, the within-cluster statistic of a mixed cluster\\
 $T$ & $K(N-K)$ in the clustered sections; $n_1n_0$ in the Gaussian
       Sections~\ref{sec:gaussvar} and~\ref{sec:gauss}\\

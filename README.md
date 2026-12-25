@@ -8,7 +8,7 @@ An anonymised, versioned reproducibility companion for the Statistical Methods i
 The release bundle is a self-contained Git repository (history, branches and tags), not a folder masquerading as a repository. Install Git and Python 3.12. From a directory containing the downloaded bundle:
 
 ```sh
-git clone Clustered_Rank_Benchmarks_v1.9.3.bundle clustered-rank-benchmarks
+git clone Clustered_Rank_Benchmarks_v1.9.4.bundle clustered-rank-benchmarks
 cd clustered-rank-benchmarks
 git checkout main
 git log --oneline --decorate
@@ -77,6 +77,10 @@ prints the size-by-count tables for both histograms, so the worked values can be
 recomputed from the supplement alone, and states the degenerate cases.
 `test_exact_distribution.py` now runs 26 tests. See `docs/review_response.md`
 section 13.
+
+Version 1.9.4 answers a review of 1.9.3. No number changed. The printed tables
+were confirmed against the committed profiles, and the test now reads them from
+the LaTeX source. Seven passages were reworded. See section 14.
 
 ## Version 1.8.0: critique response
 

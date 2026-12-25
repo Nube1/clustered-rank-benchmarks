@@ -198,3 +198,27 @@ Changes made:
 `test_exact_distribution.py` now runs 26 tests. The new one checks that the
 printed tables equal the committed profiles and reproduce the observed values.
 
+## Version 1.9.4
+A further review, of the 1.9.3 supplement, raised twenty points. Its headline
+finding was that the F9 row for size six in the printed table is inconsistent.
+It is not: the source and the PDF give one residue of size six with three severe
+substitutions, which matches its row totals. The reviewer's extracted text had
+dropped a cell. To make the table safe against that, every row now has nine
+entries, with a dot where the count cannot occur, and the test reads the table
+from the LaTeX source and checks each row against its own totals.
+
+Other changes, all wording:
+- Proposition 6 is restated so that the equality is plainly between the bound
+  and the restricted maximum, not for an arbitrary score.
+- The stratified permutation is described in full, with the reason it is
+  uniform over the assignments that keep every stratum total.
+- A counterexample shows that no bound of the kind in Proposition 8 holds for
+  the equal-cluster average.
+- "From these tables alone" now names the sweep or the definition as the
+  calculation.
+- The symbol list says that the capital letter is the random count and the
+  lower-case letter its observed value.
+- Remark 7 and the matching sentence in the manuscript no longer say that a
+  tied pair "forfeits its whole contribution"; they say it adds its full
+  cross-product to the deficit.
+

@@ -525,16 +525,31 @@ class ExactMomentTests(unittest.TestCase):
             self.assertEqual(len(masses), expected, totals)
 
     def test_printed_profiles_reproduce_the_observed_maximum(self):
-        """The size-by-count tables printed in the supplement are the committed profiles,
-        and they give the observed contrast, maximum, mixed count and within-pair count."""
+        """The size-by-count tables are read from the supplement's LaTeX source. Each row
+        must be internally consistent, the tables must equal the committed profiles, and
+        they must give the observed contrast, maximum, mixed count and within-pair count."""
         import json
         from pathlib import Path
-        printed = {
-            "F8": {1: [146, 159], 2: [18, 46, 59], 3: [3, 17, 23, 12], 4: [0, 2, 9, 7, 5],
-                   5: [0, 0, 0, 2, 3, 2], 6: [0, 0, 0, 0, 1, 0, 1]},
-            "F9": {1: [35, 51], 2: [10, 18, 16], 3: [1, 6, 24, 12], 4: [0, 1, 5, 2, 5],
-                   5: [0, 0, 0, 2, 2, 1], 6: [0, 0, 0, 1, 0, 0, 0]},
-        }
+        import re
+        source = (Path(__file__).resolve().parents[1] / "paper" /
+                  "notation_section.tex").read_text()
+        body = source[source.index("F8 & 1 &"):]
+        body = body[:body.index("\\bottomrule")]
+        printed, gene = {}, None
+        for line in body.splitlines():
+            if "&" not in line:
+                continue
+            cells = [c.strip() for c in line.rstrip("\\").split("&")]
+            self.assertEqual(len(cells), 11, line)        # gene, m, a = 0..6, H_m, K_m
+            gene = cells[0] or gene
+            m = int(cells[1])
+            counts = [int(c) for c in cells[2:9] if c != "$\\cdot$"]
+            self.assertEqual(len(counts), m + 1, line)     # a dot exactly where a > m
+            self.assertEqual(sum(counts), int(cells[9]), line)                       # H_m
+            self.assertEqual(sum(a * c for a, c in enumerate(counts)), int(cells[10]), line)
+            printed.setdefault(gene, {})[m] = counts
+        self.assertEqual(sorted(printed), ["F8", "F9"])
+        self.assertEqual(printed["F9"][6], [0, 0, 0, 1, 0, 0, 0])   # one residue, three severe
         want = {"F8": (157283, "0.951926", 110, 221, F8_SIZE_POSITIVES),
                 "F9": (28126, "0.913618", 61, 136, F9_SIZE_POSITIVES)}
         committed = json.loads((Path(__file__).resolve().parent / "results" /
