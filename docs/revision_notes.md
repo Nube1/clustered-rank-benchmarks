@@ -247,3 +247,9 @@ reference to appear in the text. No number, proof or test changed.
 - The section "AI use disclosure" is replaced by "Use of AI tools", in the
   authors' wording.
 - No number, proof, table or test changed.
+
+## Version 1.9.7
+- The journal reviews double anonymised, so the repository address moves from
+  the manuscript to the title page. The data and code statement says that the
+  address is on the title page and that reviewers can obtain it from the editor.
+- No number, proof, table or test changed.
