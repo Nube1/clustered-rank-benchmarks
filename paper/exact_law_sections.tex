@@ -139,7 +139,10 @@ Enumeration visits $\prod_m\binom{H_m+m}{m}$ tables before the margin constraint
 That is about $2.8\times10^{19}$ at the F8 histogram and $5.7\times10^{15}$ at
 the F9 histogram, against a cap of $2\times10^{6}$ tables in the
 implementation, so the exact tail is out of reach at both and the implementation
-refuses the computation rather than approximating it silently. What the
+refuses the computation rather than approximating it silently. The margin
+constraint removes tables, and we have not counted how many remain; the cap is
+applied to the count before the constraint, which is what bounds the work of
+generating them. What the
 manuscript reports at those histograms is therefore the \emph{exact mean} of its
 Theorem~1, which is \eqref{eq:mumain} here, the \emph{exact variance} of
 Theorem~\ref{thm:var}, and a \emph{Monte Carlo} tail. The exact mean and
@@ -229,7 +232,8 @@ the second choice only. Each value of $D_{>1}$ therefore carries, in the
 enumeration over all clusters, $\binom{H_1}{K_1}$ times the weight it carries in
 the enumeration over nonsingletons, and the total weight is larger by the same
 factor, by \eqref{eq:normalisers}. The factor cancels on normalising, so the two
-laws coincide.
+laws coincide. If there are no nonsingleton clusters, $D_{>1}$ is identically
+zero and both tails equal one.
 \end{proof}
 
 The multiplicity in the last sentence is worth stating explicitly, because the

@@ -524,6 +524,34 @@ class ExactMomentTests(unittest.TestCase):
             expected = prod_comb(Counter(stratum), totals)
             self.assertEqual(len(masses), expected, totals)
 
+    def test_printed_profiles_reproduce_the_observed_maximum(self):
+        """The size-by-count tables printed in the supplement are the committed profiles,
+        and they give the observed contrast, maximum, mixed count and within-pair count."""
+        import json
+        from pathlib import Path
+        printed = {
+            "F8": {1: [146, 159], 2: [18, 46, 59], 3: [3, 17, 23, 12], 4: [0, 2, 9, 7, 5],
+                   5: [0, 0, 0, 2, 3, 2], 6: [0, 0, 0, 0, 1, 0, 1]},
+            "F9": {1: [35, 51], 2: [10, 18, 16], 3: [1, 6, 24, 12], 4: [0, 1, 5, 2, 5],
+                   5: [0, 0, 0, 2, 2, 1], 6: [0, 0, 0, 1, 0, 0, 0]},
+        }
+        want = {"F8": (157283, "0.951926", 110, 221, F8_SIZE_POSITIVES),
+                "F9": (28126, "0.913618", 61, 136, F9_SIZE_POSITIVES)}
+        committed = json.loads((Path(__file__).resolve().parent / "results" /
+                                "extensions.json").read_text())["cohorts"]
+        for gene, rows in printed.items():
+            table = {(m, a): c for m, counts in rows.items() for a, c in enumerate(counts) if c}
+            profile = {(r["size"], r["positives"]): r["count"] for r in committed[gene]["profile"]}
+            self.assertEqual(table, profile, gene)
+            N, K = committed[gene]["N"], committed[gene]["K"]
+            D, cmax, mixed, W, size_positives = want[gene]
+            self.assertEqual(contrast(table), D)
+            self.assertEqual(f"{float(cmax_from_contrast(D, N, K)):.6f}", cmax)
+            self.assertEqual(sum(c for (m, a), c in table.items() if 0 < a < m), mixed)
+            self.assertEqual(sum(c * a * (m - a) for (m, a), c in table.items()), W)
+            self.assertEqual({m: sum(a * c for a, c in enumerate(counts))
+                              for m, counts in rows.items()}, size_positives)
+
 
 def prod_comb(items_per_stratum, totals):
     out = 1

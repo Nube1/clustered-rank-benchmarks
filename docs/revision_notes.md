@@ -171,3 +171,30 @@ numbers shift. Table numbers S1 to S14 are unchanged.
 moments with full enumeration on 464 global and 1,471 exact-size designs, as
 fractions, and fix every count quoted above.
 
+## Version 1.9.3
+The complete second gap list arrived after 1.9.2; the first copy had been cut
+off part way. Its further items were checked in the same way. Most again
+describe material that is in the documents but was not in the reviewer's copy:
+the identification results of Section 6, the Gaussian sections, the sharper
+bound, the exact within-cluster test, the verification section and every table.
+One item was a misreading of extracted text: the supplement says the two
+statistics lie in the closed interval from 0 to 1, not a half-open one.
+
+Changes made:
+- The size-by-count tables for F8 and F9 are printed in Section 1 of the
+  supplement, with the observed contrast and maximum they give, so the worked
+  values can be recomputed from the supplement alone. They are the committed
+  aggregate profiles and carry no residue identity.
+- Section 1 says that the restricted maximum bounds cluster-level scores only,
+  and that an item-varying score can exceed it.
+- A paragraph on degenerate cases: one cluster, an absent size, no singletons,
+  all singletons.
+- Theorem 4: the three cases of the tie-aware comparison are written out, and
+  Step 4 cites the two lemmas it uses by name.
+- Corollary 15 covers the case with no nonsingleton clusters.
+- The text says that the number of tables left after the margin constraint has
+  not been counted, and that the cap applies to the count before it.
+
+`test_exact_distribution.py` now runs 26 tests. The new one checks that the
+printed tables equal the committed profiles and reproduce the observed values.
+

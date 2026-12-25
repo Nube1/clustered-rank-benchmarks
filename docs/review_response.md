@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.2
+# Revision response and evidence register — v1.9.3
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -425,4 +425,45 @@ Three mathematical points were raised and are correct as they stood:
 - The mapped analyses were not rerun; they need the restricted table.
 - The exact-size tail at the reported histograms is still a Monte Carlo
   estimate. Only its mean and variance are now exact.
+
+## 13. Version 1.9.3: the complete second list
+
+The second list was first received cut off in its section on the worked
+example. The complete list adds sections 5.3 to 13. They are answered here.
+
+Not gaps in the documents, because the material is present in v1.9.1:
+- "Latent prevalence dispersion is never defined" and "non-identifiability is
+  not proved". Supplement Section 6 defines the model with a prevalence law for
+  each size, proves the plug-in identity, proves that sizes up to m identify m
+  moments and no more, and gives the factorial-moment estimand. The reviewer's
+  copy ended at the two-nulls proposition.
+- The Gaussian results, the same-fold and pooled out-of-fold result, the
+  simulations, the Holm family, the sharper mixed-cluster bound and the exact
+  within-cluster test. All are stated and proved in the manuscript and in
+  supplement Sections 7 to 14.
+- "Proposition 8 gives the range as half-open". The source and the PDF say
+  the closed interval. Extraction turned the closing bracket into a
+  parenthesis, as it did for the range 0.219 to 0.781.
+- "No Theorems 1 to 3". One counter numbers lemmas, propositions, theorems and
+  corollaries, so the first three results are Lemmas 1 to 3.
+- The worked polynomials, which the list itself confirms.
+
+Real, and changed in 1.9.3:
+
+| Item | Change |
+|---|---|
+| Worked data give sizes and K but not the counts | Size-by-count tables for F8 and F9 printed in Section 1, with the observed contrast and maximum |
+| The maximum is a bound for cluster-level scores only | Stated in Section 1 |
+| Edge cases not mentioned (one cluster, absent size, no singletons, all singletons) | One paragraph in Section 1; Corollary 15 covers the last case |
+| Theorem 4, Step 2: "in all three cases" | The three cases written out |
+| Theorem 4, Step 4: lemmas cited by equation number only | Cited by name with the substitution shown |
+| Table count after the margin constraint not given | The text says it has not been counted and why the cap uses the count before it |
+
+Already changed in 1.9.2 and listed again here: the stratum totals, the
+multiplicity in Corollary 15, the pattern count, the sweep's tie argument, the
+recurrence and the exact-size moments.
+
+Not changed: the abstract. The list reads the abstract's Gaussian sentence as
+a claim about clustered data. The manuscript and Section 1 of the supplement
+both say that the Gaussian results concern a fitted rule on unclustered data.
 

@@ -105,14 +105,16 @@ over weak orders on $\{1,\dots,R\}$, after which
 $\theta=\bigl(\tfrac12W+B\bigr)/T$.
 
 \emph{Step 2: one pair at a time.} Fix $r\ne s$ and write $u=a_rb_s$ and
-$v=a_sb_r$. Since $h(c_r,c_s)+h(c_s,c_r)=1$ in all three cases, the pair
+$v=a_sb_r$. By \eqref{eq:h}, the pair $\bigl(h(c_r,c_s),h(c_s,c_r)\bigr)$ is $(1,0)$ if
+$c_r>c_s$, $(0,1)$ if $c_r<c_s$ and $(\tfrac12,\tfrac12)$ if $c_r=c_s$, so the
+two always sum to one and the pair
 contributes $u$ if $c_r>c_s$, $v$ if $c_r<c_s$, and $\tfrac12(u+v)$ if $c_r=c_s$.
 So whatever the score, the pair contributes at most $\max(u,v)$, and
 \begin{equation}\label{eq:Bbound}
   B(g)\ \le\ \sum_{r<s}\max(a_rb_s,a_sb_r)\qquad\text{for every cluster-level }g .
 \end{equation}
-As $\max(u,v)\ge\tfrac12(u+v)$, with equality exactly when $u=v$, no pair is ever
-strictly better off tied. The bound \eqref{eq:Bbound} is attained if one weak
+As $\max(u,v)-\tfrac12(u+v)=\tfrac12|u-v|\ge0$, with equality exactly when
+$u=v$, no pair is ever strictly better off tied. The bound \eqref{eq:Bbound} is attained if one weak
 order gives every pair its maximum at once, and Step 3 exhibits such an order.
 
 \emph{Step 3: a strict order attaining all pairwise maxima exists.} By
@@ -133,9 +135,10 @@ maximum, and \eqref{eq:Bbound} holds with equality for this score.
    =\sum_{r<s}\frac{(a_rb_s+a_sb_r)+|a_rb_s-a_sb_r|}{2}
    =\frac{T-W}{2}+\frac12\sum_{r<s}D_{rs},
 \]
-using $\max(u,v)=\tfrac12\bigl[(u+v)+|u-v|\bigr]$, then
-\eqref{eq:betweencount} for the first sum and \eqref{eq:crossform} for the
-second. Therefore
+using $\max(u,v)=\tfrac12\bigl[(u+v)+|u-v|\bigr]$ with $u=a_rb_s$ and
+$v=a_sb_r$. The first sum is $\sum_{r<s}(a_rb_s+a_sb_r)=T-W$ by
+Lemma~\ref{lem:paircounts}, and in the second
+$|u-v|=|a_rb_s-a_sb_r|=D_{rs}$ by Lemma~\ref{lem:crossform}. Therefore
 \[
   \theta=\frac{\tfrac12W+B}{T}
   =\frac{\tfrac12W+\tfrac12(T-W)+\tfrac12\sum_{r<s}D_{rs}}{T}
