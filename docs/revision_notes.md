@@ -222,3 +222,22 @@ Other changes, all wording:
   tied pair "forfeits its whole contribution"; they say it adds its full
   cross-product to the deficit.
 
+## Version 1.9.5
+The authors asked for a more modest tone in both documents and for every
+reference to appear in the text. No number, proof or test changed.
+
+- The abstract and introduction say what is given and for which designs. The
+  abstract now says that the null distribution can be enumerated only for small
+  designs.
+- The manuscript's reporting section is written as suggestions and retitled.
+  The discussion states each limitation.
+- Sentences that corrected a view nobody had stated ("X, not Y") are rewritten
+  as plain statements. Several strong phrasings in the supplement are reworded.
+- Figures 3 and 4 and manuscript Tables 3 and 4 are now referred to in the
+  text. Manuscript Tables 2 and 3 changed places so that tables are cited in
+  number order.
+- The manuscript cites supplementary tables by number. Section 15 of the
+  supplement describes each of its fourteen tables.
+- Five table captions and three figure captions no longer say "new",
+  "original" or "post-review".
+- All 55 references were already cited in order; none was added or removed.

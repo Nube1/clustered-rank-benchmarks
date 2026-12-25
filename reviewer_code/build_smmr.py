@@ -38,9 +38,9 @@ table('fit_table',r'Exploratory fixed-penalty four-feature logistic model. Point
 rows=[[fmt(v['rho'],2),fmt(v['power'],3)+' '+ci(v['ci']),fmt(g[1]['power']['rows'][j]['power'],3)+' '+ci(g[1]['power']['rows'][j]['ci'])] for j,v in enumerate(g[0]['power']['rows'])]
 table('power_table',r'Rejection probability under the fixed-histogram synthetic latent correlation design (600 replicates per cell); 95\% Monte Carlo binomial intervals.','tab:power','rrr',[r'$\rho$','F8','F9'],rows)
 rows=[[fmt(x['tau'],1),x['m'],x['R'],fmt(x['naive']),fmt(x['cluster']),fmt(x['difference_se'])] for x in cov]
-table('coverage_table','Coverage of nominal 95\\% percentile intervals from new simulations; denominator 400 per design, with all intervals valid. Last column is paired Monte Carlo SE of the difference.','tab:coverage','rrrrrr',['ICC','$\\bar m$','$R$','Item','Cluster','SE diff.'],rows)
+table('coverage_table','Coverage of nominal 95\\% percentile intervals in the factorial simulation; denominator 400 per design, with all intervals valid. Last column is paired Monte Carlo SE of the difference.','tab:coverage','rrrrrr',['ICC','$\\bar m$','$R$','Item','Cluster','SE diff.'],rows)
 rows=[[x['q'],fmt(x['beta'],1),fmt(x['oracle']),fmt(x['apparent']),fmt(x['ungrouped']),fmt(x['grouped']),fmt(x['grouped_fold']),fmt(x['test']),fmt(x['optimism'])] for x in cv]
-table('cv_table','New simulation: means across the same 48 datasets per cell. OOF = pooled out-of-fold; WF = pair-weighted within-fold; test uses independent new clusters. Gap = apparent minus grouped OOF. Full paired SEs and ungrouped WF results are in the JSON.','tab:cv','rrrrrrrrr',['$q$','$\\beta$','Oracle','App.','Item OOF','Grp OOF','Grp WF','Test','Gap'],rows)
+table('cv_table','Factorial fitting simulation: means across the same 48 datasets per cell. OOF = pooled out-of-fold; WF = pair-weighted within-fold; test uses independent new clusters. Gap = apparent minus grouped OOF. Full paired SEs and ungrouped WF results are in the JSON.','tab:cv','rrrrrrrrr',['$q$','$\\beta$','Oracle','App.','Item OOF','Grp OOF','Grp WF','Test','Gap'],rows)
 # Retained independent Gaussian simulation design grid (in aggregate outputs).
 n=next(x for x in lda if x['q']==17 and x['n1']==250 and x['n0']==136)
 m={'Nlda':fmt(n['exact'],4),'Nproxy':fmt(n['approx'],4),

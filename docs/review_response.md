@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.4
+# Revision response and evidence register — v1.9.5
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -482,3 +482,25 @@ both say that the Gaussian results concern a fitted rule on unclustered data.
 | 7, 8, 12 to 15, 18, 20 | The review confirms these as correct | None |
 | 11 | Forward reference to a section the reviewer did not have | None |
 
+## 15. Version 1.9.5: tone and references
+
+This version answers a request from the authors, not a review. It changes
+wording and references. No number, proof, test or figure file changed.
+
+| Item | Finding | Action |
+|---|---|---|
+| References | All 55 entries were already cited, in order of first citation | None |
+| Manuscript floats | Figures 3 and 4 and two tables were never referred to in the text | Each is now referred to, with a sentence on what it shows |
+| Table order | The fixed-score table was cited before the Holm table but numbered after it | The two changed places: fixed score is Table 2, Holm family is Table 3 |
+| Supplementary tables in the manuscript | S1 to S4, S7, S8, S12 and S13 were cited only as "the supplement" | Cited by number |
+| Supplementary tables in the supplement | Nine of fourteen were never referred to | Section 15 of the supplement now describes each table |
+| Abstract and introduction | "We derive", "full finite-sample distribution", "the contribution here is to unite" | Restated as what is given and for which designs; the limit on enumeration is in the abstract |
+| Reporting section | Written as instructions | Retitled "Suggestions for reporting" and written as suggestions from one worked example |
+| Discussion | Limitations listed in one sentence | Each limitation stated, including that the apparent-score result covers one Gaussian rule |
+| Corrective phrasing | Many sentences of the form "X, not Y" | Rewritten as plain statements where the contrast added nothing |
+| Supplement wording | "The objection is half right", "not decorative", "the honest statement", "refutes", "resolves", "by contrast, is clean" | Reworded |
+| Captions | "New", "original" and "post-review" described the revision, not the content | Removed in five generated tables and three figure captions |
+
+Sections 12.1 and earlier name manuscript tables by their numbers at the
+version they describe. From 1.9.5 the Holm family is manuscript Table 3 and the
+fixed-score estimates are Table 2.

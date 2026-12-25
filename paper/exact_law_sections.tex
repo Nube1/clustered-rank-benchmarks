@@ -1,4 +1,4 @@
-\section{The full exact null law of the restricted maximum}\label{sec:exactlaw}
+\section{The exact null law of the restricted maximum}\label{sec:exactlaw}
 Theorem~\ref{thm:var} supplies the first two moments. The whole distribution is
 available by the same counting argument, because the statistic is a function of
 an occupancy table rather than of the labelling itself.
@@ -138,10 +138,10 @@ polynomials are reproduced exactly by the implementation.
 Enumeration visits $\prod_m\binom{H_m+m}{m}$ tables before the margin constraint.
 That is about $2.8\times10^{19}$ at the F8 histogram and $5.7\times10^{15}$ at
 the F9 histogram, against a cap of $2\times10^{6}$ tables in the
-implementation, so the exact tail is out of reach at both and the implementation
-refuses the computation rather than approximating it silently. The margin
+implementation, so we could not compute the exact tail at either, and the implementation
+stops with an error instead of returning an approximation. The margin
 constraint removes tables, and we have not counted how many remain; the cap is
-applied to the count before the constraint, which is what bounds the work of
+applied to the count before the constraint, because that count bounds the work of
 generating them. What the
 manuscript reports at those histograms is therefore the \emph{exact mean} of its
 Theorem~1, which is \eqref{eq:mumain} here, the \emph{exact variance} of
@@ -169,13 +169,13 @@ over the alternative's own margin law,
   P_{\mathrm{alt}}(n\mid\mathbf K),
 \end{equation}
 with $\mathbf K=K$ under the global scheme and $\mathbf K=(K_m)_m$ under
-exact-size margins. Conditioning on the realised margins is what keeps the level
-at $\alpha$; averaging over them is what makes the result a power. Treating
-$d_\alpha$ as a single number would conflate the two.
+exact-size margins. Conditioning on the realised margins keeps the level
+at $\alpha$, and averaging over them gives a power. A single critical value
+$d_\alpha$ would not do both.
 
 Equation~\eqref{eq:power} is exact on the same designs on which \eqref{eq:S1} is
-exact, and that is a real limitation rather than a formality: those designs are
-small, and the histograms to which the test is actually applied are not among
+exact, and this is a limitation: those designs are
+small, and the histograms to which the test is applied are not among
 them. There power must be simulated, as in the manuscript's synthetic
 sensitivity tables. What \eqref{eq:power} supplies is a reference against which
 a simulated power can be checked at small designs, and an explicit statement
@@ -184,8 +184,7 @@ jointly.
 
 \section{Singleton cancellation under exact-size margins}\label{sec:singleton}
 Section~\ref{sec:moments} gives the singleton share $L_S$ of the null excess under the global
-margin. Under exact-size margins the singleton contribution is not merely
-computable but constant.
+margin. Under exact-size margins the singleton contribution is constant.
 
 \begin{theorem}[Singleton cancellation]\label{thm:singleton}
 Fix the positive total $K_m$ of \eqref{eq:Km} in every size stratum. Then
@@ -236,17 +235,17 @@ laws coincide. If there are no nonsingleton clusters, $D_{>1}$ is identically
 zero and both tails equal one.
 \end{proof}
 
-The multiplicity in the last sentence is worth stating explicitly, because the
-two enumerations do \emph{not} return the same integer polynomial: they return
+We state the multiplicity in the last sentence because the
+two enumerations do not return the same integer polynomial; they return
 the same probability law. Both statements are checked against exhaustive
 enumeration in Section~\ref{sec:verification}.
 
 Two consequences follow for interpretation. First, the singleton share of the
-null excess under the global margin, large in both worked histograms, is a
-structural artefact of fixing only one total, and it disappears as a source of
-variation the moment size-specific totals are fixed. Second, under the global
-margin the singleton contribution is \emph{not} constant, so the nonsingleton
-test there is a genuinely different test and not a reparameterisation.
+null excess under the global margin, large in both worked histograms, comes from
+fixing only one total, and it is no longer a source of
+variation once size-specific totals are fixed. Second, under the global
+margin the singleton contribution is not constant, so the nonsingleton
+test there is a different test from the size-conditioned one.
 
 \subsection{Exact moments under exact-size margins}
 Section~\ref{sec:moments} gives the mean and variance of $C_{\max}$ under the
@@ -369,21 +368,22 @@ heterogeneity beyond a dependence of prevalence on cluster size, which is why
 the size-conditioned test discards the size--prevalence trend and keeps the
 rest.
 
-This resolves what would otherwise be a mismatch between the two halves of this
+This links the two halves of this
 supplement. The randomisation null of Sections~\ref{sec:moments}
 and~\ref{sec:exactlaw} and the model-based null of constant latent prevalence are
 the same null once the positive total is fixed, so the exact law computed there
-is also the exact law under ``no residue-level heterogeneity''. The null is
-\emph{not} the statement that the maximum is one half: binomial sampling alone
-makes the observed $a_r/m_r$ vary, and $\mu_C$ is precisely the resulting
-excess. What a rejection says is that the counts are more dispersed than
+is also the exact law under ``no residue-level heterogeneity''. The null does
+not say that the maximum is one half: binomial sampling alone
+makes the observed $a_r/m_r$ vary, and $\mu_C$ is the null mean that
+results. What a rejection says is that the counts are more dispersed than
 constant-prevalence sampling at that histogram allows, which is a statement about
-the dispersion term in \eqref{eq:varcounts} and not about any particular
-mechanism behind it.
+the dispersion term in \eqref{eq:varcounts}. It says nothing about the
+mechanism behind that dispersion.
 
-The restricted maximum is label-adaptive, which invites the objection that its
-excess over the null mean estimates nothing. The objection is half right, and the
-half that is wrong is worth making precise.
+The restricted maximum is label-adaptive, so a reader may ask whether its
+excess over the null mean estimates anything. It does estimate a population
+quantity, but that quantity is not the one it is sometimes taken to be. The
+results below state both parts.
 
 Let clusters be drawn independently with size $m\sim G$ and, conditional on
 $m$, let the cluster carry a latent prevalence $p$ from a law $F_m$ on $[0,1]$
@@ -413,9 +413,9 @@ beyond which $K>0$ and $N-K>0$, so the ratio is well defined eventually and
 converges to the ratio of the limits.
 \end{proof}
 
-The moment condition is not decorative. Without it the kernel need not be
-integrable and the $U$-statistic law of large numbers can fail; bounded cluster
-sizes, the case in every application we have in view, give it immediately.
+The moment condition is needed. Without it the kernel need not be
+integrable and the $U$-statistic law of large numbers can fail. Bounded cluster
+sizes, which hold in the applications we have in view, imply it.
 
 So the excess does converge, to a functional of the \emph{observable} joint law of
 $(m,a)$. What it does not do is identify the dispersion of the latent prevalences.
@@ -438,8 +438,8 @@ identified and no more. Sharpness holds because two laws on $[0,1]$ can share
 their first $m$ moments and differ in the $(m+1)$-st.
 \end{proof}
 
-Proposition~\ref{prop:nonident} refutes an unrestricted dispersion claim and at
-the same time shows exactly what is recoverable.
+Proposition~\ref{prop:nonident} rules out an unrestricted claim about
+dispersion. The next result states what can be recovered.
 
 \begin{proposition}[Factorial-moment identification]\label{prop:factorial}
 For any size $m\ge2$ with $a\mid(m,p)\sim\operatorname{Bin}(m,p)$,
@@ -480,27 +480,26 @@ unconnected facts. Under the same model, for a cluster of size $m$,
   \qquad \bar p=\E[p\mid m],
 \end{equation}
 by the law of total variance, so the \emph{entire} excess dispersion of the
-observable counts over binomial is $m(m-1)\operatorname{Var}(p\mid m)$ --- exactly
-the quantity Proposition~\ref{prop:factorial} identifies. The restricted maximum
+observable counts over binomial is $m(m-1)\operatorname{Var}(p\mid m)$, which is
+the quantity that Proposition~\ref{prop:factorial} identifies. The restricted maximum
 is an increasing functional of the spread of the $a_r/m_r$ through $\E|m'a-ma'|$
 in \eqref{eq:S4}, and \eqref{eq:varcounts} says that spread retains a binomial
-floor even when $\operatorname{Var}(p\mid m)=0$. That floor is what the null mean
-$\mu_C$ measures. The excess therefore responds to the dispersion term, but
+floor even when $\operatorname{Var}(p\mid m)=0$. The null mean
+$\mu_C$ reflects that floor. The excess therefore responds to the dispersion term, but
 through a mean absolute difference rather than a variance, so it is monotone in
 $\operatorname{Var}(p\mid m)$ only within a parametric family and is not a
-reparameterisation of it. Equation~\eqref{eq:varcounts} is the honest statement of
-the link; Proposition~\ref{prop:factorial} is what to estimate when the dispersion
-itself is the question.
+reparameterisation of it. Equation~\eqref{eq:varcounts} states
+the link, and Proposition~\ref{prop:factorial} gives the quantity to estimate when
+the dispersion itself is of interest.
 
 Two cautions attach to this estimand. It presumes binomial sampling within a
-cluster, which is a modelling assumption and not a consequence of
-exchangeability; and it describes the joint law of sizes and counts, so it is
-silent on why a residue carries many substitutions.
+cluster, which is a modelling assumption and does not follow from
+exchangeability; and it describes the joint law of sizes and counts, so it does
+not say why a residue carries many substitutions.
 
 \section{Joint within-cluster inference and sharp bounds}\label{sec:within}
 Section~\ref{sec:inequalities} gives the exact conditional law of the pair-weighted statistic. The two
-within-cluster statistics are reported together, so their joint law is what the
-reporting actually requires.
+within-cluster statistics are reported together, so we give their joint law.
 
 \paragraph{Joint law.}
 Condition on every mixed cluster's class counts and on the score midranks. For a
@@ -597,14 +596,14 @@ $\tfrac14(3+\tfrac18)=\tfrac{25}{32}=0.78125$; for the minimum fill the heavy
 cluster alone, $A_4=\tfrac12/\tfrac47=\tfrac78$, giving
 $\tfrac14\cdot\tfrac78=\tfrac{7}{32}=0.21875$. So the equal-cluster average can
 lie anywhere in $[0.219,0.781]$. Agreement between the two statistics in the worked example is
-therefore an empirical fact about those data, not a structural consequence, and
-Table~\ref{tab:mixedpair} is the sufficient statistic a reader needs in order to
+therefore a property of those data and does not follow from the definitions.
+Table~\ref{tab:mixedpair} gives the pair counts a reader needs in order to
 judge it.
 
 \section{Variances for the Gaussian apparent-score law}\label{sec:gaussvar}
 Section~\ref{sec:gauss} gives $\E_0\theta_{\mathrm{app}}$ for the known-covariance
 mean-difference rule. Its variance decomposes over three classes of training
-pair, and the apparent-to-test gap has a variance that is simply additive.
+pair, and the apparent-to-test gap has an additive variance.
 
 Here $T=n_1n_0$ counts opposite-class \emph{training} pairs, the Gaussian
 analogue of the clustered $T=K(N-K)$ and not the same quantity.
@@ -644,7 +643,7 @@ differences follow from $\Delta=d^\top Z$ with $d$ fixed.
 Write $p(\rho)=\Phi\bigl(\rho/\sqrt{2-c}\bigr)$ for the conditional probability
 that one difference is positive, and let $q(r,\rho)$ be the bivariate normal
 probability that two differences with correlation $r$ are both positive. The
-three pair classes --- identical, sharing one observation, disjoint --- have
+three pair classes (identical, sharing one observation, disjoint) have
 counts $T$, $T(n_1+n_0-2)$ and $T(n_1-1)(n_0-1)$, which sum to $T^{2}$ as they
 must: choosing a second pair that shares the positive leaves $n_0-1$ negatives,
 sharing the negative leaves $n_1-1$ positives, and the remaining
@@ -668,7 +667,7 @@ expectation is a one-dimensional $\chi^2_q$ integral. Evaluated by quadrature,
 within $1.4$ per cent at $(q,n_1,n_0)=(17,250,136)$, $(40,200,200)$ and
 $(5,200,200)$.
 
-The gap, by contrast, is clean.
+The variance of the gap has a simpler form.
 
 \begin{theorem}[Gap variance]\label{thm:gap}
 Let $\theta_{\mathrm{test}}$ be the tie-aware AUROC of the same fitted rule on an
@@ -692,10 +691,10 @@ $\theta_{\mathrm{app}}$ is training-measurable. The variance of a difference of
 uncorrelated terms is the sum.
 \end{proof}
 
-The covariance vanishes because the \emph{null} test expectation does not depend
-on the fitted rule, not because the two statistics are independent: they are not.
+The two statistics are not independent. The covariance vanishes because the
+\emph{null} test expectation does not depend on the fitted rule.
 Under an alternative, $\E[\theta_{\mathrm{test}}\mid\text{training}]$ varies with
 the fitted rule and the covariance is generally nonzero, so \eqref{eq:S7} is a
-null-case statement and must not be used to interpret an observed gap as if it
+null-case statement and should not be used to interpret an observed gap as if it
 carried that variance. Simulation at the designs of
 Table~\ref{tab:gaussiangrid} reproduces both claims.

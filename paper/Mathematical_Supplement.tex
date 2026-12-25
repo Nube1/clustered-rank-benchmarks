@@ -140,7 +140,7 @@ and
   =2I_q-cI_q-cI_q+cI_q=(2-c)I_q .
 \]
 Since $(Z,d)$ is jointly Gaussian, the vanishing covariance makes $Z-d$
-independent of $d$, not merely uncorrelated. For $n>2$ we have $c<1$ so
+independent of $d$. For $n>2$ we have $c<1$ so
 $2-c>0$.
 
 Conditional on $d$, write $Z=d+(Z-d)$ with the second term independent of the
@@ -279,7 +279,7 @@ identities and simulation output consistency are also tested.
 The occupancy-table law of Section~\ref{sec:exactlaw} is checked against
 exhaustive enumeration of item-level labellings under both margin schemes:
 760 designs under the global margin and 4{,}166 under exact-size margins
-agreed on the whole polynomial, not merely on its moments, and the two
+agreed on every coefficient of the polynomial, and the two
 worked polynomials for sizes $(1,2,2)$ at $K=2$ reproduce exactly. The
 exact null means of the manuscript's Theorem~1, \eqref{eq:mumain} here, at
 both reported histograms were recomputed
@@ -287,17 +287,17 @@ from the pairwise hypergeometric by an independent routine and agree to
 ten decimal places, $0.9380862199$ and $0.9053867300$. The exact mean and
 variance under both margin schemes (Theorem~\ref{thm:var} and
 Proposition~\ref{prop:sizemoments}) are computed in rational arithmetic and
-agree, as fractions and not to a tolerance, with the mean and variance of the
+agree as fractions with the mean and variance of the
 enumerated law on $464$ global designs and $1{,}471$ exact-size designs; at
 the two reported histograms the tests fix the exact-size means
 $0.9459739996$ and $0.9111117247$ and standard deviations $0.00514673$ and
 $0.01094833$, and a size-stratified shuffle reproduces an exact-size mean
 within simulation error. The second statement of
 Proposition~\ref{prop:twonulls} is checked by exhaustive enumeration of a
-small design with a different prevalence in each stratum. The counts quoted
-with these results --- the numbers of tables, of pairs of edges and of size
-patterns at the two histograms, and the diagonal shares of the variance ---
-are asserted by the same test file, so a change in any of them fails the
+small design with a different prevalence in each stratum. The same test file asserts the counts quoted
+with these results: the numbers of tables, of pairs of edges and of size
+patterns at the two histograms, and the diagonal shares of the variance.
+A change in any of them fails the
 build. Singleton
 cancellation (Theorem~\ref{thm:singleton}) is checked by confirming that
 the singleton contribution takes a single value across all
@@ -355,41 +355,68 @@ classes exist. This mechanism requires no leakage. In more
 general fold/learner settings the pooled null mean must be
 calculated for that learning procedure and allocation design.
 
-\section{Additional simulation and reporting tables}
-The exact null contribution table reports all size-pair motifs.
-The mixed-pair distribution exposes the difference between pair
-counts and independent-cluster information. Size-conditioned shuffles
-preserve the number of positive labels in each exact size stratum
+\section{Additional simulation and reporting tables}\label{sec:tables}
+This section says what each supplementary table contains and how its entries
+were computed. The tables follow the text.
+
+\paragraph{Null contributions and pair counts.}
+Table~\ref{tab:sizepair} gives the contribution of each unordered pair of
+cluster sizes to the null excess $\mu_C-\tfrac12$, from \eqref{eq:groupmean}.
+The largest entry at each histogram involves a singleton (sizes 1 and 2 for
+F8, sizes 1 and 3 for F9). Table~\ref{tab:mixedpair} gives the number of mixed residues at
+each within-residue pair count. Most mixed residues carry one or two pairs (86 of 110 for F8 and 48 of 61
+for F9), so
+the pair-weighted statistic rests on fewer independent residues than its pair
+total suggests.
+
+\paragraph{Sensitivity diagnostics.}
+Table~\ref{tab:diagnostic} collects the diagnostics quoted in the manuscript:
+the exact null SD and standardised excess, the mixed-cluster upper bound, and
+the size-conditioned, nonsingleton and size--label results. Size-conditioned
+shuffles preserve the number of positive labels in each exact size stratum
 and do not imply global exchangeability; nonsingleton shuffles
-condition on the restricted total. For the size association
-diagnostic, use the sum over size strata
-$(K_m-N_m K/N)^2/[N_m (K/N)(1-K/N)]$ and globally shuffle labels.
-Its permutation tail is not a test of every assumption of exchangeability.
+condition on the restricted total. The size association
+diagnostic is the sum over size strata of
+$(K_m-N_m K/N)^2/[N_m (K/N)(1-K/N)]$, referred to global shuffles of the labels.
+Its permutation tail does not test every assumption of exchangeability.
 
-For extended power use independent Gaussian $U_r,\epsilon_i$,
+\paragraph{Synthetic power.}
+Table~\ref{tab:power} gives rejection rates under the latent-correlation design
+at the observed histograms, with 600 replicates per cell.
+Table~\ref{tab:extpower} extends that design. It uses independent Gaussian
+$U_r,\epsilon_i$,
 $L_i=\sqrt{\rho}U_{r(i)}+\sqrt{1-\rho}\epsilon_i+
-\beta z(\log m_{r(i)})$, rank the latent values and label the
-largest $K$. Replicate the full histogram and positive count
-by the same integer factor, increasing independent clusters.
-Use 9,999 independent simulated global null values and the
-add-one Monte Carlo test, then 1,200 independent test datasets
-per design. Binomial intervals are conditional on the random
-reference; they do not quantify biological or clinical power.
-At each grid point in the inversion with $\beta=0$, use 1,999
-independent values and twice the smaller add-one upper/lower tail,
+\beta z(\log m_{r(i)})$, ranks the latent values and labels the
+largest $K$. The full histogram and positive count are replicated
+by the same integer factor, which increases the number of independent clusters.
+Each cell uses 9,999 independent simulated global null values, the
+add-one Monte Carlo test and 1,200 independent test datasets.
+Binomial intervals are conditional on the random
+reference; they do not measure biological or clinical power.
+Table~\ref{tab:inversion} gives the test at each grid point of the inversion
+with $\beta=0$, which uses 1,999
+independent values and twice the smaller add-one upper or lower tail,
 capped at one. This is a conservative pointwise two-sided
-test under the specified model; the set of nonrejected discrete
-grid points is a model-specific confidence set, not a continuous
-interval or an equivalence claim.
+test under the specified model. The set of grid points that are not rejected
+is a confidence set for that model only; it is neither a continuous
+interval nor an equivalence claim.
 
-For the covariance sensitivity experiment score independent null
-Gaussian observations by $d$, $S^{-1}d$, and
+\paragraph{Gaussian apparent score.}
+Table~\ref{tab:gaussiangrid} compares the exact null expectation of the
+apparent AUROC with its Monte Carlo mean at 13 designs.
+Table~\ref{tab:covariance} gives the covariance sensitivity experiment, which
+scores independent null
+Gaussian observations by $d$, $S^{-1}d$ and
 $(0.9S+0.1I)^{-1}d$, where $S$ is the pooled unbiased within-class
-covariance. All listed designs have $q<n-2$. Do not substitute
-the known-covariance exact expectation for the estimated-covariance
-or shrinkage rules.
+covariance. All listed designs have $q<n-2$. The estimated-covariance and
+shrinkage means exceed the known-covariance expectation at $q=40$ and $q=80$, so
+the known-covariance result should not be used in their place.
 
-The within-cluster simulation draws iid clusters from the aggregate
+\paragraph{Bootstrap coverage.}
+Table~\ref{tab:coverage} gives the coverage of item and cluster percentile
+intervals for the marginal AUROC, which the manuscript plots in its Figure~3.
+Table~\ref{tab:withincoverage} gives coverage for the two within-cluster
+estimands. That simulation draws iid clusters from the aggregate
 empirical joint distribution of $(m,a)$, including pure clusters.
 For a shift $\delta_m$, two independent opposite-class score errors
 have difference $N(\delta_m,2)$, so $A(m)=\Phi(\delta_m/\sqrt2)$.
@@ -400,12 +427,27 @@ An arbitrary additive cluster intercept cancels in each within
 comparison. We simulate 400 datasets and 399 iid cluster
 resamples; intervals with zero denominator are invalid and their
 counts are recorded. These are coverage calculations for the
-specified design rather than a proof of empirical interval validity.
-For the distinct original logistic-link marginal-score coverage
-design, the induced binary-label ICC is
+specified design. They do not show that intervals computed from the
+observed data are valid.
+For the logistic-link marginal-score coverage
+design of Table~\ref{tab:coverage}, the induced binary-label ICC is
 $4\operatorname{Var}\{\E_\epsilon[\operatorname{expit}
 (\sqrt\tau U+\sqrt{1-\tau}\epsilon)\mid U]\}$, using prevalence
 $1/2$ by symmetry. The score ICC itself is $\tau$.
+
+\paragraph{Fitting and validation.}
+Table~\ref{tab:gap} splits the apparent-to-pooled-OOF gap of the four-feature
+refit into three terms that add to the gap; the split is arithmetic and does
+not identify a cause. Table~\ref{tab:oof_diagnostic} gives, for the same
+refit, the pair counts and AUROC in the three pair classes of
+Section~\ref{sec:folds}, the null means under refitting permutations and the
+resampling summaries quoted in the manuscript. Table~\ref{tab:cv} gives the
+factorial fitting simulation that the manuscript plots in its Figure~4.
+
+\paragraph{Identified dispersion.}
+Table~\ref{tab:identification} gives the factorial-moment estimates of
+Proposition~\ref{prop:factorial} by size stratum and their decomposition by the
+law of total variance.
 
 \clearpage
 \input{sizepair_table}

@@ -12,12 +12,12 @@ def emit(table,load,fmt,ci):
     rows=[]
     for label,key in [('Global maximum','global_max'),('Fixed within, pair weighted','fixed_within_pair'),('Fixed within, equal residue','fixed_within_equal')]:
         rows.append([label,*[fmt(ext['holm_family']['raw'][f'{g}_{key}'],5)+' / '+fmt(ext['holm_family']['adjusted'][f'{g}_{key}'],5) for g in genes]])
-    table('holm_table',r'Post-review six-test sensitivity family: unadjusted / Holm-adjusted one-sided $p$ values. Global fixed-score tests are excluded because their exchangeability premise is not supported for F8; this does not make the remaining tests confirmatory.','tab:holm','lrr',['Test','F8','F9'],rows)
+    table('holm_table',r'Six-test sensitivity family, chosen after the first analysis: unadjusted / Holm-adjusted one-sided $p$ values. Global fixed-score tests are excluded because their exchangeability premise is not supported for F8; this does not make the remaining tests confirmatory.','tab:holm','lrr',['Test','F8','F9'],rows)
     rows=[]
     for i,l in enumerate(['Within residue','Different residues, same fold','Across folds']):
         rows.append([l,*[f"{x['partitions']['oof']['count'][i]:,} / {fmt(x['partitions']['oof']['auc'][i],4)}" for x in z]])
     rows+= [row('Pooled global-null mean',lambda x:fmt(x['oof_global']['pooled']['mean'],4)),row('Within-fold global-null mean',lambda x:fmt(x['oof_global']['within_fold']['mean'],4)),row('Intercept-only pooled null mean',lambda x:fmt(x['oof_global']['intercept_pooled']['mean'],4)),row('Conditional refit within-pair $p$',lambda x:fmt(x['oof_conditional']['within_pair']['p'],4)),row(r'Within-pair refit 95\% sensitivity',lambda x:ci(x['oof_bootstrap']['within_pair_interval'])),row('Mean distinct bootstrap residues',lambda x:fmt(x['oof_bootstrap']['unique_mean'],1)),row('Pooled refit bootstrap mean',lambda x:fmt(x['oof_bootstrap']['pooled_mean'],4)),row('Reduced-training within-fold mean',lambda x:fmt(x['reduced_training']['mean_within_fold'],4))]
-    table('oof_diagnostic_table',r'Grouped four-feature refit: pair counts / AUROC for three exhaustive pair classes; 399 new global and 399 within-residue refitting permutations, 299 resampling refits and 50 reduced-training repetitions. Intervals are sensitivity estimates, not calibrated CV intervals.','tab:oof_diagnostic','lrr',['Quantity','F8','F9'],rows)
+    table('oof_diagnostic_table',r'Grouped four-feature refit: pair counts / AUROC for three exhaustive pair classes; 399 global and 399 within-residue refitting permutations, 299 resampling refits and 50 reduced-training repetitions. Intervals are sensitivity estimates, not calibrated CV intervals.','tab:oof_diagnostic','lrr',['Quantity','F8','F9'],rows)
     rows=[[f'{u}, {v}',*[fmt(x['moments']['size_pair_contribution'].get(f'{u},{v}',0),5) for x in z]] for u in range(1,7) for v in range(u,7)]
     table('sizepair_table','Exact contributions to null excess by unordered size pair. Columns sum to the exact mean minus one half (rounding aside).','tab:sizepair','lrr',['Sizes','F8','F9'],rows)
     rows=[[str(k),*[str(x['pair_distribution'].get(str(k),0)) for x in z]] for k in sorted(set(int(k) for x in z for k in x['pair_distribution']))]
@@ -36,7 +36,7 @@ def emit(table,load,fmt,ci):
             rows.append([g,v['scenario'],*[fmt(q,3) for q in v['truth']],*[fmt(q,3)+' '+ci(c,3) for q,c in zip(v['coverage'],v['ci'])]])
     table('within_coverage_table',r'Within-residue bootstrap simulation, 400 datasets and 399 cluster resamples each. Coverage of nominal 95\% intervals with binomial Monte Carlo intervals. Truths differ when signal depends on size.','tab:withincoverage','llrrll',['Gene profile','Design','Equal truth','Pair truth','Equal coverage','Pair coverage'],rows)
     rows=[[r['q'],r['n1'],r['n0'],fmt(r['exact'],4),fmt(r['lda'],4),fmt(r['logistic'],4)] for r in lda]
-    table('gaussian_design_table','Original 13 Gaussian null designs, 100 independent replicates per design; exact and Monte Carlo apparent AUROC. Full Monte Carlo SEs in lda.json.','tab:gaussiangrid','rrrrrr',['$q$','$n_1$','$n_0$','Exact','Mean diff.','Logistic'],rows)
+    table('gaussian_design_table','Thirteen Gaussian null designs, 100 independent replicates per design; exact and Monte Carlo apparent AUROC. Full Monte Carlo SEs in lda.json.','tab:gaussiangrid','rrrrrr',['$q$','$n_1$','$n_0$','Exact','Mean diff.','Logistic'],rows)
     sizes=sorted({int(k) for g in ('F8','F9') for k in ident[g]['per_size']})
     rows=[[str(m),*[(lambda d: f"{d['R']} / {fmt(d['Ep'],4)} / {fmt(d['var'],4)}" if d else '--')(ident[g]['per_size'].get(str(m))) for g in genes]] for m in sizes]
     rows.append([r'Within-size component',*[fmt(ident[g]['within'],4)+' '+ci(ident[g]['within_ci'],4) for g in genes]])
