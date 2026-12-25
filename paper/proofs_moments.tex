@@ -32,14 +32,21 @@ $0\le x_s\le m_s$, and by Theorem~\ref{thm:maxsupp}
 \begin{equation}\label{eq:mumain}
   \mu_C=\E_0[C_{\max}]=\frac12+\frac{1}{2T}\sum_{e\in\mathcal E}\mu_e ,
 \end{equation}
-which is the manuscript's formula. Only the two sizes enter $p_e$ and $D_e$, so
-$\mu_e$ depends on $e$ only through the unordered size pair; write $D_{u,v}$ for
-its value when the sizes are $u$ and $v$.
+Here $\mathcal E$ is the set of unordered pairs of distinct clusters. The step
+from Theorem~\ref{thm:maxsupp} is linearity of expectation: by \eqref{eq:Csupp},
+$C_{\max}=\tfrac12+\tfrac{1}{2T}\sum_{e\in\mathcal E}D_e$ for every labelling,
+$T$ is fixed under $H_C$, and $\E_0[D_e]=\mu_e$ by Lemma~\ref{lem:hyper} applied
+to the two clusters of $e$. No independence between pairs is used. Only the two
+sizes enter $p_e$ and $D_e$, so $\mu_e$ depends on $e$ only through the unordered
+size pair; write $D_{u,v}$ for its value when the sizes are $u$ and $v$.
+Equation~\eqref{eq:mumain}, grouped by size pair as in \eqref{eq:groupmean}
+below, is Theorem~1 of the manuscript. The supplement does not restate it as a
+numbered result, so ``Theorem~1'' below always means the manuscript's.
 
 \subsection{The exact variance}
 
 \begin{theorem}[Exact variance]\label{thm:var}
-Let $\mathcal E$ be the set of unordered pairs of distinct clusters. Under $H_C$,
+Under $H_C$,
 \begin{equation}\label{eq:var}
   \operatorname{Var}_0(C_{\max})=\frac{1}{4T^2}
   \sum_{e,f\in\mathcal E}\Bigl[\sum_{x}p_{e\cup f}(x)D_e(x)D_f(x)-\mu_e\mu_f\Bigr].
@@ -59,8 +66,11 @@ the second equality being bilinearity of covariance applied to the finite sum.
 The diagonal terms $e=f$ are variances and are included.
 
 \emph{Step 2: evaluate one covariance.} For fixed $e$ and $f$,
-$\operatorname{Cov}_0(D_e,D_f)=\E_0[D_eD_f]-\E_0[D_e]\E_0[D_f]
-=\E_0[D_eD_f]-\mu_e\mu_f$. The product $D_eD_f$ is a function of the counts of
+\[
+  \operatorname{Cov}_0(D_e,D_f)=\E_0[D_eD_f]-\E_0[D_e]\E_0[D_f]
+  =\E_0[D_eD_f]-\mu_e\mu_f .
+\]
+The product $D_eD_f$ is a function of the counts of
 the clusters in $e\cup f$ alone, a set of two, three or four distinct clusters
 according to whether $e=f$, the edges share one cluster, or they are disjoint.
 Lemma~\ref{lem:hyper} gives the joint law of exactly that set, so
@@ -73,17 +83,25 @@ Two cautions. The diagonal terms are not the whole story: disjoint edges are
 counts, so the off-diagonal terms do not vanish and no shortcut treats
 $\operatorname{Var}_0(S)$ as $\sum_e\operatorname{Var}_0(D_e)$. And
 $|\mathcal E|=\binom R2$, so the double sum has $\binom R2^2$ terms, which is
-about $3.5\times10^{10}$ at the F8 histogram and far too many to evaluate one by
-one.
+about $1.8\times10^{10}$ at the F8 histogram ($R=515$) and $3.4\times10^{8}$ at
+the F9 histogram ($R=192$), too many to evaluate one by one.
+
+The size of the off-diagonal part is not small. At the two worked histograms the
+diagonal terms $\sum_e\operatorname{Var}_0(D_e)$ come to $3.0\%$ and $4.8\%$ of
+$\operatorname{Var}_0(S)$, so the shortcut would understate the variance by a
+factor of more than twenty, and the null standard deviation by a factor of more
+than four. Both shares are computed exactly by the implementation.
 
 \subsection{Making the variance computable}
 The summand of \eqref{eq:var} depends on $e$ and $f$ only through the multiset of
 cluster sizes involved, because both $p_{e\cup f}$ and $D_e,D_f$ do. Group the
 pairs of edges accordingly. Writing $S_Q=\sum_{e}D_e$ and expanding the square,
 \begin{equation}\label{eq:motif}
-  \E_0 S_Q^{2}=\sum_{i<j}\E_0 D_{ij}^{2}
-  +2\sum_{i<j<k}\E_0\bigl(D_{ij}D_{ik}+D_{ij}D_{jk}+D_{ik}D_{jk}\bigr)
-  +2\sum_{i<j<k<l}\E_0\bigl(D_{ij}D_{kl}+D_{ik}D_{jl}+D_{il}D_{jk}\bigr),
+\begin{aligned}
+  \E_0 S_Q^{2}={}&\sum_{i<j}\E_0 D_{ij}^{2}
+  +2\sum_{i<j<k}\E_0\bigl(D_{ij}D_{ik}+D_{ij}D_{jk}+D_{ik}D_{jk}\bigr)\\
+  &+2\sum_{i<j<k<l}\E_0\bigl(D_{ij}D_{kl}+D_{ik}D_{jl}+D_{il}D_{jk}\bigr),
+\end{aligned}
 \end{equation}
 in which every ordered pair of edges is counted exactly once before the factor
 two: an unordered pair of distinct edges sharing one vertex determines a triple
@@ -92,9 +110,11 @@ disjoint edges determines a quadruple and one of its three perfect matchings.
 Each expectation depends only on the sizes in its two, three or four clusters, so
 for a multiset of sizes containing $h_u$ clusters of size $u$ the number of
 tuples of that type is $\prod_u\binom{H_u}{h_u}$ and the inner expectation is
-evaluated once. The number of distinct size patterns is the number of
-combinations with repetition of the observed sizes taken up to four at a time,
-which at six distinct sizes is at most $\binom{6+3}{4}=126$. Subtracting
+evaluated once. A size pattern is a multiset of two, three or four of the
+observed sizes, so with $q$ distinct sizes there are at most
+$\binom{q+1}{2}+\binom{q+2}{3}+\binom{q+3}{4}$ of them; at $q=6$ that is
+$21+56+126=203$. Patterns that need more clusters of one size than the
+histogram holds do not occur and are skipped. Subtracting
 $(\E_0S_Q)^2$ and dividing by $4T^2$ gives \eqref{eq:var} exactly; this is a
 regrouping, not an approximation.
 
@@ -110,7 +130,8 @@ $\mu_C-\tfrac12$ of unordered pairs involving at least one singleton is exactly
 
 \begin{proof}
 \emph{Step 1: one singleton against one cluster of size $v$.} Let $r$ be a
-singleton, so $m_r=1$ and $A_r\in\{0,1\}$, and let $s$ have size $v$. By
+singleton, so $m_r=1$ and $A_r\in\{0,1\}$, and let $s\ne r$ be another cluster,
+of size $v\ge1$; the case $v=1$ is a pair of singletons. By
 \eqref{eq:crossform},
 \[
   D_{rs}=|vA_r-A_s| =
@@ -127,8 +148,8 @@ and $\E_0[A_s\mid A_r=1]=v(K-1)/(N-1)$, giving
 Conditional on $A_r=0$ the $K$ positives are uniform among the other $N-1$ items,
 so $\E_0[A_s\mid A_r=0]=vK/(N-1)$. Mixing,
 \[
-  \mu_{rs}=\frac{K}{N}\cdot\frac{v(N-K)}{N-1}+\Bigl(1-\frac KN\Bigr)\cdot\frac{vK}{N-1}
-  =\frac{vK(N-K)}{N(N-1)}+\frac{(N-K)}{N}\cdot\frac{vK}{N-1}
+  \mu_{rs}=\frac{K}{N}\cdot\frac{v(N-K)}{N-1}+\frac{N-K}{N}\cdot\frac{vK}{N-1}
+  =\frac{vK(N-K)}{N(N-1)}+\frac{vK(N-K)}{N(N-1)}
   =\frac{2vK(N-K)}{N(N-1)} .
 \]
 Dividing by $2T=2K(N-K)$, as \eqref{eq:mumain} requires, the pair contributes

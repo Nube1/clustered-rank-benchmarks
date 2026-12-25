@@ -107,19 +107,25 @@ $\theta=\bigl(\tfrac12W+B\bigr)/T$.
 \emph{Step 2: one pair at a time.} Fix $r\ne s$ and write $u=a_rb_s$ and
 $v=a_sb_r$. Since $h(c_r,c_s)+h(c_s,c_r)=1$ in all three cases, the pair
 contributes $u$ if $c_r>c_s$, $v$ if $c_r<c_s$, and $\tfrac12(u+v)$ if $c_r=c_s$.
+So whatever the score, the pair contributes at most $\max(u,v)$, and
+\begin{equation}\label{eq:Bbound}
+  B(g)\ \le\ \sum_{r<s}\max(a_rb_s,a_sb_r)\qquad\text{for every cluster-level }g .
+\end{equation}
 As $\max(u,v)\ge\tfrac12(u+v)$, with equality exactly when $u=v$, no pair is ever
-strictly better off tied, and some strict total order attains the maximum of
-every pair simultaneously if such an order exists.
+strictly better off tied. The bound \eqref{eq:Bbound} is attained if one weak
+order gives every pair its maximum at once, and Step 3 exhibits such an order.
 
 \emph{Step 3: a strict order attaining all pairwise maxima exists.} By
 Lemma~\ref{lem:crossform}, $u-v=a_rb_s-a_sb_r=m_rm_s(p_r-p_s)$, so $u>v$ exactly
 when $p_r>p_s$, and $u=v$ exactly when $p_r=p_s$. Order the clusters by
-nonincreasing $p$, breaking ties arbitrarily. For every pair with $p_r\ne p_s$
-this order puts the larger-$p$ cluster first, which is the orientation achieving
-$\max(u,v)$; for every pair with $p_r=p_s$ we have $u=v$ and the orientation is
-immaterial. Hence this one order attains the maximum of every pair at once, and
-no cyclic obstruction can arise, since a cycle of strict preferences would
-require $p_{r_1}>p_{r_2}>\cdots>p_{r_j}>p_{r_1}$.
+nonincreasing $p$, breaking ties arbitrarily, and give them strictly decreasing
+scores in that order. The proportions are real numbers, so this is a total
+order and it orients every pair; no cycle can arise. Take any pair. If
+$p_r>p_s$ the order scores $r$ above $s$, the pair contributes $u$, and
+$u=\max(u,v)$ because $u>v$. If $p_r<p_s$ it contributes $v=\max(u,v)$ by the
+same argument. If $p_r=p_s$ then $u=v$ and the pair contributes $\max(u,v)$
+whichever way it is oriented. Every pair therefore contributes exactly its
+maximum, and \eqref{eq:Bbound} holds with equality for this score.
 
 \emph{Step 4: the value.} Under that order,
 \[
@@ -145,11 +151,21 @@ constraint, and may be ordered either way or tied.
 \end{corollary}
 
 \begin{proof}
-Step 2 of the proof shows each pair's contribution is maximised exactly by the
-orientation with the larger cross-product, which by Step 3 is the one agreeing
-with the order of $p$, and that a pair with $u=v$ contributes the same under all
-three possibilities. The total is a sum of pairwise terms, so it is maximal
-exactly when each term is.
+Write $\beta_{rs}(g)$ for the contribution of the pair $\{r,s\}$ to $B(g)$ and
+$\beta^{\max}_{rs}=\max(a_rb_s,a_sb_r)$. Step 2 gives
+$\beta_{rs}(g)\le\beta^{\max}_{rs}$ for every pair and every score, and Step 3
+gives a score with equality in every pair, so
+$\max_gB(g)=\sum_{r<s}\beta^{\max}_{rs}$. Hence
+\[
+  \max_gB(g)-B(g)=\sum_{r<s}\bigl[\beta^{\max}_{rs}-\beta_{rs}(g)\bigr]
+\]
+is a sum of nonnegative terms, and it is zero if and only if every term is
+zero. A sum of terms can in general be maximal without each term being so; here
+it cannot, because no term can exceed its own maximum and so no pair can make up
+for another. Finally $\beta_{rs}(g)=\beta^{\max}_{rs}$ holds, by Step 2,
+exactly when the pair is oriented toward the larger cross-product, which by
+Step 3 is the cluster with the larger $p$, or when $u=v$, that is $p_r=p_s$, in
+which case all three possibilities give the same value.
 \end{proof}
 
 \subsection{The simple bound and its deficit}
@@ -238,32 +254,39 @@ range at a fixed $\theta^{*}_W$, and that range is wide.
 
 \begin{proposition}[Sweep]\label{prop:sweep}
 Sort the clusters so that $p_{r_1}\le p_{r_2}\le\cdots\le p_{r_R}$. Initialise
-$M\leftarrow0$, $A\leftarrow0$, $D\leftarrow0$, and for $k=1,\dots,R$ in that
-order perform
+the running totals $\Sigma_m\leftarrow0$ and $\Sigma_a\leftarrow0$ and the
+accumulator $D\leftarrow0$, and for $k=1,\dots,R$ in that order perform
 \[
-  D\leftarrow D+a_{r_k}M-m_{r_k}A,\qquad
-  M\leftarrow M+m_{r_k},\qquad
-  A\leftarrow A+a_{r_k}.
+  D\leftarrow D+a_{r_k}\Sigma_m-m_{r_k}\Sigma_a,\qquad
+  \Sigma_m\leftarrow \Sigma_m+m_{r_k},\qquad
+  \Sigma_a\leftarrow \Sigma_a+a_{r_k}.
 \]
 On termination $D=\sum_{r<s}D_{rs}$, so $C_{\max}=\tfrac12+D/(2T)$ by
-Theorem~\ref{thm:maxsupp}. The cost is one sort and a linear pass, and the state
-is two integers.
+Theorem~\ref{thm:maxsupp}. The cost is one sort and a linear pass, and besides
+the accumulator the state is the two running totals. They are written $\Sigma_m$
+and $\Sigma_a$ because $M$ already denotes the set of mixed clusters.
 \end{proposition}
 
 \begin{proof}
-When cluster $r_k$ is processed, $M$ and $A$ hold $\sum_{l<k}m_{r_l}$ and
-$\sum_{l<k}a_{r_l}$. Every earlier cluster $r_l$ has $p_{r_l}\le p_{r_k}$, so by
+When cluster $r_k$ is processed, $\Sigma_m$ and $\Sigma_a$ hold
+$\sum_{l<k}m_{r_l}$ and $\sum_{l<k}a_{r_l}$. Every earlier cluster $r_l$ has $p_{r_l}\le p_{r_k}$, so by
 \eqref{eq:crossform} $m_{r_k}a_{r_l}-m_{r_l}a_{r_k}\le0$ and therefore
 $D_{r_lr_k}=a_{r_k}m_{r_l}-m_{r_k}a_{r_l}$ with no absolute value. Summing over
 $l<k$,
 \[
   \sum_{l<k}D_{r_lr_k}
   =a_{r_k}\sum_{l<k}m_{r_l}-m_{r_k}\sum_{l<k}a_{r_l}
-  =a_{r_k}M-m_{r_k}A,
+  =a_{r_k}\Sigma_m-m_{r_k}\Sigma_a,
 \]
 which is exactly the increment. Each unordered pair is counted once, when its
 later element is processed, so the accumulated total is $\sum_{r<s}D_{rs}$.
-Ties in $p$ may be broken arbitrarily: if $p_{r_l}=p_{r_k}$ then
-$D_{r_lr_k}=m_{r_l}m_{r_k}|p_{r_l}-p_{r_k}|=0$, and the increment formula also
-returns zero for that pair, so the order between them is immaterial.
+Ties in $p$ may be broken arbitrarily. The increment is a sum of one term
+$a_{r_k}m_{r_l}-m_{r_k}a_{r_l}$ for each earlier cluster $r_l$. If
+$p_{r_l}=p_{r_k}$ then $D_{r_lr_k}=m_{r_l}m_{r_k}|p_{r_l}-p_{r_k}|=0$, and the
+term for that cluster is
+$a_{r_k}m_{r_l}-m_{r_k}a_{r_l}=m_{r_l}m_{r_k}(p_{r_k}-p_{r_l})=0$ as well,
+whichever of the two is processed first. The terms for the other earlier
+clusters are unaffected, so the order within a group of tied clusters does not
+change the total. The whole increment need not vanish; only the tied pair's
+term does.
 \end{proof}

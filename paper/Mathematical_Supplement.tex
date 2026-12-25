@@ -29,7 +29,7 @@ defined below; numerical tests are not proofs. The recovered mapped substitution
 
 \input{exact_law_sections}
 
-\section{Equal-size asymptotic, with the order of limits}
+\section{Equal-size asymptotic, with the order of limits}\label{sec:equalsize}
 For independent Bernoulli labels and fixed size $m$,
 let $A_r\stackrel{iid}{\sim}\operatorname{Bin}(m,p)$. With every cluster of the
 same size, \eqref{eq:crossform} gives $D_{rs}=m|A_r-A_s|$, so the whole excess
@@ -281,9 +281,24 @@ exhaustive enumeration of item-level labellings under both margin schemes:
 760 designs under the global margin and 4{,}166 under exact-size margins
 agreed on the whole polynomial, not merely on its moments, and the two
 worked polynomials for sizes $(1,2,2)$ at $K=2$ reproduce exactly. The
-exact null means of Theorem~1 at both reported histograms were recomputed
+exact null means of the manuscript's Theorem~1, \eqref{eq:mumain} here, at
+both reported histograms were recomputed
 from the pairwise hypergeometric by an independent routine and agree to
-ten decimal places, $0.9380862199$ and $0.9053867300$. Singleton
+ten decimal places, $0.9380862199$ and $0.9053867300$. The exact mean and
+variance under both margin schemes (Theorem~\ref{thm:var} and
+Proposition~\ref{prop:sizemoments}) are computed in rational arithmetic and
+agree, as fractions and not to a tolerance, with the mean and variance of the
+enumerated law on $464$ global designs and $1{,}471$ exact-size designs; at
+the two reported histograms the tests fix the exact-size means
+$0.9459739996$ and $0.9111117247$ and standard deviations $0.00514673$ and
+$0.01094833$, and a size-stratified shuffle reproduces an exact-size mean
+within simulation error. The second statement of
+Proposition~\ref{prop:twonulls} is checked by exhaustive enumeration of a
+small design with a different prevalence in each stratum. The counts quoted
+with these results --- the numbers of tables, of pairs of edges and of size
+patterns at the two histograms, and the diagonal shares of the variance ---
+are asserted by the same test file, so a change in any of them fails the
+build. Singleton
 cancellation (Theorem~\ref{thm:singleton}) is checked by confirming that
 the singleton contribution takes a single value across all
 exact-size-conditioned tables and more than one value under the global
@@ -301,7 +316,7 @@ validity beyond the proven assumptions.
 
 \input{proofs_inequalities}
 
-\section{Fold partitions and their null centres}
+\section{Fold partitions and their null centres}\label{sec:folds}
 Let $f(i)$ identify a fixed fold, and let $s_i$ be predicted
 by a learning rule trained without any observations in fold $f(i)$.
 Because every residue belongs to one fold, opposite-class pairs

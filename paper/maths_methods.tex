@@ -268,10 +268,11 @@ all clusters and the test computed on nonsingletons alone return the same
 $p$-value provided the nonsingleton size-specific margins are retained;
 under the global margin they do not, and the nonsingleton shuffle is a
 different test. Enumeration is exact only for small designs: at the
-histograms below it would visit more than $10^{18}$ tables, so what we
+histograms below it would visit more than $10^{15}$ tables, so what we
 report there is the exact mean, the exact variance and a Monte Carlo tail,
 which is an estimate of the exact tail and carries its own simulation
-error. Proofs, the recurrence ordered by $a/m$, worked polynomials and the
+error. The mean and variance are exact under exact-size margins as well.
+Proofs, the sweep ordered by $a/m$, worked polynomials and the
 enumeration limits are in the supplement.
 
 \begin{corollary}[Equal-size limit]\label{cor:equal}
@@ -486,7 +487,10 @@ The exact SDs are 0.00607 and 0.01196, giving standardised
 excesses 2.28 and 0.69 null SDs, not confidence intervals for
 a cluster effect. Size-specific label proportions may differ
 because of selection or structure. Conditioning on those proportions
-gives permutation $p=0.12355$ (F8) and 0.41790 (F9);
+gives permutation $p=0.12355$ (F8) and 0.41790 (F9),
+with exact size-conditioned null means 0.94597 and 0.91111 and
+SDs 0.00515 and 0.01095, so the standardised excesses fall to
+1.16 and 0.23;
 the nonsingleton tests give 0.07620 and 0.34430
 (Supplementary Table S9). A size--label randomisation diagnostic
 gives 0.00035 and 0.16435. These post-review sensitivities show

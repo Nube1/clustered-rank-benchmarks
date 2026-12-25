@@ -24,10 +24,14 @@ Exhaustive table enumeration is only feasible for small designs: the number of t
 product over sizes of C(H_m + m, m), which grows quickly (see `table_count`). For larger
 designs use `sampled_tail`, which draws labellings under the same scheme; its answer is a
 Monte Carlo estimate of the exact tail, not the exact tail.
+
+The first two moments do not need the enumeration. `exact_moments` returns the exact mean and
+variance of C_max under either margin scheme at any histogram, from the joint law of at most
+four clusters, so it stays feasible where the exact tail is not.
 """
 from collections import Counter
 from fractions import Fraction
-from itertools import product
+from itertools import combinations_with_replacement, product
 from math import comb, prod
 
 import numpy as np
@@ -35,6 +39,7 @@ import numpy as np
 __all__ = [
     "table_count", "enumerate_tables", "contrast", "exact_polynomial",
     "exact_tail", "cmax_from_contrast", "singleton_contrast", "sampled_tail",
+    "exact_moments", "size_pattern_count",
 ]
 
 ENUMERATION_CAP = 2_000_000
@@ -182,6 +187,113 @@ def exact_tail(sizes, K, observed_D, scheme="global", size_positives=None,
     weights, total = exact_polynomial(sizes, K, scheme, size_positives, cap)
     hit = sum(w for d, w in weights.items() if d >= observed_D)
     return Fraction(hit, total)
+
+
+# --------------------------------------------------------------------------- exact moments
+def _binom(n, k):
+    """Binomial coefficient, zero outside its support."""
+    return comb(n, k) if 0 <= k <= n else 0
+
+
+def size_pattern_count(sizes):
+    """Number of size multisets the moment calculation can visit: two, three and four clusters.
+
+    With q distinct sizes this is C(q+1, 2) + C(q+2, 3) + C(q+3, 4); patterns that need more
+    clusters of one size than the histogram holds are skipped, so this is an upper bound.
+    """
+    q = len(set(int(m) for m in sizes))
+    return comb(q + 1, 2) + comb(q + 2, 3) + comb(q + 3, 4)
+
+
+def exact_moments(sizes, K, scheme="global", size_positives=None):
+    """Exact mean and variance of C_max under a margin scheme, as Fractions.
+
+    Returns {"mean", "variance", "diagonal_variance"}. `diagonal_variance` is the part of the
+    variance that comes from the single-edge terms alone, on the same scale as `variance`; the
+    difference is the contribution of pairs of distinct edges, which are dependent under
+    either scheme.
+
+    scheme="global": the K positives are a uniform K-subset of all items, so the counts of
+    any set of clusters are multivariate hypergeometric in (N, K).
+
+    scheme="size": a positive total K_m is fixed inside each size stratum. Strata are then
+    independent, and inside the stratum of size m the counts are multivariate hypergeometric
+    in (m H_m, K_m). The joint law of a set of clusters is the product over the sizes present.
+
+    Either way E[D_e D_f] involves at most four clusters, and depends on them only through
+    their sizes, so the double sum over edges is grouped by size multiset and each multiset is
+    evaluated once. All arithmetic is exact.
+    """
+    h = Counter(int(m) for m in sizes)
+    N = sum(int(m) for m in sizes)
+    T = K * (N - K)
+    if T <= 0:
+        raise ValueError("need 0 < K < N")
+    if scheme not in ("global", "size"):
+        raise ValueError("scheme must be 'global' or 'size'")
+    if scheme == "size":
+        if size_positives is None:
+            raise ValueError("scheme='size' needs size_positives, a {size: positives} mapping")
+        if sum(size_positives.values()) != K:
+            raise ValueError("size_positives must sum to K")
+        stratum_items = {u: u * h[u] for u in h}
+        for u in h:
+            if not 0 <= size_positives.get(u, 0) <= stratum_items[u]:
+                raise ValueError(f"size_positives[{u}] is outside 0..{stratum_items[u]}")
+        stratum_total = {u: comb(stratum_items[u], size_positives.get(u, 0)) for u in h}
+    else:
+        global_total = comb(N, K)
+
+    def probability(shape, x):
+        if scheme == "global":
+            ways = prod(_binom(m, xi) for m, xi in zip(shape, x))
+            ways *= _binom(N - sum(shape), K - sum(x))
+            return Fraction(ways, global_total)
+        out = Fraction(1)
+        for u in set(shape):
+            xs = [xi for m, xi in zip(shape, x) if m == u]
+            ways = prod(_binom(u, xi) for xi in xs)
+            ways *= _binom(stratum_items[u] - u * len(xs), size_positives.get(u, 0) - sum(xs))
+            if not ways:
+                return Fraction(0)
+            out *= Fraction(ways, stratum_total[u])
+        return out
+
+    first = Fraction(0)        # E[S], S = sum of edge contrasts
+    second = Fraction(0)       # E[S^2]
+    diagonal = Fraction(0)     # sum over edges of Var(D_e)
+    for clusters in (2, 3, 4):
+        for shape in combinations_with_replacement(sorted(h), clusters):
+            tuples = prod(comb(h[u], c) for u, c in Counter(shape).items())
+            if not tuples:
+                continue
+            s1 = Fraction(0)
+            s2 = Fraction(0)
+            for x in product(*(range(m + 1) for m in shape)):
+                p = probability(shape, x)
+                if not p:
+                    continue
+
+                def d(i, j):
+                    return abs(shape[j] * x[i] - shape[i] * x[j])
+
+                if clusters == 2:
+                    s1 += p * d(0, 1)
+                    s2 += p * d(0, 1) ** 2
+                elif clusters == 3:
+                    s2 += 2 * p * (d(0, 1) * d(0, 2) + d(0, 1) * d(1, 2) + d(0, 2) * d(1, 2))
+                else:
+                    s2 += 2 * p * (d(0, 1) * d(2, 3) + d(0, 2) * d(1, 3) + d(0, 3) * d(1, 2))
+            first += tuples * s1
+            second += tuples * s2
+            if clusters == 2:
+                diagonal += tuples * (s2 - s1 * s1)
+    scale = 4 * T * T
+    return {
+        "mean": Fraction(1, 2) + first / (2 * T),
+        "variance": (second - first * first) / scale,
+        "diagonal_variance": diagonal / scale,
+    }
 
 
 # --------------------------------------------------------------------------- sampling

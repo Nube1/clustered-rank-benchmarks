@@ -46,39 +46,73 @@ Two admissible sets $\mathcal A$ are of interest, and they answer different
 questions.
 \begin{itemize}
 \item \emph{Global margin.} $\mathcal A_{\mathrm{glob}}=\{n:\sum_{m,a}a\,n[m,a]=K\}$,
-  matching $H_C$: one positive total across all items. Then
-  $\sum_{\mathcal A}w(n)=\binom{N}{K}$.
+  matching $H_C$: one positive total across all items.
 \item \emph{Exact-size margins.} $\mathcal A_{\mathrm{size}}=\{n:\sum_a a\,n[m,a]=K_m
-  \text{ for every }m\}$, fixing the positive total inside each size stratum
-  separately. This removes size-specific prevalence information deliberately,
-  and is the reference for the size-conditioned test.
+  \text{ for every }m\}$, with $K_m$ the stratum total of \eqref{eq:Km}, fixing
+  the positive total inside each size stratum separately. This removes
+  size-specific prevalence information deliberately, and is the reference for
+  the size-conditioned test.
 \end{itemize}
-Neither set is a relaxation of the other: $\mathcal A_{\mathrm{size}}\subset
-\mathcal A_{\mathrm{glob}}$ when $\sum_m K_m=K$, and the two laws differ.
-
-\paragraph{A recurrence ordered by $a/m$.}
-Sorting clusters by nonincreasing $p_r=a_r/m_r$ removes every absolute value, by
-the argument of Section~\ref{sec:attain}. If clusters are inserted in nondecreasing order of
-$p$, and $(M,A)$ denote the size and positive totals already inserted, then a
-cluster of type $(m,a)$ raises the contrast by exactly
-\begin{equation}\label{eq:recurrence}
-  a\,M-m\,A ,
+The two normalising constants are
+\begin{equation}\label{eq:normalisers}
+  \sum_{n\in\mathcal A_{\mathrm{glob}}}w(n)=\binom{N}{K},
+  \qquad
+  \sum_{n\in\mathcal A_{\mathrm{size}}}w(n)=\prod_m\binom{N_m}{K_m},
+  \qquad N_m=mH_m .
 \end{equation}
-since every earlier cluster $s$ satisfies $p_s\le p_r$ and therefore contributes
-$m_sa_r-m_ra_s$. Accumulating \eqref{eq:recurrence} over the type list in that
-order, with state $(M,A,D)$, evaluates \eqref{eq:S1} without revisiting pairs.
-Since $|m_sa_r-m_ra_s|\le m_rm_s$, the contrast obeys
-$D\le\sum_{r<s}m_rm_s=(N^{2}-\sum_rm_r^{2})/2<N^{2}/2$, so the state space is
-$O(N^{3}K)$: polynomial, but about $1.6\times10^{11}$ at the F8 histogram, which
-is why the recurrence helps at moderate designs and does not rescue large ones.
+Both follow from Lemma~\ref{lem:weight}. Every labelling realises exactly one
+table and $w(n)$ counts the labellings that realise $n$, so each sum counts the
+labellings that meet the margin. Those with $K$ positives in all number
+$\binom NK$. Those with $K_m$ positives in the stratum of size $m$, for every
+$m$, are obtained by choosing $K_m$ of the $N_m$ items of each stratum
+separately, and the strata are disjoint, which gives the product.
 
-The same accumulation, run once on the observed labels rather than over tables,
-is the $O(R\log R)$ evaluation of $C_{\max}$: sort the clusters by nondecreasing
-$p_r$, sweep once while maintaining the running totals $M$ and $A$ of sizes and
-positive counts over the clusters already swept, and add $a_rM-m_rA$ at each
-step. The sort dominates the cost and the state is two integers. Ties in $p$ may
-be broken arbitrarily, since $p_r=p_s$ gives
-$D_{rs}=m_rm_s|p_r-p_s|=0$ and such a pair contributes nothing in either order.
+Since $\sum_mK_m=K$, every table in $\mathcal A_{\mathrm{size}}$ is also in
+$\mathcal A_{\mathrm{glob}}$, and the exact-size law is the global law
+conditioned on the stratum totals $(K_m)_m$: the tables with other stratum
+totals are removed and the weights that remain are divided by
+$\prod_m\binom{N_m}{K_m}$ in place of $\binom NK$. The two are different
+distributions of the same statistic and in general give different $p$-values.
+
+\paragraph{The increment ordered by $a/m$.}
+For one table the contrast $D(n)$ can be evaluated without absolute values, by
+the argument of Proposition~\ref{prop:sweep}. List the occupied types $(m,a)$ in
+nondecreasing order of $a/m$, and let $\Sigma_m$ and $\Sigma_a$ be the size and
+positive totals of the clusters already listed. Adding the $c=n[m,a]$ clusters of
+the next type raises the contrast by exactly
+\begin{equation}\label{eq:recurrence}
+  c\,\bigl(a\,\Sigma_m-m\,\Sigma_a\bigr),
+\end{equation}
+since every earlier cluster $s$ satisfies $p_s\le a/m$ and therefore contributes
+$m_sa-m\,a_s\ge0$ against each of the $c$ new clusters, while clusters of one
+type contribute nothing among themselves. Two different types with the same
+ratio $a/m$ also contribute nothing to each other, so their order is immaterial.
+Accumulating \eqref{eq:recurrence} over the occupied types gives $D(n)$ in one
+pass. Run on the observed labels with $c=1$ at every step it is the
+$O(R\log R)$ evaluation of $C_{\max}$ in Proposition~\ref{prop:sweep}.
+
+\paragraph{What a recurrence over partial tables would need.}
+It is natural to try to turn \eqref{eq:recurrence} into a dynamic programme
+that builds tables type by type and carries only $(\Sigma_m,\Sigma_a,D)$. That
+state is not sufficient, and we do not claim such a recurrence. Every size $m$
+must end with exactly $H_m$ clusters, $\sum_an[m,a]=H_m$, and two partial tables
+can share $(\Sigma_m,\Sigma_a,D)$ while having used different clusters: after
+two all-negative singletons, and after one all-negative cluster of size two,
+the state is $(2,0,0)$ in both cases, but the clusters still to be placed
+differ. A correct recurrence has to carry the number of clusters of each size
+already placed, which determines $\Sigma_m$, together with $\Sigma_a$ and $D$;
+under exact-size margins it has to carry the positive total already placed in
+each stratum as well. Since $|m_sa_r-m_ra_s|\le m_rm_s$, the contrast obeys
+$D\le\sum_{r<s}m_rm_s=(N^{2}-\sum_rm_r^{2})/2<N^{2}/2$, so under the global
+margin the number of states is at most
+\[
+  \prod_m(H_m+1)\cdot(K+1)\cdot\Bigl(\tfrac12\bigl(N^{2}-\textstyle\sum_rm_r^{2}\bigr)+1\Bigr),
+\]
+which is about $2.3\times10^{17}$ at the F8 histogram and $5.4\times10^{14}$ at
+the F9 histogram. That is fewer than the number of tables, given below, by one
+to two orders of magnitude, and still far out of reach. The implementation
+therefore uses no recurrence over partial tables: it enumerates the tables size
+by size, evaluates each $D(n)$ directly, and stops at a stated cap.
 
 \paragraph{Worked example.}
 Take sizes $(1,2,2)$ with $K=2$. Under the global margin the ten labellings give
@@ -102,14 +136,48 @@ polynomials are reproduced exactly by the implementation.
 
 \paragraph{Exact tails are not available at every design.}
 Enumeration visits $\prod_m\binom{H_m+m}{m}$ tables before the margin constraint.
-At the two reported histograms this exceeds $10^{18}$, so the exact tail is out of
-reach there and the implementation refuses the computation rather than
-approximating it silently. What the manuscript reports at those histograms is
-therefore the \emph{exact mean} of Theorem~1, the \emph{exact variance} of
-Theorem~\ref{thm:var}, and a \emph{Monte Carlo} tail. These are different objects:
+That is about $2.8\times10^{19}$ at the F8 histogram and $5.7\times10^{15}$ at
+the F9 histogram, against a cap of $2\times10^{6}$ tables in the
+implementation, so the exact tail is out of reach at both and the implementation
+refuses the computation rather than approximating it silently. What the
+manuscript reports at those histograms is therefore the \emph{exact mean} of its
+Theorem~1, which is \eqref{eq:mumain} here, the \emph{exact variance} of
+Theorem~\ref{thm:var}, and a \emph{Monte Carlo} tail. The exact mean and
+variance under exact-size margins are available in the same way, by
+Proposition~\ref{prop:sizemoments}. These are different objects:
 the Monte Carlo tail estimates the exact tail with its own simulation error, and
 the add-one interval quantifies that error alone, not any uncertainty in the
 exact tail, which is a fixed number for a fixed dataset.
+
+\paragraph{Power under a specified alternative.}
+The same machinery also gives exact power, but the
+statement needs care, because the margins the test conditions on are random
+under an alternative. Fix an alternative $P_{\mathrm{alt}}$ as a law on count
+tables, for instance independent clusters with
+$a_r\mid m_r\sim\operatorname{Bin}(m_r,p_r)$ and $p_r\sim F_{m_r}$. The test is
+conditional, so its critical value is a function of the realised margins: for a
+margin value $\mathbf K$ let $d_\alpha(\mathbf K)$ be the smallest $d$ with
+$\Prb_0(D\ge d\mid\mathbf K)\le\alpha$, computed from \eqref{eq:S1} restricted to
+the matching admissible set. The power is the average of the conditional powers
+over the alternative's own margin law,
+\begin{equation}\label{eq:power}
+  \text{power}=\sum_{\mathbf K}P_{\mathrm{alt}}(\mathbf K)
+  \sum_{\substack{n:\ \mathrm{margins}(n)=\mathbf K\\ D(n)\ge d_\alpha(\mathbf K)}}
+  P_{\mathrm{alt}}(n\mid\mathbf K),
+\end{equation}
+with $\mathbf K=K$ under the global scheme and $\mathbf K=(K_m)_m$ under
+exact-size margins. Conditioning on the realised margins is what keeps the level
+at $\alpha$; averaging over them is what makes the result a power. Treating
+$d_\alpha$ as a single number would conflate the two.
+
+Equation~\eqref{eq:power} is exact on the same designs on which \eqref{eq:S1} is
+exact, and that is a real limitation rather than a formality: those designs are
+small, and the histograms to which the test is actually applied are not among
+them. There power must be simulated, as in the manuscript's synthetic
+sensitivity tables. What \eqref{eq:power} supplies is a reference against which
+a simulated power can be checked at small designs, and an explicit statement
+that power depends on the alternative, the histogram and the conditioning scheme
+jointly.
 
 \section{Singleton cancellation under exact-size margins}\label{sec:singleton}
 Section~\ref{sec:moments} gives the singleton share $L_S$ of the null excess under the global
@@ -117,9 +185,10 @@ margin. Under exact-size margins the singleton contribution is not merely
 computable but constant.
 
 \begin{theorem}[Singleton cancellation]\label{thm:singleton}
-Fix the positive total $K_m$ in every size stratum. Let $S_1=K_1$ singletons carry
-a positive and $S_0=H_1-K_1$ carry a negative. Then the part of $D$ contributed by
-pairs involving at least one singleton equals
+Fix the positive total $K_m$ of \eqref{eq:Km} in every size stratum. Then
+$S_1=K_1$ singletons carry a positive and $S_0=H_1-K_1$ carry a negative, and the
+part of $D$ contributed by pairs involving at least one singleton, the
+$D_{\mathrm{sing}}$ of \eqref{eq:Dsplit}, equals
 \begin{equation}\label{eq:cancel}
   D_{\mathrm{sing}}=S_1S_0+S_1\bigl[(N-H_1)-(K-K_1)\bigr]+S_0\,(K-K_1),
 \end{equation}
@@ -130,8 +199,11 @@ which does not depend on the labelling.
 For two singletons, $|a_r-a_s|$ is one when the labels differ and zero otherwise,
 giving $S_1S_0$ pairs of the first kind. For a singleton $r$ and a cluster $s$
 with $m_s\ge2$, $|m_sa_r-a_s|$ equals $m_s-a_s=b_s$ when $a_r=1$ and $a_s$ when
-$a_r=0$. Summing over nonsingleton $s$ gives $S_1\sum_s b_s+S_0\sum_s a_s$. Fixing
-every $K_m$ fixes $K_1$, hence $S_1$ and $S_0$, and fixes
+$a_r=0$, both nonnegative because $0\le a_s\le m_s$. Summing over nonsingleton
+$s$ gives $S_1\sum_s b_s+S_0\sum_s a_s$. The stratum of size one consists of the
+singletons, so $K_1$ is one of the fixed totals, and with it $S_1=K_1$ and
+$S_0=H_1-K_1$ are fixed. The nonsingleton clusters hold the remaining
+$N-H_1$ items and the remaining $K-K_1$ positives, so
 $\sum_s a_s=K-K_1$ and $\sum_s b_s=(N-H_1)-(K-K_1)$. Every term of
 \eqref{eq:cancel} is therefore determined by the margins.
 \end{proof}
@@ -145,11 +217,19 @@ clusters, provided the nonsingleton size-specific margins are retained.
 \end{corollary}
 
 \begin{proof}
-Immediate from Theorem~\ref{thm:singleton}: a constant shift of the statistic does
-not change which labellings are at or above the observed value. The singleton
-labellings contribute a common multiplicity $\binom{H_1}{K_1}$ to every table, so
-the integer weights of the two enumerations differ by that factor while the
-normalised laws coincide.
+By \eqref{eq:Dsplit} and Theorem~\ref{thm:singleton},
+$D=D_{\mathrm{sing}}+D_{>1}$ with $D_{\mathrm{sing}}$ the same number for every
+admissible labelling, so $D\ge D_{\mathrm{obs}}$ exactly when $D_{>1}$ is at
+least its own observed value: a constant shift of the statistic does not change
+which labellings are at or above the observed value. For the weights, an
+exact-size labelling is a choice of which $K_1$ of the $H_1$ singletons are
+positive, in $\binom{H_1}{K_1}$ ways, together with a labelling of the
+nonsingleton items that respects their stratum totals, and $D_{>1}$ depends on
+the second choice only. Each value of $D_{>1}$ therefore carries, in the
+enumeration over all clusters, $\binom{H_1}{K_1}$ times the weight it carries in
+the enumeration over nonsingletons, and the total weight is larger by the same
+factor, by \eqref{eq:normalisers}. The factor cancels on normalising, so the two
+laws coincide.
 \end{proof}
 
 The multiplicity in the last sentence is worth stating explicitly, because the
@@ -164,6 +244,89 @@ variation the moment size-specific totals are fixed. Second, under the global
 margin the singleton contribution is \emph{not} constant, so the nonsingleton
 test there is a genuinely different test and not a reparameterisation.
 
+\subsection{Exact moments under exact-size margins}
+Section~\ref{sec:moments} gives the mean and variance of $C_{\max}$ under the
+global margin only. The same two moments are exact under exact-size margins,
+and they are computable at the reported histograms even though the tail is not.
+
+\begin{proposition}[Exact moments under exact-size margins]\label{prop:sizemoments}
+Under the exact-size null the counts in different size strata are independent.
+For any set $J$ of distinct clusters, write $J_u=\{j\in J:m_j=u\}$ for those of
+size $u$. Then
+\begin{equation}\label{eq:jointsize}
+  \Prb^{\mathrm{size}}_0\bigl(A_j=x_j\ \forall j\in J\bigr)=p^{\mathrm{size}}_J(x)
+  =\prod_{u:\,J_u\ne\emptyset}
+  \frac{\Bigl[\prod_{j\in J_u}\binom{u}{x_j}\Bigr]
+        \binom{N_u-u|J_u|}{\,K_u-\sum_{j\in J_u}x_j\,}}{\binom{N_u}{K_u}} ,
+\end{equation}
+binomial coefficients being zero outside their support. With
+$\mu^{\mathrm{size}}_e=\sum_xp^{\mathrm{size}}_e(x)D_e(x)$,
+\begin{align}
+  \mu_C^{\mathrm{size}}&=\frac12+\frac1{2T}\sum_{e\in\mathcal E}\mu^{\mathrm{size}}_e ,
+  \label{eq:musize}\\
+  \operatorname{Var}^{\mathrm{size}}_0(C_{\max})&=\frac{1}{4T^2}
+  \sum_{e,f\in\mathcal E}\Bigl[\sum_{x}p^{\mathrm{size}}_{e\cup f}(x)D_e(x)D_f(x)
+  -\mu^{\mathrm{size}}_e\mu^{\mathrm{size}}_f\Bigr],
+  \label{eq:varsize}
+\end{align}
+and each summand depends on $e$ and $f$ only through the sizes of the clusters
+involved, so the grouping of Section~\ref{sec:moments} by size multisets of two,
+three and four clusters applies without change.
+\end{proposition}
+
+\begin{proof}
+\emph{The joint law.} The exact-size null is uniform over the labellings with
+$K_u$ positives in the stratum of size $u$, for every $u$. Such a labelling is a
+choice, made separately in each stratum, of $K_u$ of its $N_u$ items; there are
+$\prod_u\binom{N_u}{K_u}$ of them by \eqref{eq:normalisers}, and a uniform law on
+a product of sets makes the coordinates independent and each uniform. So the
+strata are independent, and inside the stratum of size $u$ the positives are a
+uniform $K_u$-subset of $N_u$ items. That is the setting of
+Lemma~\ref{lem:hyper} with $(N_u,K_u)$ in place of $(N,K)$ and with every
+cluster of size $u$, which gives the factor of \eqref{eq:jointsize} for $J_u$.
+Multiplying over the sizes present in $J$ gives \eqref{eq:jointsize}; a stratum
+with no cluster in $J$ contributes the factor one.
+
+\emph{The moments.} By \eqref{eq:Csupp},
+$C_{\max}=\tfrac12+\tfrac1{2T}\sum_eD_e$ for every labelling, and $T=K(N-K)$ is
+fixed because $K=\sum_uK_u$ is. Linearity of expectation gives \eqref{eq:musize},
+with $\E^{\mathrm{size}}_0[D_e]=\mu^{\mathrm{size}}_e$ from \eqref{eq:jointsize}
+applied to the two clusters of $e$. For the variance, the proof of
+Theorem~\ref{thm:var} used only bilinearity of covariance and the joint law of
+the at most four clusters in $e\cup f$; with \eqref{eq:jointsize} in place of
+\eqref{eq:joint} it gives \eqref{eq:varsize}.
+
+\emph{The grouping.} The right side of \eqref{eq:jointsize} depends on the
+clusters in $J$ only through their sizes, the stratum sizes $N_u$ and the
+stratum totals $K_u$, and $D_e(x)=|m_sx_r-m_rx_s|$ depends only on the two sizes
+and the two counts. So two pairs of edges with the same multiset of sizes give
+the same summand, and the count $\prod_u\binom{H_u}{h_u}$ of tuples with a given
+size multiset is the same as under the global margin.
+\end{proof}
+
+Two features distinguish \eqref{eq:jointsize} from \eqref{eq:joint}. Counts of
+clusters of different sizes are independent, where under the global margin all
+counts are coupled through $K$; and counts of clusters of one size are coupled
+only through that stratum's total. Consistently with
+Theorem~\ref{thm:singleton}, the edges with at least one singleton contribute
+nothing to \eqref{eq:varsize}: their total $D_{\mathrm{sing}}$ is constant, so
+its variance and its covariance with every other edge vanish.
+
+At the two worked histograms the stratum totals $(K_1,\dots,K_6)$ are
+$(159,164,99,61,28,10)$ for F8 and $(51,50,90,37,19,3)$ for F9, which are
+aggregates of the committed size and count profile. They give
+\begin{align*}
+  \mu_C^{\mathrm{size}}&=0.9459739996\ \text{(F8)}, & &0.9111117247\ \text{(F9)},\\
+  \mathrm{SD}^{\mathrm{size}}_0&=0.00514673\ \text{(F8)}, & &0.01094833\ \text{(F9)} .
+\end{align*}
+The Monte Carlo means from $19{,}999$ size-stratified shuffles in
+Table~\ref{tab:diagnostic}, $0.94596$ and $0.91108$, lie within half a Monte
+Carlo standard error of these exact values. Against the exact-size reference
+the observed maxima $0.951926$ and $0.913618$ stand $1.16$ and $0.23$ null
+standard deviations above the mean, where against the global reference they
+stand $2.28$ and $0.69$. The exact-size \emph{tail} at these histograms remains a
+Monte Carlo estimate, for the reason given in Section~\ref{sec:exactlaw}.
+
 \section{A population estimand and what it identifies}\label{sec:identify}
 \begin{proposition}[The two nulls coincide]\label{prop:twonulls}
 Let labels be drawn independently with $\Prb(y_i=1)=p$ for every item, with $p$
@@ -172,19 +335,35 @@ latent prevalence of the model, a parameter and not an observable; it is not
 $K/N$, which is the realised fraction. The resulting law of
 the labels is uniform over the $\binom{N}{K}$ assignments, for every
 $p\in(0,1)$, and therefore equals $H_C$.
+
+The exact-size null has the same form one level down. Let labels be drawn
+independently with $\Prb(y_i=1)=p_m$ for every item in a cluster of size $m$,
+the prevalence being allowed to depend on cluster size and on nothing else, and
+condition on every stratum total $K_m$. The resulting law is uniform over the
+$\prod_m\binom{N_m}{K_m}$ assignments with those totals, for every choice of the
+$p_m\in(0,1)$, and therefore equals the exact-size null.
 \end{proposition}
 
 \begin{proof}
 Each assignment with exactly $K$ positives has probability $p^K(1-p)^{N-K}$
 before conditioning, the same for all of them; dividing by their total gives the
-uniform law and cancels $p$.
+uniform law and cancels $p$. For the second statement, an assignment with $K_m$
+positives among the $N_m$ items of each stratum has probability
+$\prod_mp_m^{K_m}(1-p_m)^{N_m-K_m}$ before conditioning, which depends on the
+assignment only through the totals $(K_m)_m$. All assignments with the given
+totals are therefore equally likely, and dividing by their common total cancels
+every $p_m$.
 \end{proof}
 
 Because the conditional law does not depend on $p$, nothing needs to be
 estimated and no value has to be chosen: the common-prevalence assumption is what
 the proposition requires, and the prevalence itself drops out. That assumption is
 a modelling statement about the clusters, not a consequence of exchangeability,
-and it is the content of the phrase ``no residue-level heterogeneity''.
+and it is the content of the phrase ``no residue-level heterogeneity''. The
+second statement gives the exact-size null its own reading: no residue-level
+heterogeneity beyond a dependence of prevalence on cluster size, which is why
+the size-conditioned test discards the size--prevalence trend and keeps the
+rest.
 
 This resolves what would otherwise be a mismatch between the two halves of this
 supplement. The randomisation null of Sections~\ref{sec:moments}
@@ -218,8 +397,11 @@ the ratio of a $U$-statistic of order two to a product of means.
 
 \begin{proof}
 After division by $R^2$ the numerator is the second-order $U$-statistic with
-kernel $\kappa((m,a),(m',a'))=|m'a-ma'|$ and the denominator is
-$2(K/R)(N/R-K/R)$. The kernel satisfies $0\le\kappa\le mm'$, so
+kernel
+\[
+  \kappa\bigl((m,a),(m',a')\bigr)=|m'a-ma'| ,
+\]
+and the denominator is $2(K/R)(N/R-K/R)$. The kernel satisfies $0\le\kappa\le mm'$, so
 $\E|\kappa|\le\E[m]^2<\infty$ under $\E[m^{2}]<\infty$, and the strong law for
 $U$-statistics applies; $K/R$ and $N/R$ converge almost surely by the ordinary
 strong law. Since $\E[a]>0$ and $\E[m]-\E[a]>0$, there is almost surely an $R_0$
@@ -465,12 +647,15 @@ sharing the negative leaves $n_1-1$ positives, and the remaining
 $(n_1-1)(n_0-1)$ choices are disjoint. The law of total variance over
 $\rho^{2}=cV$, $V\sim\chi^2_q$, then gives the closed form
 \begin{equation}\label{eq:S6}
+\begin{aligned}
   \operatorname{Var}\bigl(\theta_{\mathrm{app}}\bigr)
-  =\E_V\Bigl[\tfrac{1}{T^2}\Bigl(
+  ={}&\E_V\Bigl[\tfrac{1}{T^2}\Bigl(
     T\,p(1-p)
-    +T(n_1{+}n_0{-}2)\bigl[q(r_{\mathrm{sh}},\rho)-p^2\bigr]
+    +T(n_1{+}n_0{-}2)\bigl[q(r_{\mathrm{sh}},\rho)-p^2\bigr]\\
+  &\qquad\quad
     +T(n_1{-}1)(n_0{-}1)\bigl[q(r_{\mathrm{dis}},\rho)-p^2\bigr]\Bigr)\Bigr]
   +\operatorname{Var}_V\bigl(p(\rho)\bigr).
+\end{aligned}
 \end{equation}
 Every ingredient is explicit: the correlations are \eqref{eq:corr}, the orthant
 probability $q$ is a bivariate normal rectangle probability, and the outer
@@ -510,33 +695,3 @@ the fitted rule and the covariance is generally nonzero, so \eqref{eq:S7} is a
 null-case statement and must not be used to interpret an observed gap as if it
 carried that variance. Simulation at the designs of
 Table~\ref{tab:gaussiangrid} reproduces both claims.
-
-\paragraph{Power under a specified alternative.}
-The machinery of Section~\ref{sec:exactlaw} also gives exact power, but the
-statement needs care, because the margins the test conditions on are random
-under an alternative. Fix an alternative $P_{\mathrm{alt}}$ as a law on count
-tables, for instance independent clusters with
-$a_r\mid m_r\sim\operatorname{Bin}(m_r,p_r)$ and $p_r\sim F_{m_r}$. The test is
-conditional, so its critical value is a function of the realised margins: for a
-margin value $\mathbf K$ let $d_\alpha(\mathbf K)$ be the smallest $d$ with
-$\Prb_0(D\ge d\mid\mathbf K)\le\alpha$, computed from \eqref{eq:S1} restricted to
-the matching admissible set. The power is the average of the conditional powers
-over the alternative's own margin law,
-\begin{equation}\label{eq:power}
-  \text{power}=\sum_{\mathbf K}P_{\mathrm{alt}}(\mathbf K)
-  \sum_{\substack{n:\ \mathrm{margins}(n)=\mathbf K\\ D(n)\ge d_\alpha(\mathbf K)}}
-  P_{\mathrm{alt}}(n\mid\mathbf K),
-\end{equation}
-with $\mathbf K=K$ under the global scheme and $\mathbf K=(K_m)_m$ under
-exact-size margins. Conditioning on the realised margins is what keeps the level
-at $\alpha$; averaging over them is what makes the result a power. Treating
-$d_\alpha$ as a single number would conflate the two.
-
-Equation~\eqref{eq:power} is exact on the same designs on which \eqref{eq:S1} is
-exact, and that is a real limitation rather than a formality: those designs are
-small, and the histograms to which the test is actually applied are not among
-them. There power must be simulated, as in the manuscript's synthetic
-sensitivity tables. What \eqref{eq:power} supplies is a reference against which
-a simulated power can be checked at small designs, and an explicit statement
-that power depends on the alternative, the histogram and the conditioning scheme
-jointly.

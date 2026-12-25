@@ -117,3 +117,57 @@ corrected to 11/180, a leftover the v1.8.3 fix had missed. Flagged participle
 clauses were inspected and kept: all carry mathematical content. Word versions
 of both documents added, with native OMML equations and cross-references
 resolved from the .aux files. No mathematical result changed.
+
+## Version 1.9.2
+A gap review of the v1.9.1 supplement, made from extracted text of the two PDFs,
+listed about forty items. Each was checked against the full manuscript, the LaTeX
+source and the code. Most arose because the reviewer saw one page of the
+manuscript and no tables. The rest were real and are corrected here. Reading the
+source for those also turned up four numerical statements that were wrong and
+that the review had not listed. `review_response.md` section 12 gives the item by
+item account.
+
+Corrections of substance:
+- The supplement called the exact maximum "Proposition 1 of the manuscript". It
+  is Proposition 3 there. Proposition 1 is the within-cluster degeneracy.
+- The number of pairs of edges at the F8 histogram is about 1.8e10, not 3.5e10.
+- The number of size patterns in the variance grouping is at most 203
+  (21 + 56 + 126), not 126.
+- The number of occupancy tables is about 2.8e19 at F8 and 5.7e15 at F9. The
+  text said both exceed 1e18. The manuscript now says "more than 1e15".
+- The supplement described a recurrence with state (size total, positive total,
+  contrast) and a state space of order N^3 K. That state does not determine which
+  clusters remain to be placed, so it cannot enumerate tables. The text now
+  states the increment for one table, says what a correct recurrence would have
+  to carry, gives the resulting state counts, and says that the implementation
+  enumerates tables directly.
+- "Neither set is a relaxation of the other" was wrong: the exact-size tables are
+  a subset of the global tables, and the exact-size law is the global law given
+  the stratum totals.
+
+New results, each proved in the supplement and tested:
+- Exact mean and variance of the restricted maximum under exact-size margins
+  (`exact_moments` in `reviewer_code/exact_distribution.py`). At the reported
+  histograms the exact-size means are 0.9459739996 (F8) and 0.9111117247 (F9) and
+  the standard deviations 0.00514673 and 0.01094833. The Monte Carlo means in
+  Table S9 lie within half a Monte Carlo standard error of these.
+- The exact-size null is the model-based null of independent labels whose
+  prevalence depends on cluster size only, given the stratum totals.
+- The diagonal terms are 3.0% (F8) and 4.8% (F9) of the exact global variance,
+  which quantifies the caution that edges are not independent.
+
+Proofs and notation completed: the bound that makes Corollary 5 valid, a direct
+construction in Theorem 4, the tie argument in the sweep, the multiplicity in
+Corollary 15, formal definitions of the stratum totals K_m and of the split of D
+into singleton and nonsingleton parts, and a symbol list that names the five
+letters used with two meanings. The power paragraph moved from the Gaussian
+variance section to the exact-law section, where its machinery is defined.
+
+Numbering: the supplement gains one proposition after Corollary 15, so later
+results move up by one (the two-nulls proposition is now 17), and equation
+numbers shift. Table numbers S1 to S14 are unchanged.
+
+`test_exact_distribution.py` now runs 25 tests. The new ones compare the exact
+moments with full enumeration on 464 global and 1,471 exact-size designs, as
+fractions, and fix every count quoted above.
+

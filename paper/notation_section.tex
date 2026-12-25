@@ -11,7 +11,14 @@ $m_r=a_r+b_r\ge1$ for its size, $p_r=a_r/m_r$, $N=\sum_r m_r$, $K=\sum_r a_r$ wi
 $0<K<N$, $T=K(N-K)$ for the number of opposite-class pairs,
 $w_r=a_rb_r$, $W=\sum_r w_r$ for those inside a cluster, and
 $M=\{r:w_r>0\}$ for the mixed clusters. Let $H_m$ be the number of clusters of
-size $m$, so $\sum_m H_m=R$, and $S=H_1$ the number of singletons. For scores
+size $m$, so $\sum_m H_m=R$, and $S=H_1$ the number of singletons. The clusters
+of one size form a \emph{size stratum}: write $N_m=mH_m$ for the number of items
+in the stratum of size $m$ and
+\begin{equation}\label{eq:Km}
+  K_m=\sum_{r:\,m_r=m}a_r
+\end{equation}
+for the number of positives it holds, so that $\sum_mN_m=N$ and $\sum_mK_m=K$.
+In particular $K_1$ is the number of singletons that carry a positive. For scores
 $s$, put
 \begin{equation}\label{eq:h}
   h(u,v)=\mathbf 1\{u>v\}+\tfrac12\mathbf 1\{u=v\},
@@ -41,29 +48,35 @@ $C_{\max}\ge\theta(s)$ for every cluster-level $s$, by definition, and
   C_{\max}=\tfrac12+\frac{D}{2K(N-K)},\qquad
   D=\sum_{r<s}D_{rs},\qquad D_{rs}=\bigl|m_sa_r-m_ra_s\bigr| ,
 \end{equation}
-which is Proposition~1 of the manuscript and is reproved in
-Section~\ref{sec:attain}. We write $D_{\mathrm{obs}}$ for the value of $D$ at the
-observed labels, $D_{\mathrm{sing}}$ and $D_{>1}$ for the parts of $D$
-contributed by pairs that do and do not involve a singleton, and $D(n)$ for $D$
-regarded as a function of an occupancy table $n$. Because $K$ and $N$ are fixed
-under both null schemes below, $C_{\max}$ and $D$ are increasing functions of one
-another, and a test on either is the same test.
+which is Proposition~3 of the manuscript and is reproved here as
+Theorem~\ref{thm:maxsupp}, under the same half-credit convention \eqref{eq:h}.
+The manuscript's Proposition~1, the within-cluster degeneracy, is
+Lemma~\ref{lem:withincredit} here.
 
-\paragraph{The simple bound and the null excess.}
-The \emph{simple bound} is the inequality
-\begin{equation}\label{eq:simplebound}
-  C_{\max}\ \le\ 1-\frac{W}{2T},
+The symbol $D$ is read in two ways, and the section says which. In
+Section~\ref{sec:attain} the labels are fixed and $D$ is a number. From
+Section~\ref{sec:moments} onward the labels are random under a null hypothesis
+and $D$ is a random variable; its value at the labels actually observed is
+written $D_{\mathrm{obs}}$. We split
+\begin{equation}\label{eq:Dsplit}
+  D=D_{\mathrm{sing}}+D_{>1},
 \end{equation}
-obtained by giving every between-cluster pair full credit and every
-within-cluster pair the half credit it must receive. The \emph{null excess} is
-$\mu_C-\tfrac12$, where $\mu_C=\E_0[C_{\max}]$ under the null named, and
-$L_S$ denotes the part of that excess contributed by pairs involving at least one
-singleton, so the singleton \emph{share} is $L_S/(\mu_C-\tfrac12)$.
+where $D_{\mathrm{sing}}$ sums $D_{rs}$ over the pairs in which at least one
+cluster is a singleton and $D_{>1}$ sums it over the pairs in which neither is;
+every pair falls in exactly one of the two groups, so \eqref{eq:Dsplit} is an
+identity. We write $D(n)$ for $D$ regarded as a function of the occupancy table
+$n$, which records how many clusters of each size carry each positive count and
+is defined in \eqref{eq:table} of Section~\ref{sec:exactlaw}. Because $K$ and
+$N$ are fixed under both null schemes defined next, $C_{\max}$ and $D$ are
+increasing functions of one another, and a test on either is the same test.
 
 \paragraph{The two nulls and the test.}
-$H_C$ assigns $K$ positive labels uniformly among the $N$ items with the cluster
-sizes held fixed; under exact-size margins the positive total $K_m$ is instead
-fixed inside each size stratum. A one-sided test rejects for large
+The \emph{global-margin null} $H_C$ assigns $K$ positive labels uniformly among
+the $N$ items with the cluster sizes held fixed. The \emph{exact-size null}
+fixes more: the positive total $K_m$ of \eqref{eq:Km} is held at its observed
+value inside every size stratum, and the labels are uniform among the
+assignments that respect all of those totals. It is $H_C$ conditioned on the
+vector $(K_m)_m$. A one-sided test rejects for large
 $D_{\mathrm{obs}}$: its exact $p$-value is $\Prb_0(D\ge D_{\mathrm{obs}})$, with
 ties counted against rejection, and its Monte Carlo counterpart from $B$ draws is
 the add-one value $(1+\#\{D^{(b)}\ge D_{\mathrm{obs}}\})/(1+B)$, whose binomial
@@ -73,8 +86,22 @@ conditioning scheme: permuting all labels generates $H_C$, while permuting
 permutation does not generate the exact-size null, and the two give different
 tests, as Section~\ref{sec:singleton} shows.
 
+\paragraph{The simple bound and the null excess.}
+The \emph{simple bound} is the inequality
+\begin{equation}\label{eq:simplebound}
+  C_{\max}\ \le\ 1-\frac{W}{2T},
+\end{equation}
+obtained by giving every between-cluster pair full credit and every
+within-cluster pair the half credit it must receive. The \emph{null excess} is
+$\mu_C-\tfrac12$, where $\mu_C=\E_0[C_{\max}]$ is the mean under $H_C$; when
+the exact-size null is meant instead we say so and write
+$\mu_C^{\mathrm{size}}$. $L_S$ denotes the part of the $H_C$ excess contributed
+by pairs involving at least one singleton, given in closed form in
+Proposition~\ref{prop:LS}, so the singleton \emph{share} is
+$L_S/(\mu_C-\tfrac12)$.
+
 \paragraph{The Gaussian sections are a separate setting.}
-Sections~\ref{sec:gauss} and~\ref{sec:gaussvar} concern independent
+Sections~\ref{sec:gaussvar} and~\ref{sec:gauss} concern independent
 observations $X_i\in\mathbb R^q$ with no clustering at all, $n_1$ positives and
 $n_0$ negatives, $c=1/n_1+1/n_0$, $d=\bar X_1-\bar X_0$, $\rho=\|d\|$,
 $V\sim\chi^2_q$, and $T=n_1n_0$ reused for the number of training pairs. They
@@ -87,9 +114,11 @@ cluster, and neither the Student-$t$ expectation nor the variance decomposition
 survives that. We make no claim for the clustered case.
 
 \paragraph{What is proved, what is computed, what is simulated.}
-Sections~\ref{sec:attain} to~\ref{sec:gaussvar} contain proofs. Exact numerical
-claims --- the worked polynomials, the null means at the two reported histograms,
-the covariance $11/180$, the range $[0.219,0.781]$ --- are finite computations,
+Sections~\ref{sec:attain} to~\ref{sec:validnulls}, \ref{sec:inequalities}
+and~\ref{sec:folds} contain proofs. Exact numerical
+claims --- the worked polynomials, the null means and standard deviations at the
+two reported histograms under both margin schemes, the covariance $11/180$, the
+range $[0.219,0.781]$ --- are finite computations,
 each derived in the text and reproduced by the implementation in
 \texttt{reviewer\_code/}; the verification protocol in
 Section~\ref{sec:verification} lists what was checked against exhaustive
@@ -110,3 +139,44 @@ every calculation in this supplement. The variant-level table is not
 redistributed, because it carries per-record severity labels under the source
 data-use restrictions, so the empirical quantities here can be recomputed from
 the committed aggregates but the underlying records cannot be inspected.
+
+\paragraph{Symbols.}
+The list below collects the notation. Five letters carry two meanings each, and
+the sections in which each meaning applies do not overlap.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.74\textwidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$N,\ K,\ R$ & items, positive items, clusters; $0<K<N$\\
+$m_r,\ a_r,\ b_r,\ p_r$ & size, positives, negatives and proportion $a_r/m_r$ of cluster $r$\\
+$T,\ W$ & opposite-class pairs $K(N-K)$; those inside a cluster, $\sum_ra_rb_r$\\
+$w_r$ & opposite-class pairs inside cluster $r$, $a_rb_r$\\
+$H_m,\ N_m,\ K_m$ & clusters, items and positives in the stratum of size $m$; $N_m=mH_m$\\
+$S,\ K_1$ & singletons $H_1$; singletons carrying a positive\\
+$h(u,v)$ & tie-aware comparison, \eqref{eq:h}\\
+$\theta,\ \theta_W,\ \theta^{*}_W,\ \theta_B$ & pooled, equal-cluster, pair-weighted and between-cluster statistics\\
+$C_{\max}$ & largest $\theta$ over cluster-level scores\\
+$D_{rs},\ D$ & pair contrast $|m_sa_r-m_ra_s|$ and its sum over pairs $r<s$\\
+$D_{\mathrm{obs}},\ D_{\mathrm{sing}},\ D_{>1}$ & observed value; singleton and nonsingleton parts, \eqref{eq:Dsplit}\\
+$n[m,a],\ w(n),\ D(n)$ & occupancy table, its labelling weight, its contrast\\
+$\mathcal A_{\mathrm{glob}},\ \mathcal A_{\mathrm{size}}$ & tables admissible under the global and the exact-size margins\\
+$H_C$ & global-margin null; the exact-size null is $H_C$ given $(K_m)_m$\\
+$\mu_C,\ \mu_C^{\mathrm{size}}$ & mean of $C_{\max}$ under $H_C$ and under the exact-size null\\
+$L_S$ & part of $\mu_C-\tfrac12$ from pairs with a singleton, \eqref{eq:LS}\\
+$\mathcal E,\ D_e,\ \mu_e$ & unordered pairs of clusters; the contrast of pair $e$ and its null mean\\
+\midrule
+$M$ & the set of mixed clusters. The running totals of the sweep in
+      Proposition~\ref{prop:sweep} are written $\Sigma_m$ and $\Sigma_a$ to keep them apart\\
+$A_r$ & in Sections~\ref{sec:moments} to~\ref{sec:singleton} and~\ref{sec:equalsize}, the random
+      positive count of cluster $r$; in Sections~\ref{sec:within} and~\ref{sec:inequalities},
+      and in \eqref{eq:thetas}, the within-cluster statistic of a mixed cluster\\
+$T$ & $K(N-K)$ in the clustered sections; $n_1n_0$ in the Gaussian
+      Sections~\ref{sec:gaussvar} and~\ref{sec:gauss}\\
+$p$ & in Section~\ref{sec:identify}, a latent prevalence; in Section~\ref{sec:gaussvar},
+      the conditional probability $p(\rho)$; $p_r$ is always the observed proportion\\
+$S$ & the number of singletons; in the proof of Theorem~\ref{thm:var} only, the sum
+      $\sum_eD_e$\\
+\bottomrule
+\end{tabular}
+\end{center}

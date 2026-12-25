@@ -6,20 +6,24 @@ from the pairwise hypergeometric rather than read from `moment_hist`.
 """
 from collections import Counter
 from fractions import Fraction
-from itertools import combinations, combinations_with_replacement
+from itertools import combinations, combinations_with_replacement, product
 from math import comb
 import unittest
 
 import numpy as np
 
 from exact_distribution import (
-    contrast, cmax_from_contrast, enumerate_tables, exact_polynomial, exact_tail,
-    sampled_tail, singleton_contrast, table_count,
+    contrast, cmax_from_contrast, enumerate_tables, exact_moments, exact_polynomial,
+    exact_tail, sampled_tail, singleton_contrast, size_pattern_count, table_count,
 )
 
 F8_SIZES = [1] * 305 + [2] * 123 + [3] * 55 + [4] * 23 + [5] * 7 + [6] * 2
 F9_SIZES = [1] * 86 + [2] * 44 + [3] * 43 + [4] * 13 + [5] * 5 + [6] * 1
 F8_K, F9_K = 521, 250
+# Positive totals inside each size stratum, from the committed aggregate profile
+# (results/extensions.json, size_stratum_counts). They sum to F8_K and F9_K.
+F8_SIZE_POSITIVES = {1: 159, 2: 164, 3: 99, 4: 61, 5: 28, 6: 10}
+F9_SIZE_POSITIVES = {1: 51, 2: 50, 3: 90, 4: 37, 5: 19, 6: 3}
 
 
 # ------------------------------------------------------------------ reference implementations
@@ -402,6 +406,131 @@ class JointWithinClusterTests(unittest.TestCase):
             self.assertEqual(ex, Fraction(1, 2))
             self.assertEqual(ey, Fraction(1, 2))
             self.assertNotEqual(cov, 0)
+
+
+def moments_from_polynomial(weights, total, N, K):
+    """Mean and variance of C_max read off an exact law {D: weight}, as Fractions."""
+    T = K * (N - K)
+    mean = sum(Fraction(w, total) * cmax_from_contrast(d, N, K) for d, w in weights.items())
+    var = sum(Fraction(w, total) * (cmax_from_contrast(d, N, K) - mean) ** 2
+              for d, w in weights.items())
+    return mean, var
+
+
+class ExactMomentTests(unittest.TestCase):
+    """The moment formulas under both margin schemes, and the counts quoted with them."""
+
+    @staticmethod
+    def _small_designs():
+        for clusters in range(2, 6):
+            for sizes in combinations_with_replacement((1, 2, 3), clusters):
+                yield list(sizes)
+        for clusters in range(2, 4):
+            for sizes in combinations_with_replacement((1, 2, 3, 4), clusters):
+                if 4 in sizes:
+                    yield list(sizes)
+
+    def test_moments_match_enumeration_under_both_margins(self):
+        """Mean and variance equal those of the enumerated law, exactly, on every design."""
+        checked = {"global": 0, "size": 0}
+        for sizes in self._small_designs():
+            N = sum(sizes)
+            h = Counter(sizes)
+            for K in range(1, N):
+                weights, total = exact_polynomial(sizes, K)
+                want = moments_from_polynomial(weights, total, N, K)
+                got = exact_moments(sizes, K)
+                self.assertEqual((got["mean"], got["variance"]), want, (sizes, K))
+                self.assertGreaterEqual(got["diagonal_variance"], 0)
+                checked["global"] += 1
+            order = sorted(h)
+            for totals in product(*(range(m * h[m] + 1) for m in order)):
+                K = sum(totals)
+                if not 0 < K < N:
+                    continue
+                size_positives = dict(zip(order, totals))
+                weights, total = exact_polynomial(sizes, K, "size", size_positives)
+                want = moments_from_polynomial(weights, total, N, K)
+                got = exact_moments(sizes, K, "size", size_positives)
+                self.assertEqual((got["mean"], got["variance"]), want, (sizes, size_positives))
+                checked["size"] += 1
+        # the counts are quoted in the supplement's verification section
+        self.assertEqual(checked, {"global": 464, "size": 1471}, checked)
+
+    def test_published_moments_under_both_margins(self):
+        """Exact mean and SD at the two reported histograms, global and exact-size."""
+        cases = (
+            (F8_SIZES, F8_K, None, "0.9380862199", "0.00606943"),
+            (F9_SIZES, F9_K, None, "0.9053867300", "0.01196082"),
+            (F8_SIZES, F8_K, F8_SIZE_POSITIVES, "0.9459739996", "0.00514673"),
+            (F9_SIZES, F9_K, F9_SIZE_POSITIVES, "0.9111117247", "0.01094833"),
+        )
+        for sizes, K, size_positives, mean, sd in cases:
+            if size_positives is None:
+                got = exact_moments(sizes, K)
+            else:
+                self.assertEqual(sum(size_positives.values()), K)
+                got = exact_moments(sizes, K, "size", size_positives)
+            self.assertEqual(f"{float(got['mean']):.10f}", mean)
+            self.assertEqual(f"{float(got['variance']) ** 0.5:.8f}", sd)
+
+    def test_global_mean_agrees_with_the_independent_routine(self):
+        """`exact_moments` and the pairwise recomputation give the same Fraction."""
+        for sizes, K in ((F8_SIZES, F8_K), (F9_SIZES, F9_K)):
+            self.assertEqual(exact_moments(sizes, K)["mean"], null_mean_from_histogram(sizes, K))
+
+    def test_single_edge_variances_are_a_small_share(self):
+        """Pairs of distinct edges carry almost all of the variance under the global margin."""
+        for sizes, K, share in ((F8_SIZES, F8_K, "0.030"), (F9_SIZES, F9_K, "0.048")):
+            got = exact_moments(sizes, K)
+            self.assertEqual(f"{float(got['diagonal_variance'] / got['variance']):.3f}", share)
+
+    def test_exact_size_moments_agree_with_sampling(self):
+        """A size-stratified shuffle estimates the same mean, within simulation error."""
+        sizes = [1] * 6 + [2] * 5 + [3] * 3
+        size_positives = {1: 2, 2: 6, 3: 4}
+        K, N = sum(size_positives.values()), sum(sizes)
+        got = exact_moments(sizes, K, "size", size_positives)
+        _, mean_D, draws = sampled_tail(sizes, K, 0, draws=4000, scheme="size",
+                                        size_positives=size_positives, seed=11)
+        mc = float(cmax_from_contrast(0, N, K)) + mean_D / (2 * K * (N - K))
+        se = (float(got["variance"]) / draws) ** 0.5
+        self.assertLess(abs(mc - float(got["mean"])), 4 * se)
+
+    def test_counts_quoted_in_the_supplement(self):
+        """Table counts, edge-pair counts and size-pattern counts at the two histograms."""
+        self.assertEqual(f"{table_count(F8_SIZES):.2e}", "2.85e+19")
+        self.assertEqual(f"{table_count(F9_SIZES):.2e}", "5.74e+15")
+        self.assertEqual(f"{comb(len(F8_SIZES), 2) ** 2:.2e}", "1.75e+10")
+        self.assertEqual(f"{comb(len(F9_SIZES), 2) ** 2:.2e}", "3.36e+08")
+        self.assertEqual(size_pattern_count(F8_SIZES), 21 + 56 + 126)
+
+    def test_exact_size_null_equals_size_specific_prevalence_null(self):
+        """Independent labels with a prevalence per size, given every stratum total, are
+        uniform inside each stratum: the model-based form of the exact-size null."""
+        sizes = [1, 1, 2, 3]
+        stratum = [m for m in sizes for _ in range(m)]          # the size stratum of each item
+        prevalence = {1: 0.2, 2: 0.7, 3: 0.45}
+        groups = {}
+        for labels in product((0, 1), repeat=len(stratum)):
+            mass = 1.0
+            totals = Counter()
+            for y, m in zip(labels, stratum):
+                mass *= prevalence[m] if y else 1 - prevalence[m]
+                totals[m] += y
+            groups.setdefault(tuple(totals[m] for m in sorted(prevalence)), []).append(mass)
+        for totals, masses in groups.items():
+            self.assertAlmostEqual(max(masses), min(masses), places=15, msg=totals)
+            expected = prod_comb(Counter(stratum), totals)
+            self.assertEqual(len(masses), expected, totals)
+
+
+def prod_comb(items_per_stratum, totals):
+    out = 1
+    for m, k in zip(sorted(items_per_stratum), totals):
+        out *= comb(items_per_stratum[m], k)
+    return out
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

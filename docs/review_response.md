@@ -1,4 +1,4 @@
-# Revision response and evidence register — v1.9.1
+# Revision response and evidence register — v1.9.2
 
 **Article:** Clustered rank benchmarks: exact attainable AUROC, permutation calibration and validation optimism  
 **Study type:** Mathematical and statistical methodology with an illustrative historical substitution benchmark. Clinical/causal inference, clinical validation, decision-curve analysis and net benefit are not unfinished objectives.
@@ -353,3 +353,76 @@ One caveat for the Word files. LibreOffice's PDF export does not render inline O
 those equations as blanks; Microsoft Word renders them natively. A pandoc round-trip of the .docx
 back to markdown returns every equation intact, which is how the content was verified. The LaTeX
 remains the typesetting source of record.
+
+## 12. Version 1.9.2: a gap review made from extracted text
+
+Two lists of gaps were supplied, written from text extracted from the v1.9.1
+PDFs. The lists are answered here in three groups.
+
+### 12.1 Items that are not gaps in the documents
+
+The reviewer's copy of the manuscript held the abstract and one paragraph, and
+the copy of the supplement held no tables. The following are all present in
+v1.9.1 and needed no change: manuscript Sections 5 to 12 and its propositions and
+theorems; Table S1 and the other thirteen supplementary tables; the Gaussian
+sections; the simulation, power, coverage and validation results; the six-test
+Holm family (manuscript Table 2); the observed statistics at F8 and F9
+(manuscript Tables 1 and 3); `reviewer_code/`. Equation numbers, absolute-value
+bars and section numbers are correct in the PDF and were lost in extraction. The
+theorem numbers are consecutive: lemmas, propositions, theorems and corollaries
+share one counter.
+
+Three mathematical points were raised and are correct as they stood:
+- Proposition 6, equality case. Both directions are proved.
+- Proposition 12, the mixing step. The arithmetic is right. The display is
+  rewritten so that both terms show the same form.
+- The worked polynomials for sizes (1,2,2). Rechecked by hand and by the tests.
+
+### 12.2 Items that were real
+
+| Item | What was wrong | Change |
+|---|---|---|
+| Cross-reference | "Proposition 1 of the manuscript" for the exact maximum | Now Proposition 3; Proposition 1 is matched to Lemma 3 |
+| "Theorem 1" in the supplement | The supplement has no Theorem 1 of its own | Stated as the manuscript's Theorem 1, equation for the mean, with its one-line proof |
+| K_m, K_1, N_m | Used before or without definition | Defined in Section 1 |
+| D | Read as a number and as a random variable without saying which | Section 1 says which reading applies where; the split into singleton and nonsingleton parts is an identity with its own equation |
+| D(n) | Used ten pages before the table n is defined | Pointer added |
+| Null named for the mean | "under the null named" | The global null is the default; the exact-size mean has its own symbol |
+| Corollary 5 | "A sum is maximal exactly when each term is" is not valid in general | The proof now uses the bound of each term by its own maximum |
+| Theorem 4, Step 3 | Attainment argued by absence of cycles | Direct construction: each pair is shown to contribute its maximum |
+| Proposition 9 | "The increment formula returns zero for that pair" | The tied pair's term is zero; the increment as a whole need not be |
+| Lemma 13 | No normalising constant for exact-size margins | Both constants stated and proved |
+| Recurrence | State does not enforce the margins | See 12.3 |
+| Exact-size moments | Not derived | New Proposition 16 |
+| Exact-size null as a model | Only the global null was matched to a model | Proposition 17, second statement |
+| Off-diagonal covariance | Asserted, not quantified | Diagonal share given: 3.0% and 4.8% |
+| Size patterns | "at most 126" | 203 |
+| Notation | M, A, T, p and S each used twice | Sweep totals renamed; symbol list added |
+| Section references | "Sections 10 and 8"; "Sections 2 to 8 contain proofs" | Corrected |
+| Power paragraph | Sat in the Gaussian variance section | Moved to the exact-law section |
+
+### 12.3 Errors found while checking, not in the lists
+
+- Pairs of edges at F8: 132,355 squared is 1.75e10. The text said 3.5e10.
+  Section 10 of this register repeats the old figure and is superseded here.
+- Occupancy tables: 2.85e19 at F8 and 5.74e15 at F9. The supplement and the
+  manuscript said both exceed 1e18.
+- The recurrence. Section 6 of this register records a state space of order
+  N^3 K, about 1.6e11 at F8. That count is for the state (size total, positive
+  total, contrast), which is not a sufficient state: after two all-negative
+  singletons and after one all-negative cluster of size two it is (2,0,0) in
+  both cases, and the clusters still to be placed differ. A correct recurrence
+  carries the number of clusters of each size already placed. Its state count
+  is at most 2.3e17 at F8 and 5.4e14 at F9. The claim is withdrawn and the text
+  says so. No result depended on it: the implementation enumerates tables
+  directly.
+- Four lines ran past the right margin in the supplement, including the
+  variance formula for the apparent AUROC. They are reset.
+
+### 12.4 What was not done
+
+- No simulation was rerun. No committed result file changed.
+- The mapped analyses were not rerun; they need the restricted table.
+- The exact-size tail at the reported histograms is still a Monte Carlo
+  estimate. Only its mean and variance are now exact.
+
